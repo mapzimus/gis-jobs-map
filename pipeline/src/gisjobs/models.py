@@ -1,0 +1,85 @@
+"""Data contract for GIS Jobs Atlas.
+
+A single :class:`Job` record is the ONLY interface between the pipeline and the
+web app. The pipeline produces a list of these and writes them to
+``web/public/data/jobs.json``; the Next.js app reads them back.
+
+Field *aliases* keep Python idiomatic (snake_case) while the emitted JSON is
+camelCase to match ``web/lib/types.ts``. Serialize with
+``model_dump(by_alias=True)``.
+
+See PLAN.md -> "The data contract" and docs/data-contract.md.
+"""
+
+from __future__ import annotations
+
+from enum import Enum
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Category(str, Enum):
+    GIS = "gis"
+    REMOTE_SENSING = "remote_sensing"
+    CARTOGRAPHY = "cartography"
+    SURVEYING = "surveying"
+    SPATIAL_DS = "spatial_ds"
+    GEO_DEV = "geo_dev"
+    OTHER = "other"
+
+
+class SourceType(str, Enum):
+    EMPLOYER = "employer"
+    ATS = "ats"
+    BOARD = "board"
+    GOV = "gov"
+    AGGREGATOR = "aggregator"
+
+
+class TrustReason(BaseModel):
+    """One human-readable factor in a job's trust score."""
+
+    code: str       # machine code, e.g. "verified_source"
+    label: str      # human label, e.g. "Verified on employer ATS"
+    polarity: str   # "pos" | "neg"
+    weight: int     # signed points contributed
+
+
+class Candidate(BaseModel):
+    """A raw discovery hit, before resolution/extraction. (Internal use.)"""
+
+    source_url: str
+    source_type: SourceType = SourceType.AGGREGATOR
+    raw_title: str | None = None
+    raw_snippet: str | None = None
+
+
+class Job(BaseModel):
+    """A resolved, enriched, trust-scored posting — the contract record."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: str
+    title: str
+    employer: str
+    category: Category = Category.OTHER
+
+    source_url: str = Field(alias="sourceUrl")
+    canonical_url: str | None = Field(default=None, alias="canonicalUrl")
+    source_type: SourceType = Field(alias="sourceType")
+    ats_vendor: str | None = Field(default=None, alias="atsVendor")
+
+    city: str | None = None
+    state: str | None = None          # 2-letter USPS; None when remote/unknown
+    lat: float | None = None
+    lng: float | None = None
+    remote: bool = False
+
+    salary_min: int | None = Field(default=None, alias="salaryMin")
+    salary_max: int | None = Field(default=None, alias="salaryMax")
+    posted_date: str | None = Field(default=None, alias="postedDate")
+    first_seen: str = Field(alias="firstSeen")
+
+    description: str = ""
+    trust_score: int = Field(alias="trustScore")
+    trust_reasons: list[TrustReason] = Field(default_factory=list, alias="trustReasons")

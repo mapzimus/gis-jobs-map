@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.uv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+.vercel/
+
+# Env / secrets
+.env
+.env.local
+*.local
+
+# Pipeline data cache (keep the dir, ignore its contents)
+pipeline/data/*
+!pipeline/data/.gitkeep
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/

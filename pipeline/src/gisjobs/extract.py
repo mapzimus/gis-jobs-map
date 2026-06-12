@@ -1,19 +1,426 @@
 """Extract structured fields from a canonical posting.
 
-Prefer the ATS JSON API where available; otherwise use Firecrawl
-``scrape``/``extract`` with a JSON schema derived from ``models.Job``.
-See PLAN.md -> "Canonical-source strategy", step 3.
+Strategy (PLAN.md -> "Canonical-source strategy", steps 2-3):
+  1. Greenhouse / Lever / Ashby: clean public JSON APIs — preferred path.
+  2. USAJOBS: /api/search with PositionID filter.
+  3. Workday / iCIMS / SmartRecruiters / employer sites: Firecrawl
+     ``extract`` (JSON-schema mode) — fallback when no public API exists.
+
+Returns a PARTIAL Job (geocode/score fields are filled downstream by
+pipeline._enrich).  Returns ``None`` on unrecoverable failure so the
+orchestrator can log and continue rather than crash.
 """
 
 from __future__ import annotations
 
-from .models import Candidate, Job
+import html
+import logging
+import re
+from datetime import datetime, timezone
+from urllib.parse import urlparse
+
+import httpx
+
+from . import config
+from .models import Candidate, Job, SourceType
+
+log = logging.getLogger(__name__)
+
+try:
+    from firecrawl import FirecrawlApp
+except ImportError:  # pragma: no cover
+    FirecrawlApp = None  # type: ignore[assignment,misc]
+
+_USAJOBS_ENDPOINT = "https://data.usajobs.gov/api/search"
+_FIRST_SEEN = datetime.now(timezone.utc).isoformat()
 
 
 def extract(candidate: Candidate) -> Job | None:
-    """Turn one resolved candidate into a (partial) Job, or ``None`` on failure.
+    """Turn one resolved Candidate into a (partial) Job, or ``None`` on failure."""
+    if candidate.canonical_url is None:
+        # Aggregator-only with no traceable source — nothing to extract.
+        return None
 
-    Geocoding and trust scoring happen downstream (geocode.py, score.py), so the
-    Job returned here may have placeholder location/trust fields.
-    """
-    raise NotImplementedError("Build on brontosaurus — see PLAN.md, Phase B.")
+    vendor = candidate.ats_vendor
+    try:
+        if candidate.source_type == SourceType.GOV:
+            return _extract_usajobs_detail(candidate)
+        if vendor == "greenhouse":
+            return _extract_via_greenhouse_api(candidate)
+        if vendor == "lever":
+            return _extract_via_lever_api(candidate)
+        if vendor == "ashby":
+            return _extract_via_ashby_api(candidate)
+        # Workday, iCIMS, SmartRecruiters, employer sites → Firecrawl fallback
+        return _extract_via_firecrawl(candidate)
+    except httpx.HTTPError as exc:
+        log.warning("HTTP error extracting %s: %s", candidate.canonical_url, exc)
+        return None
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Unexpected error extracting %s: %s", candidate.canonical_url, exc)
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Greenhouse public API  (no auth required)
+# https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true
+# ---------------------------------------------------------------------------
+
+def _extract_via_greenhouse_api(candidate: Candidate) -> Job | None:
+    slug = _gh_slug(candidate.canonical_url or "")
+    if not slug:
+        return None
+    url = config.ATS_API_TEMPLATES["greenhouse"].format(slug=slug)
+    resp = httpx.get(url, timeout=15)
+    resp.raise_for_status()
+    job_id_str = (candidate.canonical_url or "").rstrip("/").split("/")[-1]
+    try:
+        job_id = int(job_id_str)
+    except ValueError:
+        return None
+    jobs = resp.json().get("jobs", [])
+    match = next((j for j in jobs if j.get("id") == job_id), None)
+    if match is None:
+        return None
+    return _extract_greenhouse(slug, job_id, match)
+
+
+def _extract_greenhouse(slug: str, job_id: int, data: dict) -> Job | None:
+    content_raw = data.get("content") or ""
+    description = _strip_html(content_raw)
+    city, state = _parse_location(
+        (data.get("offices") or [{}])[0].get("name", "")
+    )
+    return Job(
+        id="pending",
+        title=data.get("title", ""),
+        employer=slug,
+        sourceUrl=data.get("absolute_url") or f"https://boards.greenhouse.io/{slug}/jobs/{job_id}",
+        canonicalUrl=data.get("absolute_url") or f"https://boards.greenhouse.io/{slug}/jobs/{job_id}",
+        sourceType=SourceType.ATS,
+        atsVendor="greenhouse",
+        city=city,
+        state=state,
+        description=description,
+        postedDate=_iso_date(data.get("updated_at")),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+def _gh_slug(url: str) -> str | None:
+    # https://boards.greenhouse.io/{slug}/jobs/{id}
+    # https://job-boards.greenhouse.io/{slug}/jobs/{id}
+    m = re.search(r"greenhouse\.io/([^/]+)/jobs/", url)
+    return m.group(1) if m else None
+
+
+# ---------------------------------------------------------------------------
+# Lever public API  (no auth required)
+# https://api.lever.co/v0/postings/{slug}?mode=json
+# ---------------------------------------------------------------------------
+
+def _extract_via_lever_api(candidate: Candidate) -> Job | None:
+    slug = _lever_slug(candidate.canonical_url or "")
+    if not slug:
+        return None
+    url = config.ATS_API_TEMPLATES["lever"].format(slug=slug)
+    resp = httpx.get(url, timeout=15)
+    resp.raise_for_status()
+    posting_id = (candidate.canonical_url or "").rstrip("/").split("/")[-1]
+    postings = resp.json()
+    match = next((p for p in postings if p.get("id") == posting_id), None)
+    if match is None and postings:
+        match = postings[0]  # fall back to first if id lookup fails
+    if match is None:
+        return None
+    return _extract_lever(slug, match)
+
+
+def _extract_lever(slug: str, data: dict) -> Job | None:
+    categories = data.get("categories") or {}
+    location = categories.get("location") or ""
+    city, state = _parse_location(location)
+    sal = data.get("salaryRange") or {}
+    # Lever epoch timestamps are milliseconds
+    created_ms = data.get("createdAt")
+    posted = None
+    if created_ms:
+        try:
+            posted = datetime.fromtimestamp(int(created_ms) / 1000, tz=timezone.utc).date().isoformat()
+        except (ValueError, OSError):
+            pass
+    return Job(
+        id="pending",
+        title=data.get("text", ""),
+        employer=slug,
+        sourceUrl=data.get("hostedUrl", ""),
+        canonicalUrl=data.get("hostedUrl"),
+        sourceType=SourceType.ATS,
+        atsVendor="lever",
+        city=city,
+        state=state,
+        salaryMin=sal.get("min") if sal else None,
+        salaryMax=sal.get("max") if sal else None,
+        description=_strip_html(data.get("descriptionPlain") or data.get("description") or ""),
+        postedDate=posted,
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+def _lever_slug(url: str) -> str | None:
+    # https://jobs.lever.co/{slug}/{id}
+    m = re.search(r"jobs\.lever\.co/([^/]+)/", url)
+    return m.group(1) if m else None
+
+
+# ---------------------------------------------------------------------------
+# Ashby public API  (no auth required)
+# https://api.ashbyhq.com/posting-api/job-board/{slug}
+# ---------------------------------------------------------------------------
+
+def _extract_via_ashby_api(candidate: Candidate) -> Job | None:
+    slug = _ashby_slug(candidate.canonical_url or "")
+    if not slug:
+        return None
+    url = config.ATS_API_TEMPLATES["ashby"].format(slug=slug)
+    resp = httpx.get(url, timeout=15)
+    resp.raise_for_status()
+    posting_id = (candidate.canonical_url or "").rstrip("/").split("/")[-1]
+    jobs = resp.json().get("jobs", [])
+    match = next((j for j in jobs if j.get("id") == posting_id), None)
+    if match is None:
+        return None
+    return _extract_ashby(slug, match)
+
+
+def _extract_ashby(slug: str, data: dict) -> Job | None:
+    location = data.get("locationName") or ""
+    city, state = _parse_location(location)
+    remote = bool(data.get("isRemote"))
+    if remote:
+        city = state = None
+    comp = data.get("compensationTierSummary") or ""
+    sal_min, sal_max = _parse_salary_text(comp)
+    return Job(
+        id="pending",
+        title=data.get("title", ""),
+        employer=slug,
+        sourceUrl=data.get("jobUrl", ""),
+        canonicalUrl=data.get("jobUrl"),
+        sourceType=SourceType.ATS,
+        atsVendor="ashby",
+        city=city,
+        state=state,
+        remote=remote,
+        salaryMin=sal_min,
+        salaryMax=sal_max,
+        description=_strip_html(data.get("descriptionHtml") or ""),
+        postedDate=_iso_date(data.get("publishedAt")),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+def _ashby_slug(url: str) -> str | None:
+    # https://jobs.ashbyhq.com/{slug}/{id}
+    m = re.search(r"ashbyhq\.com/([^/]+)/", url)
+    return m.group(1) if m else None
+
+
+# ---------------------------------------------------------------------------
+# USAJOBS detail fetch
+# ---------------------------------------------------------------------------
+
+def _extract_usajobs_detail(candidate: Candidate) -> Job | None:
+    position_id = (candidate.canonical_url or "").rstrip("/").split("/")[-1]
+    try:
+        resp = httpx.get(
+            _USAJOBS_ENDPOINT,
+            params={"PositionID": position_id},
+            headers={
+                "Authorization-Key": config.USAJOBS_API_KEY,
+                "User-Agent": config.USAJOBS_EMAIL,
+                "Host": "data.usajobs.gov",
+            },
+            timeout=15,
+        )
+        resp.raise_for_status()
+    except httpx.HTTPError as exc:
+        log.warning("USAJOBS detail %s failed: %s", position_id, exc)
+        return None
+
+    try:
+        items = resp.json()["SearchResult"]["SearchResultItems"]
+        if not items:
+            return None
+        desc = items[0]["MatchedObjectDescriptor"]
+    except (KeyError, IndexError, TypeError):
+        return None
+
+    remunerations = desc.get("PositionRemuneration") or []
+    sal_min = sal_max = None
+    for r in remunerations:
+        try:
+            sal_min = int(float(r["MinimumRange"]))
+            sal_max = int(float(r["MaximumRange"]))
+        except (KeyError, ValueError, TypeError):
+            pass
+
+    locations = desc.get("PositionLocation") or []
+    location_name = locations[0].get("LocationName", "") if locations else ""
+    city, state = _parse_location(location_name)
+
+    summary = (
+        (desc.get("UserArea") or {})
+        .get("Details", {})
+        .get("JobSummary", "")
+    )
+
+    return Job(
+        id="pending",
+        title=desc.get("PositionTitle", ""),
+        employer=desc.get("OrganizationName", ""),
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=SourceType.GOV,
+        atsVendor=None,
+        city=city,
+        state=state,
+        salaryMin=sal_min,
+        salaryMax=sal_max,
+        description=_strip_html(summary),
+        postedDate=_iso_date(desc.get("PublicationStartDate")),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Firecrawl extract fallback (Workday, iCIMS, SmartRecruiters, employer sites)
+# ---------------------------------------------------------------------------
+
+_EXTRACT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string"},
+        "employer": {"type": "string"},
+        "location": {"type": "string"},
+        "salary_min": {"type": "number"},
+        "salary_max": {"type": "number"},
+        "description": {"type": "string"},
+        "posted_date": {"type": "string"},
+        "remote": {"type": "boolean"},
+    },
+}
+
+
+def _extract_via_firecrawl(candidate: Candidate) -> Job | None:
+    if not config.FIRECRAWL_API_KEY or FirecrawlApp is None:
+        log.warning("No Firecrawl key — skipping %s", candidate.canonical_url)
+        return None
+    fc = FirecrawlApp(api_key=config.FIRECRAWL_API_KEY)
+    try:
+        result = fc.extract(
+            [candidate.canonical_url],
+            params={
+                "prompt": "Extract the job title, employer, location, salary range, and description.",
+                "schema": _EXTRACT_SCHEMA,
+            },
+        )
+        data: dict = result.data if hasattr(result, "data") else (result or {})
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Firecrawl extract %s failed: %s", candidate.canonical_url, exc)
+        return None
+
+    if not data.get("title"):
+        return None
+
+    city, state = _parse_location(data.get("location") or "")
+    return Job(
+        id="pending",
+        title=data.get("title", ""),
+        employer=data.get("employer") or _employer_from_url(candidate.canonical_url or ""),
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=candidate.source_type,
+        atsVendor=candidate.ats_vendor,
+        city=city,
+        state=state,
+        remote=bool(data.get("remote")),
+        salaryMin=_safe_int(data.get("salary_min")),
+        salaryMax=_safe_int(data.get("salary_max")),
+        description=data.get("description") or "",
+        postedDate=_iso_date(data.get("posted_date")),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_MULTI_WS_RE = re.compile(r"\s+")
+_SALARY_RE = re.compile(r"\$\s?([\d,]+)\s*[–\-—to]+\s*\$?\s*([\d,]+)")
+
+
+def _strip_html(text: str) -> str:
+    if not text:
+        return ""
+    cleaned = html.unescape(_HTML_TAG_RE.sub(" ", text))
+    return _MULTI_WS_RE.sub(" ", cleaned).strip()
+
+
+def _iso_date(value: str | None) -> str | None:
+    if not value:
+        return None
+    # Accept "2026-06-01", "2026-06-01T..." or similar
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", value)
+    return m.group(1) if m else None
+
+
+def _parse_location(text: str) -> tuple[str | None, str | None]:
+    """Best-effort city/state split from 'City, ST' or 'City, Full State'."""
+    from .geocode import normalize_location, STATE_NAMES
+    loc = normalize_location(text)
+    state = loc.get("state")
+    # Infer city from the comma-prefix when state parsed correctly
+    city: str | None = None
+    if "," in text and state:
+        city = text.split(",")[0].strip() or None
+    return city, state
+
+
+def _parse_salary_text(text: str) -> tuple[int | None, int | None]:
+    """Extract a salary range from a free-text compensation description."""
+    m = _SALARY_RE.search(text or "")
+    if not m:
+        return None, None
+    try:
+        lo = int(m.group(1).replace(",", ""))
+        hi = int(m.group(2).replace(",", ""))
+        return lo, hi
+    except ValueError:
+        return None, None
+
+
+def _safe_int(value) -> int | None:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _employer_from_url(url: str) -> str:
+    """Fallback: derive employer name from the domain (e.g. acme.com -> Acme)."""
+    host = urlparse(url).netloc.lower().split(":")[0]
+    # strip www / common ATS subdomains
+    for prefix in ("www.", "jobs.", "careers.", "boards.", "job-boards."):
+        if host.startswith(prefix):
+            host = host[len(prefix):]
+    # take the registered domain name (before first dot)
+    name = host.split(".")[0].replace("-", " ")
+    return name.title() if name else "Unknown"

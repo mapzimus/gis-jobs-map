@@ -4,9 +4,16 @@ Scrapes the web for U.S. geospatial jobs, traces each posting back to its **real
 
 Built for one GIS job hunt — designed to grow into a public tool for others.
 
-## Status: scaffolded, ready to build
+## Status: pipeline core built; scrapers + web app remain
 
-This repo was scaffolded on the author's workstation. The heavy build (pipeline + web app) runs on **brontosaurus**. The full design and step-by-step build instructions live in **[PLAN.md](PLAN.md)**.
+The pure-logic pipeline core is implemented and tested (`uv run pytest` — 42 tests):
+trust scoring with red-flag phrase detection (`score.py`), location normalization +
+Census geocoder (`geocode.py`), ATS detection / URL canonicalization / fuzzy dedupe
+(`resolve.py`), contract export (`export.py`), and the CLI wiring (`pipeline.py`).
+
+Still to build: the two network stages — `discover.py` (Firecrawl + USAJOBS, needs
+API keys) and `extract.py` — plus the **`web/`** map app (PLAN.md, Phase C). The full
+design and step-by-step build instructions live in **[PLAN.md](PLAN.md)**.
 
 ## Two halves, one contract
 

@@ -51,6 +51,18 @@ ATS_API_TEMPLATES: dict[str, str] = {
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
 }
 
+# Hosts that are pure aggregators — discovery hints only, never canonical.
+AGGREGATOR_HOSTS: set[str] = {
+    "indeed.com", "linkedin.com", "ziprecruiter.com", "glassdoor.com",
+    "simplyhired.com", "monster.com", "careerbuilder.com", "adzuna.com",
+    "jooble.org", "talent.com", "jobrapido.com", "lensa.com",
+}
+
+# Niche GIS boards — better than aggregators, still not the source of truth.
+GIS_BOARD_HOSTS: set[str] = {
+    "gisjobs.com", "gjc.org", "geosearch.com", "earthworks-jobs.com",
+}
+
 # Free-email providers — a negative trust signal for an employer "contact".
 FREE_EMAIL_DOMAINS: set[str] = {
     "gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "aol.com", "proton.me",

@@ -13,9 +13,19 @@ See PLAN.md -> "The data contract" and docs/data-contract.md.
 
 from __future__ import annotations
 
+import hashlib
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
+
+
+def make_job_id(
+    canonical_url: str | None, employer: str, title: str, state: str | None
+) -> str:
+    """Stable 12-hex-char id: hash of canonicalUrl, falling back to
+    employer+title+state (see the contract comment in docs/data-contract.md)."""
+    basis = canonical_url or f"{employer.lower()}|{title.lower()}|{state or ''}"
+    return hashlib.sha1(basis.encode()).hexdigest()[:12]
 
 
 class Category(str, Enum):
@@ -52,6 +62,9 @@ class Candidate(BaseModel):
     source_type: SourceType = SourceType.AGGREGATOR
     raw_title: str | None = None
     raw_snippet: str | None = None
+    # filled in by resolve.py
+    canonical_url: str | None = None
+    ats_vendor: str | None = None
 
 
 class Job(BaseModel):

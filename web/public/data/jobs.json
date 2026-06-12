@@ -1,0 +1,1506 @@
+[
+  {
+    "id": "7b313db51b39",
+    "title": "GIS Analyst",
+    "employer": "Esri",
+    "category": "gis",
+    "sourceUrl": "https://jobs.lever.co/esri/1001",
+    "canonicalUrl": "https://jobs.lever.co/esri/1001",
+    "sourceType": "ats",
+    "atsVendor": "lever",
+    "city": "Redlands",
+    "state": "CA",
+    "lat": 34.0556,
+    "lng": -117.1825,
+    "remote": false,
+    "salaryMin": 75000,
+    "salaryMax": 95000,
+    "postedDate": "2026-06-08",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Support the ArcGIS Living Atlas team with data curation and QA. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "70fb7aa1a2f9",
+    "title": "Senior GIS Developer",
+    "employer": "Esri",
+    "category": "geo_dev",
+    "sourceUrl": "https://jobs.lever.co/esri/1002",
+    "canonicalUrl": "https://jobs.lever.co/esri/1002",
+    "sourceType": "ats",
+    "atsVendor": "lever",
+    "city": "Redlands",
+    "state": "CA",
+    "lat": 34.0556,
+    "lng": -117.1825,
+    "remote": false,
+    "salaryMin": 120000,
+    "salaryMax": 150000,
+    "postedDate": "2026-05-31",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Build web mapping applications on the ArcGIS Maps SDK for JavaScript. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "47d92bcd4d41",
+    "title": "Cartographer",
+    "employer": "U.S. Geological Survey",
+    "category": "cartography",
+    "sourceUrl": "https://www.usajobs.gov/job/800003",
+    "canonicalUrl": "https://www.usajobs.gov/job/800003",
+    "sourceType": "gov",
+    "atsVendor": null,
+    "city": "Denver",
+    "state": "CO",
+    "lat": 39.7392,
+    "lng": -104.9903,
+    "remote": false,
+    "salaryMin": 72000,
+    "salaryMax": 94000,
+    "postedDate": "2026-06-04",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Produce and revise US Topo quadrangle maps for the National Geospatial Program. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "gov_source",
+        "label": "Government posting (USAJOBS)",
+        "polarity": "pos",
+        "weight": 25
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "3332e817eb2f",
+    "title": "Geodesist",
+    "employer": "NOAA National Geodetic Survey",
+    "category": "other",
+    "sourceUrl": "https://www.usajobs.gov/job/800004",
+    "canonicalUrl": "https://www.usajobs.gov/job/800004",
+    "sourceType": "gov",
+    "atsVendor": null,
+    "city": "Silver Spring",
+    "state": "MD",
+    "lat": 39.06,
+    "lng": -76.79,
+    "remote": false,
+    "salaryMin": 90000,
+    "salaryMax": 120000,
+    "postedDate": "2026-05-23",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Maintain the National Spatial Reference System. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "gov_source",
+        "label": "Government posting (USAJOBS)",
+        "polarity": "pos",
+        "weight": 25
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "ed6245fa84fd",
+    "title": "Remote Sensing Scientist",
+    "employer": "Planet",
+    "category": "remote_sensing",
+    "sourceUrl": "https://boards.greenhouse.io/planet/jobs/1005",
+    "canonicalUrl": "https://boards.greenhouse.io/planet/jobs/1005",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": "San Francisco",
+    "state": "CA",
+    "lat": 37.7749,
+    "lng": -122.4194,
+    "remote": false,
+    "salaryMin": 130000,
+    "salaryMax": 165000,
+    "postedDate": "2026-06-06",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Develop calibration/validation pipelines for daily satellite imagery. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "0f338c93d905",
+    "title": "Geospatial Data Engineer",
+    "employer": "Regrid",
+    "category": "spatial_ds",
+    "sourceUrl": "https://jobs.ashbyhq.com/regrid/1006",
+    "canonicalUrl": "https://jobs.ashbyhq.com/regrid/1006",
+    "sourceType": "ats",
+    "atsVendor": "ashby",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 110000,
+    "salaryMax": 140000,
+    "postedDate": "2026-06-03",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Build and scale the nationwide parcel data pipeline. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "40676814afba",
+    "title": "GIS Specialist",
+    "employer": "City of Austin",
+    "category": "gis",
+    "sourceUrl": "https://www.cityofaustin.com/careers/1007",
+    "canonicalUrl": "https://www.cityofaustin.com/careers/1007",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Austin",
+    "state": "TX",
+    "lat": 30.2672,
+    "lng": -97.7431,
+    "remote": false,
+    "salaryMin": 62000,
+    "salaryMax": 78000,
+    "postedDate": "2026-05-28",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Maintain enterprise GIS layers for public works and emergency response. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "48d878d516d6",
+    "title": "GIS Technician",
+    "employer": "Douglas County",
+    "category": "gis",
+    "sourceUrl": "https://www.douglascount.com/careers/1008",
+    "canonicalUrl": "https://www.douglascount.com/careers/1008",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Castle Rock",
+    "state": "CO",
+    "lat": 39.0,
+    "lng": -105.55,
+    "remote": false,
+    "salaryMin": 48000,
+    "salaryMax": 60000,
+    "postedDate": "2026-05-13",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Digitize as-built drawings and maintain the county cadastral fabric. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 88,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "48b32ea81d03",
+    "title": "Photogrammetrist",
+    "employer": "Woolpert",
+    "category": "surveying",
+    "sourceUrl": "https://careers-woolpert.icims.com/jobs/1009/job",
+    "canonicalUrl": "https://careers-woolpert.icims.com/jobs/1009/job",
+    "sourceType": "ats",
+    "atsVendor": "icims",
+    "city": "Dayton",
+    "state": "OH",
+    "lat": 40.29,
+    "lng": -82.79,
+    "remote": false,
+    "salaryMin": 70000,
+    "salaryMax": 92000,
+    "postedDate": "2026-05-25",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Process aerial LiDAR and imagery for statewide orthophoto programs. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "6bc4377aa691",
+    "title": "Land Surveyor in Training",
+    "employer": "Bowman Consulting",
+    "category": "surveying",
+    "sourceUrl": "https://bowmanconsul.wd5.myworkdayjobs.com/en-US/careers/job/1010",
+    "canonicalUrl": "https://bowmanconsul.wd5.myworkdayjobs.com/en-US/careers/job/1010",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Chantilly",
+    "state": "VA",
+    "lat": 38.8943,
+    "lng": -77.4311,
+    "remote": false,
+    "salaryMin": 58000,
+    "salaryMax": 72000,
+    "postedDate": "2026-05-18",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Assist licensed surveyors with boundary, ALTA, and topographic surveys. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "24d6e8c1f6ca",
+    "title": "Spatial Data Scientist",
+    "employer": "Zillow",
+    "category": "spatial_ds",
+    "sourceUrl": "https://jobs.smartrecruiters.com/zillow/1011",
+    "canonicalUrl": "https://jobs.smartrecruiters.com/zillow/1011",
+    "sourceType": "ats",
+    "atsVendor": "smartrecruiters",
+    "city": "Seattle",
+    "state": "WA",
+    "lat": 47.6062,
+    "lng": -122.3321,
+    "remote": false,
+    "salaryMin": 140000,
+    "salaryMax": 175000,
+    "postedDate": "2026-06-09",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Model housing market dynamics with geospatial machine learning. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "5d93de10d675",
+    "title": "GIS Developer",
+    "employer": "Trimble",
+    "category": "geo_dev",
+    "sourceUrl": "https://trimble.wd5.myworkdayjobs.com/en-US/careers/job/1012",
+    "canonicalUrl": "https://trimble.wd5.myworkdayjobs.com/en-US/careers/job/1012",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Westminster",
+    "state": "CO",
+    "lat": 39.0,
+    "lng": -105.55,
+    "remote": false,
+    "salaryMin": 95000,
+    "salaryMax": 125000,
+    "postedDate": "2026-06-01",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Develop positioning and mapping workflows for civil construction. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "767872ce1d87",
+    "title": "Cartographic Product Engineer",
+    "employer": "Mapbox",
+    "category": "cartography",
+    "sourceUrl": "https://boards.greenhouse.io/mapbox/jobs/1013",
+    "canonicalUrl": "https://boards.greenhouse.io/mapbox/jobs/1013",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 125000,
+    "salaryMax": 160000,
+    "postedDate": "2026-06-05",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Design and tune global basemap styles rendered billions of times a day. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "2d8f435bb07c",
+    "title": "Remote Sensing Analyst",
+    "employer": "Maxar",
+    "category": "remote_sensing",
+    "sourceUrl": "https://maxar.wd5.myworkdayjobs.com/en-US/careers/job/1014",
+    "canonicalUrl": "https://maxar.wd5.myworkdayjobs.com/en-US/careers/job/1014",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Longmont",
+    "state": "CO",
+    "lat": 39.0,
+    "lng": -105.55,
+    "remote": false,
+    "salaryMin": 85000,
+    "salaryMax": 110000,
+    "postedDate": "2026-05-29",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Exploit electro-optical and SAR imagery for defense and intelligence. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "69fcbed088c5",
+    "title": "GIS Program Manager",
+    "employer": "ICF",
+    "category": "gis",
+    "sourceUrl": "https://careers-icf.icims.com/jobs/1015/job",
+    "canonicalUrl": "https://careers-icf.icims.com/jobs/1015/job",
+    "sourceType": "ats",
+    "atsVendor": "icims",
+    "city": "Reston",
+    "state": "VA",
+    "lat": 37.52,
+    "lng": -78.85,
+    "remote": false,
+    "salaryMin": 105000,
+    "salaryMax": 135000,
+    "postedDate": "2026-05-21",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Lead geospatial delivery for federal environmental clients. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "3ae3f0efc9b9",
+    "title": "Geospatial Analyst",
+    "employer": "National Park Service",
+    "category": "gis",
+    "sourceUrl": "https://www.usajobs.gov/job/800016",
+    "canonicalUrl": "https://www.usajobs.gov/job/800016",
+    "sourceType": "gov",
+    "atsVendor": null,
+    "city": "Fort Collins",
+    "state": "CO",
+    "lat": 40.5853,
+    "lng": -105.0844,
+    "remote": false,
+    "salaryMin": 64000,
+    "salaryMax": 83000,
+    "postedDate": "2026-06-02",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Support natural resource monitoring with imagery and field GPS data. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "gov_source",
+        "label": "Government posting (USAJOBS)",
+        "polarity": "pos",
+        "weight": 25
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "9043e6d840a2",
+    "title": "Hydrographic Surveyor",
+    "employer": "NOAA Office of Coast Survey",
+    "category": "surveying",
+    "sourceUrl": "https://www.usajobs.gov/job/800017",
+    "canonicalUrl": "https://www.usajobs.gov/job/800017",
+    "sourceType": "gov",
+    "atsVendor": null,
+    "city": "Norfolk",
+    "state": "VA",
+    "lat": 37.52,
+    "lng": -78.85,
+    "remote": false,
+    "salaryMin": 78000,
+    "salaryMax": 101000,
+    "postedDate": "2026-05-16",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Acquire and process multibeam sonar data aboard NOAA vessels. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "gov_source",
+        "label": "Government posting (USAJOBS)",
+        "polarity": "pos",
+        "weight": 25
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "4358558200cd",
+    "title": "GIS Analyst II",
+    "employer": "Duke Energy",
+    "category": "gis",
+    "sourceUrl": "https://dukeenergy.wd5.myworkdayjobs.com/en-US/careers/job/1018",
+    "canonicalUrl": "https://dukeenergy.wd5.myworkdayjobs.com/en-US/careers/job/1018",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Charlotte",
+    "state": "NC",
+    "lat": 35.2271,
+    "lng": -80.8431,
+    "remote": false,
+    "salaryMin": 70000,
+    "salaryMax": 88000,
+    "postedDate": "2026-05-27",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Maintain electric distribution network data in an Esri Utility Network. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "7280d6dab90f",
+    "title": "Geospatial Software Engineer",
+    "employer": "Felt",
+    "category": "geo_dev",
+    "sourceUrl": "https://jobs.ashbyhq.com/felt/1019",
+    "canonicalUrl": "https://jobs.ashbyhq.com/felt/1019",
+    "sourceType": "ats",
+    "atsVendor": "ashby",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 150000,
+    "salaryMax": 185000,
+    "postedDate": "2026-06-07",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Build collaborative, browser-native mapping tools. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "95884be83499",
+    "title": "Earth Observation Data Scientist",
+    "employer": "Pachama",
+    "category": "remote_sensing",
+    "sourceUrl": "https://boards.greenhouse.io/pachama/jobs/1020",
+    "canonicalUrl": "https://boards.greenhouse.io/pachama/jobs/1020",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 135000,
+    "salaryMax": 160000,
+    "postedDate": "2026-05-30",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Quantify forest carbon with satellite imagery and ML. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "12d4fb59edd8",
+    "title": "Cartographer / Map Designer",
+    "employer": "National Geographic Society",
+    "category": "cartography",
+    "sourceUrl": "https://www.nationalgeog.com/careers/1021",
+    "canonicalUrl": "https://www.nationalgeog.com/careers/1021",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Washington",
+    "state": "DC",
+    "lat": 38.9072,
+    "lng": -77.0369,
+    "remote": false,
+    "salaryMin": 68000,
+    "salaryMax": 85000,
+    "postedDate": "2026-05-22",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Create reference and thematic maps for editorial projects. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "0aead27e6058",
+    "title": "Survey CAD Technician",
+    "employer": "Kimley-Horn",
+    "category": "surveying",
+    "sourceUrl": "https://www.kimleyhorn.com/careers/1022",
+    "canonicalUrl": "https://www.kimleyhorn.com/careers/1022",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Phoenix",
+    "state": "AZ",
+    "lat": 33.4484,
+    "lng": -112.074,
+    "remote": false,
+    "salaryMin": 55000,
+    "salaryMax": 70000,
+    "postedDate": "2026-05-24",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Draft survey deliverables in Civil 3D from field data. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "14aad5ada0db",
+    "title": "GIS Coordinator",
+    "employer": "State of Montana DNRC",
+    "category": "gis",
+    "sourceUrl": "https://www.usajobs.gov/job/800023",
+    "canonicalUrl": "https://www.usajobs.gov/job/800023",
+    "sourceType": "gov",
+    "atsVendor": null,
+    "city": "Helena",
+    "state": "MT",
+    "lat": 47.05,
+    "lng": -109.63,
+    "remote": false,
+    "salaryMin": 61000,
+    "salaryMax": 76000,
+    "postedDate": "2026-05-19",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Coordinate statewide hydrography and cadastral data stewardship. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "gov_source",
+        "label": "Government posting (USAJOBS)",
+        "polarity": "pos",
+        "weight": 25
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "246bc9da7634",
+    "title": "Geospatial Data Analyst",
+    "employer": "CARTO",
+    "category": "spatial_ds",
+    "sourceUrl": "https://jobs.lever.co/carto/1024",
+    "canonicalUrl": "https://jobs.lever.co/carto/1024",
+    "sourceType": "ats",
+    "atsVendor": "lever",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 95000,
+    "salaryMax": 120000,
+    "postedDate": "2026-06-04",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Help customers solve spatial analytics problems on the CARTO platform. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "c7cacb64e67d",
+    "title": "Imagery Analyst",
+    "employer": "BlackSky",
+    "category": "remote_sensing",
+    "sourceUrl": "https://boards.greenhouse.io/blacksky/jobs/1025",
+    "canonicalUrl": "https://boards.greenhouse.io/blacksky/jobs/1025",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": "Herndon",
+    "state": "VA",
+    "lat": 37.52,
+    "lng": -78.85,
+    "remote": false,
+    "salaryMin": 80000,
+    "salaryMax": 105000,
+    "postedDate": "2026-05-26",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Monitor global activity with high-revisit satellite imagery. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "c481fd9bf504",
+    "title": "GIS Web Developer",
+    "employer": "Timmons Group",
+    "category": "geo_dev",
+    "sourceUrl": "https://www.timmonsgroup.com/careers/1026",
+    "canonicalUrl": "https://www.timmonsgroup.com/careers/1026",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Richmond",
+    "state": "VA",
+    "lat": 37.5407,
+    "lng": -77.436,
+    "remote": false,
+    "salaryMin": 85000,
+    "salaryMax": 110000,
+    "postedDate": "2026-05-17",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Build custom geospatial web applications for state and local government. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "1035b74f2e0b",
+    "title": "Utility GIS Mapping Technician",
+    "employer": "Xcel Energy",
+    "category": "gis",
+    "sourceUrl": "https://xcelenergy.wd5.myworkdayjobs.com/en-US/careers/job/1027",
+    "canonicalUrl": "https://xcelenergy.wd5.myworkdayjobs.com/en-US/careers/job/1027",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Minneapolis",
+    "state": "MN",
+    "lat": 44.9778,
+    "lng": -93.265,
+    "remote": false,
+    "salaryMin": 52000,
+    "salaryMax": 66000,
+    "postedDate": "2026-05-14",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Map gas and electric assets from construction records. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "4ec3fe98bed2",
+    "title": "LiDAR Production Analyst",
+    "employer": "NV5 Geospatial",
+    "category": "remote_sensing",
+    "sourceUrl": "https://www.nv5geospatia.com/careers/1028",
+    "canonicalUrl": "https://www.nv5geospatia.com/careers/1028",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Lexington",
+    "state": "KY",
+    "lat": 37.53,
+    "lng": -85.3,
+    "remote": false,
+    "salaryMin": 50000,
+    "salaryMax": 64000,
+    "postedDate": "2026-05-20",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Classify point clouds and derive terrain products for USGS 3DEP. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "1a0e0770ef91",
+    "title": "Junior Spatial Data Engineer",
+    "employer": "Overture Maps Foundation",
+    "category": "spatial_ds",
+    "sourceUrl": "https://www.overturemaps.com/careers/1029",
+    "canonicalUrl": "https://www.overturemaps.com/careers/1029",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 100000,
+    "salaryMax": 125000,
+    "postedDate": "2026-06-10",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Wrangle planet-scale open map data with Spark and DuckDB. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "6476578a658f",
+    "title": "GIS Field Technician",
+    "employer": "Davey Resource Group",
+    "category": "gis",
+    "sourceUrl": "https://www.daveyresourc.com/careers/1030",
+    "canonicalUrl": "https://www.daveyresourc.com/careers/1030",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Atlanta",
+    "state": "GA",
+    "lat": 33.749,
+    "lng": -84.388,
+    "remote": false,
+    "salaryMin": 45000,
+    "salaryMax": 56000,
+    "postedDate": "2026-05-12",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Inventory urban forestry assets with mobile GIS. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 88,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "47f49fa084c0",
+    "title": "Work From Home GIS Data Entry",
+    "employer": "GeoData Solutions LLC",
+    "category": "gis",
+    "sourceUrl": "https://www.indeed.com/viewjob?jk=fix0031",
+    "canonicalUrl": null,
+    "sourceType": "aggregator",
+    "atsVendor": null,
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-06-11",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "Earn $400 per hour, no experience needed! Pay a small $50 registration fee to receive your starter kit, then message us on Telegram only to begin.",
+    "trustScore": 3,
+    "trustReasons": [
+      {
+        "code": "untraceable",
+        "label": "No canonical employer source found",
+        "polarity": "neg",
+        "weight": -20
+      },
+      {
+        "code": "redflag_upfront_fee",
+        "label": "Asks for an upfront fee",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "redflag_offplatform_contact",
+        "label": "Telegram/WhatsApp-only contact",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "redflag_unrealistic_pay",
+        "label": "Unrealistic pay for the role",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "c42897c8d5a8",
+    "title": "Mapping Assistant - Immediate Start",
+    "employer": "QuickMap Partners",
+    "category": "other",
+    "sourceUrl": "https://www.indeed.com/viewjob?jk=fix0032",
+    "canonicalUrl": null,
+    "sourceType": "aggregator",
+    "atsVendor": null,
+    "city": "Miami",
+    "state": "FL",
+    "lat": 25.7617,
+    "lng": -80.1918,
+    "remote": false,
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-06-10",
+    "firstSeen": "2026-06-12T08:08:50.404078+00:00",
+    "description": "We will send a cashier's check to buy equipment before you start. Provide your bank account and SSN before the interview to speed up onboarding.",
+    "trustScore": 3,
+    "trustReasons": [
+      {
+        "code": "untraceable",
+        "label": "No canonical employer source found",
+        "polarity": "neg",
+        "weight": -20
+      },
+      {
+        "code": "redflag_buy_equipment",
+        "label": "Asks you to buy equipment",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "redflag_wire_transfer",
+        "label": "Mentions wire transfers / pay-before-start",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "redflag_pii_early",
+        "label": "Requests SSN/bank details before hiring",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ]
+  }
+]

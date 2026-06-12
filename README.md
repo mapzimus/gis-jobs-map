@@ -4,16 +4,21 @@ Scrapes the web for U.S. geospatial jobs, traces each posting back to its **real
 
 Built for one GIS job hunt — designed to grow into a public tool for others.
 
-## Status: pipeline core built; scrapers + web app remain
+## Status: pipeline core + web app built; live scrapers remain
 
 The pure-logic pipeline core is implemented and tested (`uv run pytest` — 42 tests):
 trust scoring with red-flag phrase detection (`score.py`), location normalization +
 Census geocoder (`geocode.py`), ATS detection / URL canonicalization / fuzzy dedupe
 (`resolve.py`), contract export (`export.py`), and the CLI wiring (`pipeline.py`).
 
+The **web app** (Phase C) is also built: choropleth + clustered pin map, filters,
+and a job-detail panel that explains every trust score. It ships with fixture data
+(`pipeline/scripts/make_fixtures.py`) so it runs end-to-end today:
+`cd web && npm install && npm run dev`.
+
 Still to build: the two network stages — `discover.py` (Firecrawl + USAJOBS, needs
-API keys) and `extract.py` — plus the **`web/`** map app (PLAN.md, Phase C). The full
-design and step-by-step build instructions live in **[PLAN.md](PLAN.md)**.
+API keys) and `extract.py`. The full design and step-by-step build instructions
+live in **[PLAN.md](PLAN.md)**.
 
 ## Two halves, one contract
 

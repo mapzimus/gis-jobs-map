@@ -1,0 +1,60 @@
+name: Refresh jobs data
+
+# Scheduled: every day at 07:00 UTC, or run manually.
+# After the pipeline runs, commits the updated data files and triggers a
+# Vercel redeploy (Vercel watches main for new commits automatically).
+#
+# Required secrets (set in repo Settings -> Secrets and variables -> Actions):
+#   FIRECRAWL_API_KEY
+#   USAJOBS_API_KEY
+#   USAJOBS_EMAIL
+#   ANTHROPIC_API_KEY  (optional — only needed for LLM scam classifier)
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max postings to process"
+        default: "200"
+        required: false
+
+jobs:
+  refresh:
+    name: Run pipeline and commit data
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "latest"
+
+      - name: Run pipeline
+        working-directory: pipeline
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          uv sync
+          LIMIT="${{ github.event.inputs.limit || '200' }}"
+          uv run gisjobs refresh --limit "$LIMIT"
+          uv run gisjobs sprint --days 7 --per-day 5 || true
+
+      - name: Commit updated data files
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet web/public/data/; then
+            echo "No data changes — skipping commit."
+          else
+            git add web/public/data/jobs.json web/public/data/meta.json web/public/data/queue.json
+            COUNT=$(python3 -c "import json; print(len(json.load(open('web/public/data/jobs.json'))))")
+            git commit -m "chore: refresh jobs data ($COUNT jobs)"
+            git push
+          fi

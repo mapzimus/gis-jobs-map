@@ -1,0 +1,2312 @@
+[
+  {
+    "id": "9369a7416514",
+    "title": "GIS Analyst",
+    "employer": "MassDOT",
+    "category": "gis",
+    "sourceUrl": "https://www.usajobs.gov/job/500000",
+    "canonicalUrl": "https://www.usajobs.gov/job/500000",
+    "sourceType": "gov",
+    "atsVendor": null,
+    "city": "Boston",
+    "state": "MA",
+    "lat": 42.3601,
+    "lng": -71.0589,
+    "remote": false,
+    "salaryMin": 72000,
+    "salaryMax": 92000,
+    "postedDate": "2026-07-30",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Support statewide transportation GIS layers and linear referencing. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "gov_source",
+        "label": "Government posting (USAJOBS)",
+        "polarity": "pos",
+        "weight": 25
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 93,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (86)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "gov",
+        "label": "Government posting",
+        "polarity": "pos",
+        "weight": 5
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 3,
+    "notes": null
+  },
+  {
+    "id": "c44e6af6d438",
+    "title": "GIS Specialist",
+    "employer": "City of Cambridge",
+    "category": "gis",
+    "sourceUrl": "https://careers.cityofcambridge.org/jobs/1001",
+    "canonicalUrl": "https://careers.cityofcambridge.org/jobs/1001",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Cambridge",
+    "state": "MA",
+    "lat": 42.26,
+    "lng": -71.81,
+    "remote": false,
+    "salaryMin": 68000,
+    "salaryMax": 86000,
+    "postedDate": "2026-07-27",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Maintain enterprise GIS for planning, DPW, and emergency response. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 1,
+    "notes": null
+  },
+  {
+    "id": "e9aafe5d3bcf",
+    "title": "Geospatial Developer",
+    "employer": "Harvard University",
+    "category": "geo_dev",
+    "sourceUrl": "https://harvarduniversity.myworkdayjobs.com/en-US/1002",
+    "canonicalUrl": "https://harvarduniversity.myworkdayjobs.com/en-US/1002",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Cambridge",
+    "state": "MA",
+    "lat": 42.26,
+    "lng": -71.81,
+    "remote": false,
+    "salaryMin": 95000,
+    "salaryMax": 125000,
+    "postedDate": "2026-07-25",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Build campus mapping tools and research spatial data pipelines. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (geo_dev)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 2,
+    "notes": null
+  },
+  {
+    "id": "5ec50529bea8",
+    "title": "Cartographer",
+    "employer": "Appalachian Mountain Club",
+    "category": "cartography",
+    "sourceUrl": "https://careers.appalachianmountainclub.org/jobs/1003",
+    "canonicalUrl": "https://careers.appalachianmountainclub.org/jobs/1003",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Boston",
+    "state": "MA",
+    "lat": 42.3601,
+    "lng": -71.0589,
+    "remote": false,
+    "salaryMin": 62000,
+    "salaryMax": 78000,
+    "postedDate": "2026-07-21",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Design trail and recreation maps for the White Mountains. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (cartography)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 1,
+    "notes": null
+  },
+  {
+    "id": "879b17c47681",
+    "title": "GIS Coordinator",
+    "employer": "State of Vermont ANR",
+    "category": "gis",
+    "sourceUrl": "https://www.usajobs.gov/job/500004",
+    "canonicalUrl": "https://www.usajobs.gov/job/500004",
+    "sourceType": "gov",
+    "atsVendor": null,
+    "city": "Montpelier",
+    "state": "VT",
+    "lat": 44.07,
+    "lng": -72.67,
+    "remote": false,
+    "salaryMin": 70000,
+    "salaryMax": 88000,
+    "postedDate": "2026-07-23",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Coordinate natural resource GIS across Vermont agencies. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "gov_source",
+        "label": "Government posting (USAJOBS)",
+        "polarity": "pos",
+        "weight": 25
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 93,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (86)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "gov",
+        "label": "Government posting",
+        "polarity": "pos",
+        "weight": 5
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 3,
+    "notes": null
+  },
+  {
+    "id": "b5b8ff026435",
+    "title": "Land Surveyor",
+    "employer": "VHB",
+    "category": "surveying",
+    "sourceUrl": "https://vhb.myworkdayjobs.com/en-US/1005",
+    "canonicalUrl": "https://vhb.myworkdayjobs.com/en-US/1005",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Watertown",
+    "state": "MA",
+    "lat": 42.26,
+    "lng": -71.81,
+    "remote": false,
+    "salaryMin": 75000,
+    "salaryMax": 98000,
+    "postedDate": "2026-07-18",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Boundary and topographic surveys for New England infrastructure. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "surveying",
+        "label": "Surveying / geospatial-adjacent",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 5,
+    "notes": null
+  },
+  {
+    "id": "2fa642e0d690",
+    "title": "GIS Analyst II",
+    "employer": "Eversource",
+    "category": "gis",
+    "sourceUrl": "https://eversource.myworkdayjobs.com/en-US/1006",
+    "canonicalUrl": "https://eversource.myworkdayjobs.com/en-US/1006",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Berlin",
+    "state": "CT",
+    "lat": 41.62,
+    "lng": -72.73,
+    "remote": false,
+    "salaryMin": 78000,
+    "salaryMax": 100000,
+    "postedDate": "2026-07-26",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Maintain electric distribution network data in Esri Utility Network. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 1,
+    "notes": null
+  },
+  {
+    "id": "a5b34d6bd789",
+    "title": "Spatial Data Analyst",
+    "employer": "Brown University",
+    "category": "spatial_ds",
+    "sourceUrl": "https://brownuniversity.myworkdayjobs.com/en-US/1007",
+    "canonicalUrl": "https://brownuniversity.myworkdayjobs.com/en-US/1007",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Providence",
+    "state": "RI",
+    "lat": 41.824,
+    "lng": -71.4128,
+    "remote": false,
+    "salaryMin": 80000,
+    "salaryMax": 105000,
+    "postedDate": "2026-07-24",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Support research GIS and campus planning analytics. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (spatial_ds)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 3,
+    "notes": null
+  },
+  {
+    "id": "814c045dab19",
+    "title": "GIS Technician",
+    "employer": "City of Portland",
+    "category": "gis",
+    "sourceUrl": "https://careers.cityofportland.org/jobs/1008",
+    "canonicalUrl": "https://careers.cityofportland.org/jobs/1008",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Portland",
+    "state": "ME",
+    "lat": 45.37,
+    "lng": -69.24,
+    "remote": false,
+    "salaryMin": 52000,
+    "salaryMax": 64000,
+    "postedDate": "2026-07-15",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Digitize as-builts and maintain the city cadastral fabric. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 2,
+    "notes": null
+  },
+  {
+    "id": "31d4ef2da1f7",
+    "title": "Remote Sensing Analyst",
+    "employer": "University of New Hampshire",
+    "category": "remote_sensing",
+    "sourceUrl": "https://careers.universityofnewhampshire.org/jobs/1009",
+    "canonicalUrl": "https://careers.universityofnewhampshire.org/jobs/1009",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Durham",
+    "state": "NH",
+    "lat": 43.68,
+    "lng": -71.58,
+    "remote": false,
+    "salaryMin": 70000,
+    "salaryMax": 90000,
+    "postedDate": "2026-07-22",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Process coastal LiDAR and imagery for New Hampshire Sea Grant. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (remote_sensing)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 2,
+    "notes": null
+  },
+  {
+    "id": "f767eb807384",
+    "title": "GIS Planner",
+    "employer": "Town of Burlington",
+    "category": "gis",
+    "sourceUrl": "https://careers.townofburlington.org/jobs/1010",
+    "canonicalUrl": "https://careers.townofburlington.org/jobs/1010",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": "Burlington",
+    "state": "VT",
+    "lat": 44.4759,
+    "lng": -73.2121,
+    "remote": false,
+    "salaryMin": 60000,
+    "salaryMax": 76000,
+    "postedDate": "2026-07-19",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Planning board GIS support and zoning map maintenance. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 1,
+    "notes": null
+  },
+  {
+    "id": "dcce6cd6c822",
+    "title": "Geospatial Data Engineer",
+    "employer": "MIT Lincoln Laboratory",
+    "category": "spatial_ds",
+    "sourceUrl": "https://mitlincolnlaboratory.myworkdayjobs.com/en-US/1011",
+    "canonicalUrl": "https://mitlincolnlaboratory.myworkdayjobs.com/en-US/1011",
+    "sourceType": "ats",
+    "atsVendor": "workday",
+    "city": "Lexington",
+    "state": "MA",
+    "lat": 42.26,
+    "lng": -71.81,
+    "remote": false,
+    "salaryMin": 120000,
+    "salaryMax": 155000,
+    "postedDate": "2026-07-28",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Build secure geospatial pipelines for research programs. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 94,
+    "worthReasons": [
+      {
+        "code": "new_england",
+        "label": "On-site / hybrid in New England",
+        "polarity": "pos",
+        "weight": 18
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (spatial_ds)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 2,
+    "notes": null
+  },
+  {
+    "id": "72870f288010",
+    "title": "Geospatial Software Engineer",
+    "employer": "Felt",
+    "category": "geo_dev",
+    "sourceUrl": "https://jobs.ashbyhq.com/felt/1012",
+    "canonicalUrl": "https://jobs.ashbyhq.com/felt/1012",
+    "sourceType": "ats",
+    "atsVendor": "ashby",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 150000,
+    "salaryMax": 185000,
+    "postedDate": "2026-07-29",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Build collaborative, browser-native mapping tools. Fully remote. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (geo_dev)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 5,
+    "notes": null
+  },
+  {
+    "id": "767872ce1d87",
+    "title": "Cartographic Product Engineer",
+    "employer": "Mapbox",
+    "category": "cartography",
+    "sourceUrl": "https://boards.greenhouse.io/mapbox/jobs/1013",
+    "canonicalUrl": "https://boards.greenhouse.io/mapbox/jobs/1013",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 125000,
+    "salaryMax": 160000,
+    "postedDate": "2026-07-27",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Design and tune global basemap styles. Remote-friendly. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (cartography)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 3,
+    "notes": null
+  },
+  {
+    "id": "29e293e1ef51",
+    "title": "Geospatial Data Engineer",
+    "employer": "Regrid",
+    "category": "spatial_ds",
+    "sourceUrl": "https://jobs.ashbyhq.com/regrid/1014",
+    "canonicalUrl": "https://jobs.ashbyhq.com/regrid/1014",
+    "sourceType": "ats",
+    "atsVendor": "ashby",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 110000,
+    "salaryMax": 140000,
+    "postedDate": "2026-07-25",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Scale the nationwide parcel data pipeline. Remote US. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (spatial_ds)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 4,
+    "notes": null
+  },
+  {
+    "id": "20d019209b53",
+    "title": "Earth Observation Data Scientist",
+    "employer": "Pachama",
+    "category": "remote_sensing",
+    "sourceUrl": "https://boards.greenhouse.io/pachama/jobs/1015",
+    "canonicalUrl": "https://boards.greenhouse.io/pachama/jobs/1015",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 135000,
+    "salaryMax": 160000,
+    "postedDate": "2026-07-28",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Quantify forest carbon with satellite imagery and ML. Remote. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 85,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (remote_sensing)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 6,
+    "notes": null
+  },
+  {
+    "id": "84304c47876a",
+    "title": "Junior Spatial Data Engineer",
+    "employer": "Overture Maps Foundation",
+    "category": "spatial_ds",
+    "sourceUrl": "https://careers.overturemapsfoundation.org/jobs/1016",
+    "canonicalUrl": "https://careers.overturemapsfoundation.org/jobs/1016",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 100000,
+    "salaryMax": 125000,
+    "postedDate": "2026-07-31",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Wrangle planet-scale open map data with Spark and DuckDB. Remote. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (spatial_ds)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 5,
+    "notes": null
+  },
+  {
+    "id": "79bf8bb8b63c",
+    "title": "Geospatial Data Analyst",
+    "employer": "CARTO",
+    "category": "spatial_ds",
+    "sourceUrl": "https://jobs.lever.co/carto/1017",
+    "canonicalUrl": "https://jobs.lever.co/carto/1017",
+    "sourceType": "ats",
+    "atsVendor": "lever",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 95000,
+    "salaryMax": 120000,
+    "postedDate": "2026-07-26",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Help customers solve spatial analytics on CARTO. Remote (intl OK). Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (spatial_ds)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 4,
+    "notes": null
+  },
+  {
+    "id": "788e1ac77469",
+    "title": "GIS Developer",
+    "employer": "DevResults",
+    "category": "geo_dev",
+    "sourceUrl": "https://boards.greenhouse.io/devresults/jobs/1018",
+    "canonicalUrl": "https://boards.greenhouse.io/devresults/jobs/1018",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 90000,
+    "salaryMax": 120000,
+    "postedDate": "2026-07-24",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "International development GIS platform. Remote worldwide. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (geo_dev)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 4,
+    "notes": null
+  },
+  {
+    "id": "5b4c7d303a8a",
+    "title": "Remote Sensing Scientist",
+    "employer": "Planet",
+    "category": "remote_sensing",
+    "sourceUrl": "https://boards.greenhouse.io/planet/jobs/1019",
+    "canonicalUrl": "https://boards.greenhouse.io/planet/jobs/1019",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 130000,
+    "salaryMax": 165000,
+    "postedDate": "2026-07-30",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Calibration/validation pipelines for daily satellite imagery. Remote. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (remote_sensing)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 5,
+    "notes": null
+  },
+  {
+    "id": "4030c2ff26f1",
+    "title": "Spatial Data Scientist",
+    "employer": "Radiant Earth",
+    "category": "spatial_ds",
+    "sourceUrl": "https://jobs.lever.co/radiantearth/1020",
+    "canonicalUrl": "https://jobs.lever.co/radiantearth/1020",
+    "sourceType": "ats",
+    "atsVendor": "lever",
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 115000,
+    "salaryMax": 145000,
+    "postedDate": "2026-07-23",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Open ML for Earth observation. Remote-first nonprofit. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (spatial_ds)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 6,
+    "notes": null
+  },
+  {
+    "id": "1ffd26952c9b",
+    "title": "GIS Specialist",
+    "employer": "Humanitarian OpenStreetMap Team",
+    "category": "gis",
+    "sourceUrl": "https://careers.humanitarianopenstreetmapteam.org/jobs/1021",
+    "canonicalUrl": "https://careers.humanitarianopenstreetmapteam.org/jobs/1021",
+    "sourceType": "employer",
+    "atsVendor": null,
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": 65000,
+    "salaryMax": 85000,
+    "postedDate": "2026-07-20",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Support disaster mapping activations. Remote international. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 91,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "has_salary",
+        "label": "Structured salary listed",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 90,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (91)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "has_salary",
+        "label": "Salary listed",
+        "polarity": "pos",
+        "weight": 4
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "sprintDay": 4,
+    "notes": null
+  },
+  {
+    "id": "47f49fa084c0",
+    "title": "Work From Home GIS Data Entry",
+    "employer": "GeoData Solutions LLC",
+    "category": "gis",
+    "sourceUrl": "https://www.indeed.com/viewjob?jk=fake24",
+    "canonicalUrl": null,
+    "sourceType": "aggregator",
+    "atsVendor": null,
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-08-01",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "Earn $45/hr from home! Pay a small training fee to get started. Contact us on Telegram only to apply. Wire transfer for equipment. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 6,
+    "trustReasons": [
+      {
+        "code": "untraceable",
+        "label": "No canonical employer source found",
+        "polarity": "neg",
+        "weight": -20
+      },
+      {
+        "code": "redflag_upfront_fee",
+        "label": "Asks for an upfront fee",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "redflag_wire_transfer",
+        "label": "Mentions wire transfers / pay-before-start",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "redflag_offplatform_contact",
+        "label": "Telegram/WhatsApp-only contact",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 25,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_low",
+        "label": "Low trust (6)",
+        "polarity": "neg",
+        "weight": -25
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "untraceable",
+        "label": "No canonical source \u2014 risky to apply",
+        "polarity": "neg",
+        "weight": -18
+      }
+    ],
+    "applyStatus": "new",
+    "appliedAt": null,
+    "sprintDay": null,
+    "notes": null
+  },
+  {
+    "id": "60fbd0635c1e",
+    "title": "Remote Mapping Specialist \u2014 Immediate Hire",
+    "employer": "Atlas Pros Inc",
+    "category": "gis",
+    "sourceUrl": "https://www.indeed.com/viewjob?jk=fake25",
+    "canonicalUrl": null,
+    "sourceType": "aggregator",
+    "atsVendor": null,
+    "city": null,
+    "state": null,
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-07-31",
+    "firstSeen": "2026-08-02T16:02:21.602777+00:00",
+    "description": "No experience needed, $300/hour. Buy our starter software kit. Message WhatsApp only. Send bank details before interview. Responsibilities include maintaining spatial datasets, producing cartographic products, supporting field data collection, and collaborating with planners and engineers. Experience with ArcGIS Pro, QGIS, PostGIS, and Python (arcpy/geopandas) preferred. Benefits include health insurance, retirement matching, and professional development.",
+    "trustScore": 6,
+    "trustReasons": [
+      {
+        "code": "untraceable",
+        "label": "No canonical employer source found",
+        "polarity": "neg",
+        "weight": -20
+      },
+      {
+        "code": "redflag_buy_equipment",
+        "label": "Asks you to buy equipment",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "redflag_offplatform_contact",
+        "label": "Telegram/WhatsApp-only contact",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "redflag_unrealistic_pay",
+        "label": "Unrealistic pay for the role",
+        "polarity": "neg",
+        "weight": -10
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 25,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_low",
+        "label": "Low trust (6)",
+        "polarity": "neg",
+        "weight": -25
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (gis)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "untraceable",
+        "label": "No canonical source \u2014 risky to apply",
+        "polarity": "neg",
+        "weight": -18
+      }
+    ],
+    "applyStatus": "new",
+    "appliedAt": null,
+    "sprintDay": null,
+    "notes": null
+  }
+]

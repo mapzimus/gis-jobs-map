@@ -13,9 +13,19 @@ See PLAN.md -> "The data contract" and docs/data-contract.md.
 
 from __future__ import annotations
 
+import hashlib
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
+
+
+def make_job_id(
+    canonical_url: str | None, employer: str, title: str, state: str | None
+) -> str:
+    """Stable 12-hex-char id: hash of canonicalUrl, falling back to
+    employer+title+state (see the contract comment in docs/data-contract.md)."""
+    basis = canonical_url or f"{employer.lower()}|{title.lower()}|{state or ''}"
+    return hashlib.sha1(basis.encode()).hexdigest()[:12]
 
 
 class Category(str, Enum):
@@ -36,6 +46,16 @@ class SourceType(str, Enum):
     AGGREGATOR = "aggregator"
 
 
+class ApplyStatus(str, Enum):
+    """Personal apply-pipeline status for the 7-day sprint."""
+
+    NEW = "new"
+    QUEUED = "queued"
+    APPLIED = "applied"
+    SKIPPED = "skipped"
+    REJECTED = "rejected"
+
+
 class TrustReason(BaseModel):
     """One human-readable factor in a job's trust score."""
 
@@ -45,6 +65,10 @@ class TrustReason(BaseModel):
     weight: int     # signed points contributed
 
 
+# Worth reasons reuse the same shape as trust reasons (code/label/polarity/weight).
+WorthReason = TrustReason
+
+
 class Candidate(BaseModel):
     """A raw discovery hit, before resolution/extraction. (Internal use.)"""
 
@@ -52,6 +76,9 @@ class Candidate(BaseModel):
     source_type: SourceType = SourceType.AGGREGATOR
     raw_title: str | None = None
     raw_snippet: str | None = None
+    # filled in by resolve.py
+    canonical_url: str | None = None
+    ats_vendor: str | None = None
 
 
 class Job(BaseModel):
@@ -83,3 +110,11 @@ class Job(BaseModel):
     description: str = ""
     trust_score: int = Field(alias="trustScore")
     trust_reasons: list[TrustReason] = Field(default_factory=list, alias="trustReasons")
+
+    # Personal apply-pipeline fields (7-day sprint).
+    worth_score: int = Field(default=0, alias="worthScore")
+    worth_reasons: list[WorthReason] = Field(default_factory=list, alias="worthReasons")
+    apply_status: ApplyStatus = Field(default=ApplyStatus.NEW, alias="applyStatus")
+    applied_at: str | None = Field(default=None, alias="appliedAt")
+    sprint_day: int | None = Field(default=None, alias="sprintDay")  # 1..SPRINT_DAYS
+    notes: str | None = None

@@ -1,0 +1,94 @@
+"""Tests for location normalization — pure logic, no network.
+
+These pin the verification cases from PLAN.md ("Verification", item 5) plus the
+messy real-world shapes job boards actually emit.
+"""
+
+from __future__ import annotations
+
+from gisjobs.geocode import normalize_location
+
+
+def test_city_state_abbrev():
+    loc = normalize_location("Boston, MA")
+    assert loc["state"] == "MA"
+    assert loc["remote"] is False
+    # plausible coords for Boston
+    assert 41 < loc["lat"] < 43
+    assert -72 < loc["lng"] < -70
+
+
+def test_plain_remote():
+    loc = normalize_location("Remote")
+    assert loc == {"state": None, "lat": None, "lng": None, "remote": True}
+
+
+def test_greater_metro_area():
+    loc = normalize_location("Greater Boston Area")
+    assert loc["state"] == "MA"
+    assert loc["lat"] is not None
+
+
+def test_city_full_state_name():
+    loc = normalize_location("Denver, Colorado")
+    assert loc["state"] == "CO"
+    assert 39 < loc["lat"] < 40.5
+
+
+def test_state_only_full_name_gets_centroid():
+    loc = normalize_location("Texas")
+    assert loc["state"] == "TX"
+    assert loc["lat"] is not None and loc["lng"] is not None
+    assert loc["remote"] is False
+
+
+def test_remote_with_state_keeps_both():
+    loc = normalize_location("Remote - Austin, TX")
+    assert loc["remote"] is True
+    assert loc["state"] == "TX"
+
+
+def test_remote_nationwide_variants():
+    for text in ("Remote (United States)", "Remote, USA", "Work from home"):
+        loc = normalize_location(text)
+        assert loc["remote"] is True, text
+        assert loc["state"] is None, text
+
+
+def test_unknown_city_known_state_falls_back_to_centroid():
+    loc = normalize_location("Tiny Hamlet, WY")
+    assert loc["state"] == "WY"
+    # centroid, not None — vague locations still land on the map
+    assert 40 < loc["lat"] < 46
+
+
+def test_washington_dc():
+    loc = normalize_location("Washington, DC")
+    assert loc["state"] == "DC"
+    assert 38 < loc["lat"] < 39.5
+
+
+def test_unparseable_text_is_all_none():
+    loc = normalize_location("Multiple Locations")
+    assert loc == {"state": None, "lat": None, "lng": None, "remote": False}
+
+
+def test_empty_and_whitespace():
+    for text in ("", "   "):
+        assert normalize_location(text) == {
+            "state": None, "lat": None, "lng": None, "remote": False,
+        }
+
+
+def test_lowercase_input_still_parses():
+    loc = normalize_location("seattle, wa")
+    assert loc["state"] == "WA"
+    assert 47 < loc["lat"] < 48
+
+
+def test_hybrid_phrasing():
+    loc = normalize_location("Hybrid remote in Portland, OR")
+    assert loc["remote"] is True
+    assert loc["state"] == "OR"
+    # precise Portland coords, not the Oregon centroid
+    assert 45 < loc["lat"] < 46

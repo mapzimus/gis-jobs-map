@@ -1,16 +1,12 @@
 # Data contract — the `Job` record
 
-The pipeline and the web app share exactly one interface: a list of `Job`
-records written to `web/public/data/jobs.json`. The pipeline emits **camelCase**
-JSON (via Pydantic field aliases); the web app reads it as the TypeScript type
-below. **Keep the two in sync** — this file is the single source of truth.
+The pipeline and the web app share one interface: `Job` records in
+`web/public/data/jobs.json`. Serialize Python with `model_dump(by_alias=True)`
+(camelCase). **Keep Python + TypeScript in sync.**
 
-## Python (pipeline) — `pipeline/src/gisjobs/models.py`
+Personal-hunt additions: `worthScore`, `applyStatus`, `sprintDay`.
 
-Pydantic v2 model `Job`. Serialize with `model_dump(by_alias=True)` to get
-camelCase keys that match the TypeScript type.
-
-## TypeScript (web) — `web/lib/types.ts`
+## TypeScript — `web/lib/types.ts`
 
 ```ts
 export type Category =
@@ -18,45 +14,63 @@ export type Category =
   | "surveying" | "spatial_ds" | "geo_dev" | "other";
 
 export type SourceType = "employer" | "ats" | "board" | "gov" | "aggregator";
+export type ApplyStatus = "new" | "queued" | "applied" | "skipped" | "rejected";
 
 export type TrustReason = {
-  code: string;       // machine code, e.g. "verified_source"
-  label: string;      // human label, e.g. "Verified on employer ATS"
+  code: string;
+  label: string;
   polarity: "pos" | "neg";
-  weight: number;     // signed points contributed
+  weight: number;
 };
 
 export type Job = {
-  id: string;             // stable hash of canonicalUrl (fallback: employer+title+state)
+  id: string;
   title: string;
   employer: string;
   category: Category;
-  sourceUrl: string;      // where we DISCOVERED it
-  canonicalUrl: string | null;  // the REAL employer/ATS posting — the heart of the project
+  sourceUrl: string;
+  canonicalUrl: string | null;
   sourceType: SourceType;
-  atsVendor: string | null;     // greenhouse | lever | ashby | workday | icims | smartrecruiters | null
+  atsVendor: string | null;
   city: string | null;
-  state: string | null;   // 2-letter USPS; null when remote/unknown
+  state: string | null;       // USPS; null when remote/unknown
   lat: number | null;
   lng: number | null;
   remote: boolean;
   salaryMin: number | null;
   salaryMax: number | null;
-  postedDate: string | null;    // ISO 8601
-  firstSeen: string;            // ISO — when OUR pipeline first saw it (ghost-job signal)
+  postedDate: string | null;
+  firstSeen: string;
   description: string;
-  trustScore: number;           // 0–100
+  trustScore: number;
   trustReasons: TrustReason[];
+  worthScore: number;
+  worthReasons: TrustReason[];
+  applyStatus: ApplyStatus;
+  appliedAt: string | null;
+  sprintDay: number | null;   // 1..7 in the apply sprint
+  notes: string | null;
 };
-```
 
-## `meta.json` (sidecar, for the choropleth + stats bar)
-
-```ts
 export type Meta = {
-  lastRefresh: string;               // ISO
+  lastRefresh: string;
   total: number;
-  verifiedPct: number;               // % with a canonical employer/ATS source
-  byState: Record<string, number>;   // USPS code -> job count, drives the choropleth
+  verifiedPct: number;
+  remoteCount: number;
+  newEnglandCount: number;
+  byState: Record<string, number>;
+  byApplyStatus: Record<string, number>;
+  avgWorth: number;
+  scope: "new_england_plus_remote";
 };
 ```
+
+## Sidecars
+
+- `meta.json` — refresh stats for the header bar
+- `queue.json` — 7-day sprint board (`byDay`, counts, job summaries)
+
+## Scope rule
+
+A job is exported only when `remote === true` **or** `state` ∈
+`{CT, MA, ME, NH, RI, VT}`.

@@ -163,9 +163,13 @@ def test_usajobs_detail_extracts_salary_and_location(mock_http):
 # --- extract() dispatcher ----------------------------------------------------
 
 @patch("gisjobs.extract.config.FIRECRAWL_API_KEY", "fc-test")
-@patch("gisjobs.extract.httpx.get")
+@patch("gisjobs.atsboards.httpx.get")
 def test_extract_dispatches_greenhouse(mock_http):
-    """ATS-recognised vendor should hit the Greenhouse public API."""
+    """ATS-recognised vendor should hit the Greenhouse public API.
+
+    Board fetching lives in atsboards (shared + memoized with discovery), so
+    that is the seam the HTTP call goes through.
+    """
     gh_board = {"jobs": [GH_JOB]}
     r = MagicMock()
     r.raise_for_status = lambda: None

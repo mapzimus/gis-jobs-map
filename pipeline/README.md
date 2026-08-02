@@ -46,7 +46,9 @@ uv run pytest
 
 | Module | Role |
 |---|---|
-| `discover` | USAJOBS (NE locations) + Firecrawl (NE + remote intl) |
+| `discover` | Public ATS boards (**no key**) + USAJOBS + Firecrawl |
+| `atsboards` | Cached, key-free Greenhouse/Lever/Ashby board fetching |
+| `classify` | Is it geospatial? Which `Category`? (pure logic) |
 | `resolve` | ATS detect, canonical URL, dedupe |
 | `extract` | ATS JSON APIs / Firecrawl extract |
 | `geocode` | Location → state / lat / lng / remote |

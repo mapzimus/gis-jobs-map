@@ -1,21 +1,13 @@
 {
-  "lastRefresh": "2026-08-02T16:02:21.607435+00:00",
-  "total": 24,
-  "verifiedPct": 91.7,
-  "remoteCount": 12,
-  "newEnglandCount": 12,
-  "byState": {
-    "CT": 1,
-    "MA": 6,
-    "ME": 1,
-    "NH": 1,
-    "RI": 1,
-    "VT": 2
-  },
+  "lastRefresh": "2026-08-02T20:48:53.402710+00:00",
+  "total": 9,
+  "verifiedPct": 100.0,
+  "remoteCount": 9,
+  "newEnglandCount": 0,
+  "byState": {},
   "byApplyStatus": {
-    "new": 2,
-    "queued": 22
+    "queued": 9
   },
-  "avgWorth": 86.1,
+  "avgWorth": 80.3,
   "scope": "new_england_plus_remote"
 }

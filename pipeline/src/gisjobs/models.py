@@ -79,6 +79,13 @@ class Candidate(BaseModel):
     # filled in by resolve.py
     canonical_url: str | None = None
     ats_vendor: str | None = None
+    # Filled in by ATS board discovery, which knows the board a posting came
+    # from. Not always recoverable from the URL: employers can point their
+    # Greenhouse board at a custom career site (Esri publishes
+    # "esri.com/careers/{id}?gh_jid={id}", which names neither board nor id in
+    # a parseable position), so extraction trusts these over URL parsing.
+    ats_slug: str | None = None
+    ats_posting_id: str | None = None
 
 
 class Job(BaseModel):

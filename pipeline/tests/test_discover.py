@@ -8,11 +8,47 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from gisjobs.discover import (
+    _candidates_from_board,
     _candidates_from_firecrawl_results,
     _candidates_from_usajobs,
+    _interleave,
+    _location_may_be_in_scope,
     discover,
 )
 from gisjobs.models import SourceType
+
+
+@pytest.fixture(autouse=True)
+def _no_real_board_calls():
+    """Hard stop on real network I/O from ATS discovery.
+
+    ``discover`` now always enumerates the ATS registry, so without this every
+    test in this module would hit ~18 live employer boards. Tests that want
+    board data patch ``fetch_board`` themselves; that inner patch takes
+    precedence over this one.
+    """
+    with patch("gisjobs.atsboards.fetch_board", return_value=()):
+        yield
+
+
+# Realistic Greenhouse board records (shape matches the public API).
+GH_BOARD_JOB = {
+    "id": 5185281007,
+    "title": "GIS Analyst",
+    "absolute_url": "https://boards.greenhouse.io/esri/jobs/5185281007",
+    "content": "Maintain enterprise geospatial layers using ArcGIS Pro.",
+    "offices": [{"name": "Boston, MA"}],
+    "updated_at": "2026-07-30T12:00:00Z",
+}
+
+GH_LOGISTICS_JOB = {
+    "id": 5185281008,
+    "title": "Manager, Logistics",
+    "absolute_url": "https://boards.greenhouse.io/esri/jobs/5185281008",
+    "content": "Own inbound freight and warehouse throughput.",
+    "offices": [{"name": "Boston, MA"}],
+    "updated_at": "2026-07-30T12:00:00Z",
+}
 
 
 # --- _candidates_from_usajobs ------------------------------------------------
@@ -139,7 +175,84 @@ def test_discover_dedupes_and_respects_limit(mock_http, mock_fc_cls):
 @patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "")
 @patch("gisjobs.discover.config.USAJOBS_EMAIL", "")
-def test_discover_graceful_without_keys():
-    """With no keys configured, discover should return empty rather than crash."""
+@patch("gisjobs.atsboards.fetch_board")
+def test_discover_without_keys_still_finds_ats_jobs(mock_board):
+    """No keys is not the same as no jobs.
+
+    ATS boards are unauthenticated, so a bare checkout (and CI with no
+    secrets) must still discover real postings.
+    """
+    mock_board.side_effect = lambda vendor, slug: (
+        (GH_BOARD_JOB,) if vendor == "greenhouse" else ()
+    )
     cands = discover(limit=5)
-    assert cands == []
+
+    assert cands, "ATS discovery must work with no API keys configured"
+    assert all(c.source_type == SourceType.ATS for c in cands)
+    assert all(c.canonical_url for c in cands), "ATS hits are canonical by construction"
+
+
+@patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "")
+@patch("gisjobs.discover.config.USAJOBS_API_KEY", "")
+@patch("gisjobs.atsboards.fetch_board", return_value=())
+def test_discover_graceful_when_every_source_is_empty(mock_board):
+    """Dead boards and absent keys degrade to an empty list, not a crash."""
+    assert discover(limit=5) == []
+
+
+# --- ATS board discovery ------------------------------------------------------
+
+def test_candidates_from_board_keeps_only_geospatial_roles():
+    board = (GH_BOARD_JOB, GH_LOGISTICS_JOB)
+    with patch("gisjobs.atsboards.fetch_board", return_value=board):
+        cands = _candidates_from_board("greenhouse", "esri", "Esri")
+
+    titles = [c.raw_title for c in cands]
+    assert "GIS Analyst" in titles
+    assert "Manager, Logistics" not in titles, "'gis' inside 'logistics' is not a GIS role"
+
+
+def test_candidates_from_board_stamps_vendor_and_employer():
+    with patch("gisjobs.atsboards.fetch_board", return_value=(GH_BOARD_JOB,)):
+        [cand] = _candidates_from_board("greenhouse", "esri", "Esri")
+
+    assert cand.ats_vendor == "greenhouse"
+    assert cand.source_type == SourceType.ATS
+    assert cand.raw_snippet == "Esri"
+    assert cand.canonical_url == cand.source_url == GH_BOARD_JOB["absolute_url"]
+
+
+def test_board_scope_filter_drops_confident_out_of_state():
+    """A California office is out of scope; remote and New England are in."""
+    ca = {**GH_BOARD_JOB, "offices": [{"name": "Redlands, CA"}]}
+    with patch("gisjobs.atsboards.fetch_board", return_value=(ca,)):
+        assert _candidates_from_board("greenhouse", "esri", "Esri", scope=True) == []
+        assert _candidates_from_board("greenhouse", "esri", "Esri", scope=False)
+
+
+@pytest.mark.parametrize("location,kept", [
+    ("Boston, MA", True),
+    ("Remote", True),
+    ("Remote - US", True),
+    ("Burlington, VT", True),
+    ("", True),                      # unknown — decided later, not dropped here
+    ("Somewhere Unparseable", True),  # unknown — ditto
+    ("Redlands, CA", False),
+    ("Austin, TX", False),
+])
+def test_location_scope_hint_is_lenient(location, kept):
+    assert _location_may_be_in_scope(location) is kept
+
+
+def test_interleave_spreads_budget_across_boards():
+    """A huge board must not crowd out the smaller ones within the limit."""
+    big = [f"big{i}" for i in range(5)]
+    small = ["small0"]
+    assert _interleave([big, small]) == [
+        "big0", "small0", "big1", "big2", "big3", "big4",
+    ]
+
+
+def test_interleave_handles_empty_input():
+    assert _interleave([]) == []
+    assert _interleave([[], []]) == []

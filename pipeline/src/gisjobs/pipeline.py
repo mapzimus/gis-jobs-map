@@ -21,6 +21,7 @@ from dotenv import load_dotenv
 
 from . import apply as apply_mod
 from . import config
+from .classify import classify
 from .discover import discover
 from .export import export
 from .extract import extract
@@ -42,7 +43,7 @@ def refresh(
 ) -> list[Job]:
     """Run the full pipeline and write the data files. Returns the jobs."""
     print(f"[discover] up to {limit} candidates ...")
-    candidates = discover(limit=limit)
+    candidates = discover(limit=limit, scope=scope)
     print(f"[resolve]  {len(candidates)} candidates -> canonical sources ...")
     candidates = resolve(candidates)
 
@@ -180,6 +181,9 @@ def _enrich(job: Job, first_seen: str) -> Job:
 
     enriched = job.model_copy(update={
         "id": make_job_id(job.canonical_url, job.employer, job.title, state),
+        # Category drives the web app's filter AND worth.py's core_gis bonus,
+        # so it must be set before score_worth runs below.
+        "category": classify(job.title, job.description),
         "state": state,
         "lat": job.lat if job.lat is not None else loc["lat"],
         "lng": job.lng if job.lng is not None else loc["lng"],

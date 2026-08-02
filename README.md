@@ -9,18 +9,52 @@ using your own tool in the hunt is the product story.
 
 ## What it does
 
-1. **Discover** GIS + adjacent roles (USAJOBS + Firecrawl web search)
+1. **Discover** GIS + adjacent roles from public ATS boards (**no API key**),
+   plus USAJOBS and Firecrawl web search when keys are configured
 2. **Resolve** each hit to a canonical Greenhouse / Lever / Ashby / Workday / USAJOBS URL
 3. **Filter** to New England on-site/hybrid **or** remote anywhere (including international)
 4. **Score** trust (is it real?) and worth (should I apply this week?)
 5. **Sprint** — queue the top worthwhile jobs across 7 days and track applied / skipped
 
+## Discovery without API keys
+
+Greenhouse, Lever and Ashby publish every posting on a company's board as
+**unauthenticated JSON**. The pipeline enumerates a curated registry of
+geospatial employers' boards (`config.ATS_BOARDS`), so `gisjobs refresh`
+returns real, canonical jobs on a fresh clone with nothing configured — and
+the daily GitHub Actions refresh needs no secrets.
+
+This inverts the usual flow: instead of searching the open web and tracing
+hits *back* to a canonical source, it starts **at** the source, so every job
+found this way is verified by construction (100% `canonicalUrl` coverage,
+trust ≥ 80).
+
+The tradeoff is **coverage, not quality** — you only see employers in the
+registry. Two limits worth knowing:
+
+- Most New England engineering, environmental and municipal employers use
+  Workday, iCIMS or NeoGov, which have no equivalent public API. They are not
+  reachable this way, which is why in-scope yield skews remote.
+- A big geospatial employer is not automatically a New England one. Esri
+  posts ~170 geospatial roles, but its offices are Redlands, Charlotte,
+  St. Louis and Denver — nearly all fall outside a New England + remote scope.
+
+Set `FIRECRAWL_API_KEY` / `USAJOBS_API_KEY` to widen past the registry. To add
+an employer, verify the slug is live and append it to `ATS_BOARDS`:
+
+```bash
+curl -s "https://boards-api.greenhouse.io/v1/boards/<slug>/jobs" | head -c 300
+```
+
 ## Quick start
 
 ```bash
-# Pipeline
+# Pipeline — works with no .env at all
 cd pipeline
 uv sync
+uv run gisjobs refresh --limit 200
+
+# Optional: widen discovery beyond the ATS board registry
 cp .env.example .env   # FIRECRAWL_API_KEY, USAJOBS_API_KEY, USAJOBS_EMAIL
 uv run gisjobs refresh --limit 200
 uv run gisjobs sprint --days 7 --per-day 5
@@ -38,7 +72,7 @@ npm run dev
 
 Open the **Sprint** view, work Day 1’s queue, open each canonical posting, mark applied.
 
-Without API keys, generate local fixtures:
+To work offline against synthetic data instead of live boards:
 
 ```bash
 cd pipeline && uv run python scripts/make_fixtures.py

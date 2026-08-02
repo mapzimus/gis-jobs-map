@@ -11,7 +11,7 @@ from gisjobs.models import Candidate, Job, SourceType
 from gisjobs.score import detect_redflags
 
 
-def _fake_discover(limit: int = 50) -> list[Candidate]:
+def _fake_discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     return [
         # same ATS job discovered twice with different tracking params
         Candidate(source_url="https://jobs.lever.co/acmegeo/123?utm_source=indeed",

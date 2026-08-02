@@ -4,11 +4,16 @@ name: Refresh jobs data
 # After the pipeline runs, commits the updated data files and triggers a
 # Vercel redeploy (Vercel watches main for new commits automatically).
 #
-# Required secrets (set in repo Settings -> Secrets and variables -> Actions):
-#   FIRECRAWL_API_KEY
-#   USAJOBS_API_KEY
-#   USAJOBS_EMAIL
-#   ANTHROPIC_API_KEY  (optional — only needed for LLM scam classifier)
+# NO SECRETS REQUIRED. Discovery enumerates public Greenhouse/Lever/Ashby
+# boards (config.ATS_BOARDS), which are unauthenticated — so this workflow
+# produces real, canonical jobs on a fresh fork with nothing configured.
+#
+# Optional secrets widen coverage beyond the board registry (set in repo
+# Settings -> Secrets and variables -> Actions). Each is skipped when absent:
+#   FIRECRAWL_API_KEY  — open-web search discovery + non-API extraction
+#   USAJOBS_API_KEY    — federal geospatial postings
+#   USAJOBS_EMAIL      — sent as the USAJOBS User-Agent header
+#   ANTHROPIC_API_KEY  — LLM scam classifier
 on:
   schedule:
     - cron: "0 7 * * *"

@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import config
+from . import atsboards, config
 from .models import Candidate, Job, SourceType
 
 log = logging.getLogger(__name__)
@@ -67,34 +67,30 @@ def extract(candidate: Candidate) -> Job | None:
 # ---------------------------------------------------------------------------
 
 def _extract_via_greenhouse_api(candidate: Candidate) -> Job | None:
-    slug = _gh_slug(candidate.canonical_url or "")
+    slug = candidate.ats_slug or _gh_slug(candidate.canonical_url or "")
     if not slug:
         return None
-    url = config.ATS_API_TEMPLATES["greenhouse"].format(slug=slug)
-    resp = httpx.get(url, timeout=15)
-    resp.raise_for_status()
-    job_id_str = (candidate.canonical_url or "").rstrip("/").split("/")[-1]
-    try:
-        job_id = int(job_id_str)
-    except ValueError:
+    posting_id = _posting_id(candidate)
+    if posting_id is None:
         return None
-    jobs = resp.json().get("jobs", [])
-    match = next((j for j in jobs if j.get("id") == job_id), None)
+    jobs = atsboards.fetch_board("greenhouse", slug)
+    match = next((j for j in jobs if str(j.get("id")) == posting_id), None)
     if match is None:
         return None
-    return _extract_greenhouse(slug, job_id, match)
+    return _extract_greenhouse(slug, posting_id, match)
 
 
-def _extract_greenhouse(slug: str, job_id: int, data: dict) -> Job | None:
+def _extract_greenhouse(slug: str, job_id: int | str, data: dict) -> Job | None:
     content_raw = data.get("content") or ""
     description = _strip_html(content_raw)
-    city, state = _parse_location(
-        (data.get("offices") or [{}])[0].get("name", "")
+    city, state, remote = _parse_location(
+        atsboards.posting_location("greenhouse", data)
     )
     return Job(
         id="pending",
         title=data.get("title", ""),
-        employer=slug,
+        employer=atsboards.board_employer("greenhouse", slug),
+        remote=remote,
         sourceUrl=data.get("absolute_url") or f"https://boards.greenhouse.io/{slug}/jobs/{job_id}",
         canonicalUrl=data.get("absolute_url") or f"https://boards.greenhouse.io/{slug}/jobs/{job_id}",
         sourceType=SourceType.ATS,
@@ -106,6 +102,21 @@ def _extract_greenhouse(slug: str, job_id: int, data: dict) -> Job | None:
         firstSeen=_FIRST_SEEN,
         trustScore=0,
     )
+
+
+def _posting_id(candidate: Candidate) -> str | None:
+    """The board id for this posting: the discovered one, else the URL tail.
+
+    Discovery records the id straight off the board. Falling back to the last
+    path segment only works for URLs shaped like ".../jobs/{id}" — an
+    employer's custom career URL ("esri.com/careers/123?gh_jid=123") would
+    otherwise yield "123?gh_jid=123" and match nothing.
+    """
+    if candidate.ats_posting_id:
+        return candidate.ats_posting_id
+    url = (candidate.canonical_url or "").split("?")[0].rstrip("/")
+    tail = url.split("/")[-1]
+    return tail or None
 
 
 def _gh_slug(url: str) -> str | None:
@@ -121,15 +132,12 @@ def _gh_slug(url: str) -> str | None:
 # ---------------------------------------------------------------------------
 
 def _extract_via_lever_api(candidate: Candidate) -> Job | None:
-    slug = _lever_slug(candidate.canonical_url or "")
+    slug = candidate.ats_slug or _lever_slug(candidate.canonical_url or "")
     if not slug:
         return None
-    url = config.ATS_API_TEMPLATES["lever"].format(slug=slug)
-    resp = httpx.get(url, timeout=15)
-    resp.raise_for_status()
-    posting_id = (candidate.canonical_url or "").rstrip("/").split("/")[-1]
-    postings = resp.json()
-    match = next((p for p in postings if p.get("id") == posting_id), None)
+    posting_id = _posting_id(candidate)
+    postings = atsboards.fetch_board("lever", slug)
+    match = next((p for p in postings if str(p.get("id")) == posting_id), None)
     if match is None and postings:
         match = postings[0]  # fall back to first if id lookup fails
     if match is None:
@@ -138,9 +146,8 @@ def _extract_via_lever_api(candidate: Candidate) -> Job | None:
 
 
 def _extract_lever(slug: str, data: dict) -> Job | None:
-    categories = data.get("categories") or {}
-    location = categories.get("location") or ""
-    city, state = _parse_location(location)
+    location = atsboards.posting_location("lever", data)
+    city, state, remote = _parse_location(location)
     sal = data.get("salaryRange") or {}
     # Lever epoch timestamps are milliseconds
     created_ms = data.get("createdAt")
@@ -153,13 +160,14 @@ def _extract_lever(slug: str, data: dict) -> Job | None:
     return Job(
         id="pending",
         title=data.get("text", ""),
-        employer=slug,
+        employer=atsboards.board_employer("lever", slug),
         sourceUrl=data.get("hostedUrl", ""),
         canonicalUrl=data.get("hostedUrl"),
         sourceType=SourceType.ATS,
         atsVendor="lever",
         city=city,
         state=state,
+        remote=remote,
         salaryMin=sal.get("min") if sal else None,
         salaryMax=sal.get("max") if sal else None,
         description=_strip_html(data.get("descriptionPlain") or data.get("description") or ""),
@@ -181,24 +189,21 @@ def _lever_slug(url: str) -> str | None:
 # ---------------------------------------------------------------------------
 
 def _extract_via_ashby_api(candidate: Candidate) -> Job | None:
-    slug = _ashby_slug(candidate.canonical_url or "")
+    slug = candidate.ats_slug or _ashby_slug(candidate.canonical_url or "")
     if not slug:
         return None
-    url = config.ATS_API_TEMPLATES["ashby"].format(slug=slug)
-    resp = httpx.get(url, timeout=15)
-    resp.raise_for_status()
-    posting_id = (candidate.canonical_url or "").rstrip("/").split("/")[-1]
-    jobs = resp.json().get("jobs", [])
-    match = next((j for j in jobs if j.get("id") == posting_id), None)
+    posting_id = _posting_id(candidate)
+    jobs = atsboards.fetch_board("ashby", slug)
+    match = next((j for j in jobs if str(j.get("id")) == posting_id), None)
     if match is None:
         return None
     return _extract_ashby(slug, match)
 
 
 def _extract_ashby(slug: str, data: dict) -> Job | None:
-    location = data.get("locationName") or ""
-    city, state = _parse_location(location)
-    remote = bool(data.get("isRemote"))
+    location = atsboards.posting_location("ashby", data)
+    city, state, location_remote = _parse_location(location)
+    remote = bool(data.get("isRemote")) or location_remote
     if remote:
         city = state = None
     comp = data.get("compensationTierSummary") or ""
@@ -206,7 +211,7 @@ def _extract_ashby(slug: str, data: dict) -> Job | None:
     return Job(
         id="pending",
         title=data.get("title", ""),
-        employer=slug,
+        employer=atsboards.board_employer("ashby", slug),
         sourceUrl=data.get("jobUrl", ""),
         canonicalUrl=data.get("jobUrl"),
         sourceType=SourceType.ATS,
@@ -270,7 +275,7 @@ def _extract_usajobs_detail(candidate: Candidate) -> Job | None:
 
     locations = desc.get("PositionLocation") or []
     location_name = locations[0].get("LocationName", "") if locations else ""
-    city, state = _parse_location(location_name)
+    city, state, remote = _parse_location(location_name)
 
     summary = (
         (desc.get("UserArea") or {})
@@ -288,6 +293,7 @@ def _extract_usajobs_detail(candidate: Candidate) -> Job | None:
         atsVendor=None,
         city=city,
         state=state,
+        remote=remote,
         salaryMin=sal_min,
         salaryMax=sal_max,
         description=_strip_html(summary),
@@ -337,7 +343,7 @@ def _extract_via_firecrawl(candidate: Candidate) -> Job | None:
     if not data.get("title"):
         return None
 
-    city, state = _parse_location(data.get("location") or "")
+    city, state, location_remote = _parse_location(data.get("location") or "")
     return Job(
         id="pending",
         title=data.get("title", ""),
@@ -348,7 +354,7 @@ def _extract_via_firecrawl(candidate: Candidate) -> Job | None:
         atsVendor=candidate.ats_vendor,
         city=city,
         state=state,
-        remote=bool(data.get("remote")),
+        remote=bool(data.get("remote")) or location_remote,
         salaryMin=_safe_int(data.get("salary_min")),
         salaryMax=_safe_int(data.get("salary_max")),
         description=data.get("description") or "",
@@ -382,16 +388,23 @@ def _iso_date(value: str | None) -> str | None:
     return m.group(1) if m else None
 
 
-def _parse_location(text: str) -> tuple[str | None, str | None]:
-    """Best-effort city/state split from 'City, ST' or 'City, Full State'."""
-    from .geocode import normalize_location, STATE_NAMES
+def _parse_location(text: str) -> tuple[str | None, str | None, bool]:
+    """Best-effort ``(city, state, remote)`` from a free-text location.
+
+    The remote flag must be returned here, not re-derived downstream:
+    ``pipeline._enrich`` rebuilds its location text from ``city``/``state``,
+    which are both ``None`` for a posting located simply at "Remote". Dropping
+    the flag at this point would make every remote Greenhouse/Lever job look
+    like an unknown location and get cut by the New England scope filter.
+    """
+    from .geocode import normalize_location
     loc = normalize_location(text)
     state = loc.get("state")
     # Infer city from the comma-prefix when state parsed correctly
     city: str | None = None
     if "," in text and state:
         city = text.split(",")[0].strip() or None
-    return city, state
+    return city, state, bool(loc.get("remote"))
 
 
 def _parse_salary_text(text: str) -> tuple[int | None, int | None]:

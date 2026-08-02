@@ -83,8 +83,44 @@ ATS_PATTERNS: dict[str, str] = {
 ATS_API_TEMPLATES: dict[str, str] = {
     "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
     "lever": "https://api.lever.co/v0/postings/{slug}?mode=json",
-    "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
+    "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true",
 }
+
+# --- ATS BOARD REGISTRY (key-free discovery) ---------------------------------
+# Geospatial employers whose public job boards we enumerate directly. These are
+# unauthenticated JSON APIs, so this is the ONE discovery surface that works
+# with no secrets configured — a bare checkout and CI both get real jobs.
+#
+# Every slug below was verified live against its vendor API. A dead slug is
+# harmless (fetch_board logs and returns nothing), but keep the list honest:
+# only add employers that actually post geospatial roles, since each entry
+# costs one HTTP round trip per refresh.
+#
+# (vendor, board slug, employer display name)
+ATS_BOARDS: list[tuple[str, str, str]] = [
+    # --- Core GIS / mapping ---------------------------------------------
+    ("greenhouse", "esri", "Esri"),
+    ("ashby", "mapbox", "Mapbox"),
+    ("greenhouse", "woolpert", "Woolpert"),  # surveying / lidar / GIS analysis
+    # --- Earth observation / remote sensing ------------------------------
+    ("greenhouse", "planetlabs", "Planet Labs"),
+    ("ashby", "iceye", "ICEYE"),
+    ("greenhouse", "blacksky", "BlackSky"),
+    ("greenhouse", "spire", "Spire Global"),
+    ("greenhouse", "muonspace", "Muon Space"),
+    ("greenhouse", "albedo", "Albedo"),
+    ("greenhouse", "hawkeye360", "HawkEye 360"),
+    ("greenhouse", "nearspacelabs", "Near Space Labs"),
+    ("greenhouse", "slingshotaerospace", "Slingshot Aerospace"),
+    # --- Geospatial analytics / applied ----------------------------------
+    ("greenhouse", "zestyai", "ZestyAI"),
+    ("greenhouse", "koboldmetals", "KoBold Metals"),
+    ("greenhouse", "vannevarlabs", "Vannevar Labs"),
+    ("ashby", "sylvera", "Sylvera"),
+    ("ashby", "skydio", "Skydio"),
+    ("ashby", "pointone", "Point One Navigation"),
+    ("lever", "gridware", "Gridware"),
+]
 
 AGGREGATOR_HOSTS: set[str] = {
     "indeed.com", "linkedin.com", "ziprecruiter.com", "glassdoor.com",

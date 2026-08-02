@@ -1,22 +1,21 @@
 {
-  "lastRefresh": "2026-06-12T08:08:50.408869+00:00",
-  "total": 32,
-  "verifiedPct": 93.8,
+  "lastRefresh": "2026-08-02T16:02:21.607435+00:00",
+  "total": 24,
+  "verifiedPct": 91.7,
+  "remoteCount": 12,
+  "newEnglandCount": 12,
   "byState": {
-    "AZ": 1,
-    "CA": 3,
-    "CO": 5,
-    "DC": 1,
-    "FL": 1,
-    "GA": 1,
-    "KY": 1,
-    "MD": 1,
-    "MN": 1,
-    "MT": 1,
-    "NC": 1,
-    "OH": 1,
-    "TX": 1,
-    "VA": 5,
-    "WA": 1
-  }
+    "CT": 1,
+    "MA": 6,
+    "ME": 1,
+    "NH": 1,
+    "RI": 1,
+    "VT": 2
+  },
+  "byApplyStatus": {
+    "new": 2,
+    "queued": 22
+  },
+  "avgWorth": 86.1,
+  "scope": "new_england_plus_remote"
 }

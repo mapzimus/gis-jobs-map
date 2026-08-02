@@ -17,12 +17,13 @@ Built with the **superpowers** workflow (brainstorm → plan → execute). Requi
 
 | Decision | Choice |
 |---|---|
-| **Scope** | Broad geospatial — GIS analyst/dev/tech, remote sensing, cartography, photogrammetry/LiDAR, surveying, spatial data science/eng, geospatial PM. **USA + remote**. |
-| **Sources** | All surfaces (GIS boards, government, big boards) used only for **discovery**. The **canonical employer/ATS posting is the source of truth**; everything dedupes back to it. |
-| **Stack** | **Python pipeline** (data) + **Next.js/React** web app (map UI). Decoupled via a `jobs.json` data contract. |
-| **v1 audience** | Just the author; **refreshed on demand** (no servers/scheduler yet). Public + scheduled is a later phase. |
-| **Trust model** | **Transparent**: show everything with a 0–100 trust score + plain-English reasons; filter with a slider. (Flip to "verified-first" later once tuned.) |
-| **Execution** | On **brontosaurus** (lean session) using parallel agents + TDD. |
+| **Scope (personal phase)** | New England on-site/hybrid (CT, MA, ME, NH, RI, VT) **or remote anywhere** (including international). GIS + GIS-adjacent. |
+| **Scope (later public)** | Broad geospatial, USA + remote, interactive map. |
+| **Sources** | All surfaces used only for **discovery**. Canonical employer/ATS posting is source of truth. |
+| **Stack** | **Python pipeline** (data) + **Next.js/React** web app. Decoupled via `jobs.json`. |
+| **v1 audience** | **Personal apply client** — daily refresh + 7-day sprint. Public atlas is Phase E+. |
+| **Trust model** | Transparent 0–100 trust + plain-English reasons; separate **worth** score for apply priority. |
+| **Apply pipeline** | `gisjobs sprint` queues top worthwhile jobs across 7 days; mark applied/skipped in CLI or UI. |
 
 ---
 

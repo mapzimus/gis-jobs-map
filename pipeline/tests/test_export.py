@@ -51,7 +51,10 @@ def test_export_meta_shape(tmp_path):
     assert meta["total"] == 4
     assert meta["byState"] == {"CO": 2, "MA": 1}
     assert meta["verifiedPct"] == 75.0  # 3 of 4 have a canonical url
+    assert meta["remoteCount"] == 1
+    assert meta["scope"] == "new_england_plus_remote"
     assert "lastRefresh" in meta
+    assert "byApplyStatus" in meta
 
 
 def test_export_empty_list(tmp_path):

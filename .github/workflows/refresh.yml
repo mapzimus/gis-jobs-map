@@ -44,6 +44,7 @@ jobs:
           uv sync
           LIMIT="${{ github.event.inputs.limit || '200' }}"
           uv run gisjobs refresh --limit "$LIMIT"
+          uv run gisjobs sprint --days 7 --per-day 5 || true
 
       - name: Commit updated data files
         run: |
@@ -52,7 +53,7 @@ jobs:
           if git diff --quiet web/public/data/; then
             echo "No data changes — skipping commit."
           else
-            git add web/public/data/jobs.json web/public/data/meta.json
+            git add web/public/data/jobs.json web/public/data/meta.json web/public/data/queue.json
             COUNT=$(python3 -c "import json; print(len(json.load(open('web/public/data/jobs.json'))))")
             git commit -m "chore: refresh jobs data ($COUNT jobs)"
             git push

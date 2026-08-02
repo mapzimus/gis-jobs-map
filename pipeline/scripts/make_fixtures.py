@@ -1,12 +1,11 @@
-"""Generate fixture jobs.json/meta.json for web-app development.
+"""Generate fixture jobs.json/meta.json/queue.json for local UI development.
 
-Until discover/extract go live (they need API keys), this gives the web app a
-realistic dataset that exercises the whole contract: every record passes
-through the REAL enrichment path (geocode -> redflag scan -> trust score ->
-stable id) and the REAL exporter, so the files match what the pipeline will
-eventually produce. Run from pipeline/:
+Personal scope: New England on-site + remote (anywhere). Every record passes
+through the real enrichment path (geocode -> redflag -> trust -> worth -> id)
+and the real exporter. Run from pipeline/:
 
     uv run python scripts/make_fixtures.py
+    uv run gisjobs sprint --days 7 --per-day 4
 """
 
 from __future__ import annotations
@@ -14,9 +13,11 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from gisjobs import apply as apply_mod
 from gisjobs.export import export
 from gisjobs.models import Job, SourceType
 from gisjobs.pipeline import _enrich
+from gisjobs.scope import filter_scope
 
 WEB_DATA = Path(__file__).resolve().parents[2] / "web" / "public" / "data"
 
@@ -33,137 +34,139 @@ def days_ago(n: int) -> str:
     return (datetime.now(timezone.utc) - timedelta(days=n)).strftime("%Y-%m-%d")
 
 
+# Personal hunt fixtures: New England + remote (+ a few out-of-scope to prove filter).
 # (title, employer, category, source_type, ats, city, state, remote,
 #  salary_min, salary_max, posted_days_ago, description_lead)
 SAMPLES = [
-    ("GIS Analyst", "Esri", "gis", "ats", "lever", "Redlands", "CA", False, 75000, 95000, 4,
-     "Support the ArcGIS Living Atlas team with data curation and QA."),
-    ("Senior GIS Developer", "Esri", "geo_dev", "ats", "lever", "Redlands", "CA", False, 120000, 150000, 12,
-     "Build web mapping applications on the ArcGIS Maps SDK for JavaScript."),
-    ("Cartographer", "U.S. Geological Survey", "cartography", "gov", None, "Denver", "CO", False, 72000, 94000, 8,
-     "Produce and revise US Topo quadrangle maps for the National Geospatial Program."),
-    ("Geodesist", "NOAA National Geodetic Survey", "other", "gov", None, "Silver Spring", "MD", False, 90000, 120000, 20,
-     "Maintain the National Spatial Reference System."),
-    ("Remote Sensing Scientist", "Planet", "remote_sensing", "ats", "greenhouse", "San Francisco", "CA", False, 130000, 165000, 6,
-     "Develop calibration/validation pipelines for daily satellite imagery."),
-    ("Geospatial Data Engineer", "Regrid", "spatial_ds", "ats", "ashby", None, None, True, 110000, 140000, 9,
-     "Build and scale the nationwide parcel data pipeline."),
-    ("GIS Specialist", "City of Austin", "gis", "employer", None, "Austin", "TX", False, 62000, 78000, 15,
-     "Maintain enterprise GIS layers for public works and emergency response."),
-    ("GIS Technician", "Douglas County", "gis", "employer", None, "Castle Rock", "CO", False, 48000, 60000, 30,
-     "Digitize as-built drawings and maintain the county cadastral fabric."),
-    ("Photogrammetrist", "Woolpert", "surveying", "ats", "icims", "Dayton", "OH", False, 70000, 92000, 18,
-     "Process aerial LiDAR and imagery for statewide orthophoto programs."),
-    ("Land Surveyor in Training", "Bowman Consulting", "surveying", "ats", "workday", "Chantilly", "VA", False, 58000, 72000, 25,
-     "Assist licensed surveyors with boundary, ALTA, and topographic surveys."),
-    ("Spatial Data Scientist", "Zillow", "spatial_ds", "ats", "smartrecruiters", "Seattle", "WA", False, 140000, 175000, 3,
-     "Model housing market dynamics with geospatial machine learning."),
-    ("GIS Developer", "Trimble", "geo_dev", "ats", "workday", "Westminster", "CO", False, 95000, 125000, 11,
-     "Develop positioning and mapping workflows for civil construction."),
-    ("Cartographic Product Engineer", "Mapbox", "cartography", "ats", "greenhouse", None, None, True, 125000, 160000, 7,
-     "Design and tune global basemap styles rendered billions of times a day."),
-    ("Remote Sensing Analyst", "Maxar", "remote_sensing", "ats", "workday", "Longmont", "CO", False, 85000, 110000, 14,
-     "Exploit electro-optical and SAR imagery for defense and intelligence."),
-    ("GIS Program Manager", "ICF", "gis", "ats", "icims", "Reston", "VA", False, 105000, 135000, 22,
-     "Lead geospatial delivery for federal environmental clients."),
-    ("Geospatial Analyst", "National Park Service", "gis", "gov", None, "Fort Collins", "CO", False, 64000, 83000, 10,
-     "Support natural resource monitoring with imagery and field GPS data."),
-    ("Hydrographic Surveyor", "NOAA Office of Coast Survey", "surveying", "gov", None, "Norfolk", "VA", False, 78000, 101000, 27,
-     "Acquire and process multibeam sonar data aboard NOAA vessels."),
-    ("GIS Analyst II", "Duke Energy", "gis", "ats", "workday", "Charlotte", "NC", False, 70000, 88000, 16,
-     "Maintain electric distribution network data in an Esri Utility Network."),
-    ("Geospatial Software Engineer", "Felt", "geo_dev", "ats", "ashby", None, None, True, 150000, 185000, 5,
-     "Build collaborative, browser-native mapping tools."),
-    ("Earth Observation Data Scientist", "Pachama", "remote_sensing", "ats", "greenhouse", None, None, True, 135000, 160000, 13,
-     "Quantify forest carbon with satellite imagery and ML."),
-    ("Cartographer / Map Designer", "National Geographic Society", "cartography", "employer", None, "Washington", "DC", False, 68000, 85000, 21,
-     "Create reference and thematic maps for editorial projects."),
-    ("Survey CAD Technician", "Kimley-Horn", "surveying", "employer", None, "Phoenix", "AZ", False, 55000, 70000, 19,
-     "Draft survey deliverables in Civil 3D from field data."),
-    ("GIS Coordinator", "State of Montana DNRC", "gis", "gov", None, "Helena", "MT", False, 61000, 76000, 24,
-     "Coordinate statewide hydrography and cadastral data stewardship."),
-    ("Geospatial Data Analyst", "CARTO", "spatial_ds", "ats", "lever", None, None, True, 95000, 120000, 8,
-     "Help customers solve spatial analytics problems on the CARTO platform."),
-    ("Imagery Analyst", "BlackSky", "remote_sensing", "ats", "greenhouse", "Herndon", "VA", False, 80000, 105000, 17,
-     "Monitor global activity with high-revisit satellite imagery."),
-    ("GIS Web Developer", "Timmons Group", "geo_dev", "employer", None, "Richmond", "VA", False, 85000, 110000, 26,
-     "Build custom geospatial web applications for state and local government."),
-    ("Utility GIS Mapping Technician", "Xcel Energy", "gis", "ats", "workday", "Minneapolis", "MN", False, 52000, 66000, 29,
-     "Map gas and electric assets from construction records."),
-    ("LiDAR Production Analyst", "NV5 Geospatial", "remote_sensing", "employer", None, "Lexington", "KY", False, 50000, 64000, 23,
-     "Classify point clouds and derive terrain products for USGS 3DEP."),
+    # --- New England on-site / hybrid ---------------------------------------
+    ("GIS Analyst", "MassDOT", "gis", "gov", None, "Boston", "MA", False, 72000, 92000, 3,
+     "Support statewide transportation GIS layers and linear referencing."),
+    ("GIS Specialist", "City of Cambridge", "gis", "employer", None, "Cambridge", "MA", False, 68000, 86000, 6,
+     "Maintain enterprise GIS for planning, DPW, and emergency response."),
+    ("Geospatial Developer", "Harvard University", "geo_dev", "ats", "workday", "Cambridge", "MA", False, 95000, 125000, 8,
+     "Build campus mapping tools and research spatial data pipelines."),
+    ("Cartographer", "Appalachian Mountain Club", "cartography", "employer", None, "Boston", "MA", False, 62000, 78000, 12,
+     "Design trail and recreation maps for the White Mountains."),
+    ("GIS Coordinator", "State of Vermont ANR", "gis", "gov", None, "Montpelier", "VT", False, 70000, 88000, 10,
+     "Coordinate natural resource GIS across Vermont agencies."),
+    ("Land Surveyor", "VHB", "surveying", "ats", "workday", "Watertown", "MA", False, 75000, 98000, 15,
+     "Boundary and topographic surveys for New England infrastructure."),
+    ("GIS Analyst II", "Eversource", "gis", "ats", "workday", "Berlin", "CT", False, 78000, 100000, 7,
+     "Maintain electric distribution network data in Esri Utility Network."),
+    ("Spatial Data Analyst", "Brown University", "spatial_ds", "ats", "workday", "Providence", "RI", False, 80000, 105000, 9,
+     "Support research GIS and campus planning analytics."),
+    ("GIS Technician", "City of Portland", "gis", "employer", None, "Portland", "ME", False, 52000, 64000, 18,
+     "Digitize as-builts and maintain the city cadastral fabric."),
+    ("Remote Sensing Analyst", "University of New Hampshire", "remote_sensing", "employer", None, "Durham", "NH", False, 70000, 90000, 11,
+     "Process coastal LiDAR and imagery for New Hampshire Sea Grant."),
+    ("GIS Planner", "Town of Burlington", "gis", "employer", None, "Burlington", "VT", False, 60000, 76000, 14,
+     "Planning board GIS support and zoning map maintenance."),
+    ("Geospatial Data Engineer", "MIT Lincoln Laboratory", "spatial_ds", "ats", "workday", "Lexington", "MA", False, 120000, 155000, 5,
+     "Build secure geospatial pipelines for research programs."),
+    # --- Remote (US + international-friendly) -------------------------------
+    ("Geospatial Software Engineer", "Felt", "geo_dev", "ats", "ashby", None, None, True, 150000, 185000, 4,
+     "Build collaborative, browser-native mapping tools. Fully remote."),
+    ("Cartographic Product Engineer", "Mapbox", "cartography", "ats", "greenhouse", None, None, True, 125000, 160000, 6,
+     "Design and tune global basemap styles. Remote-friendly."),
+    ("Geospatial Data Engineer", "Regrid", "spatial_ds", "ats", "ashby", None, None, True, 110000, 140000, 8,
+     "Scale the nationwide parcel data pipeline. Remote US."),
+    ("Earth Observation Data Scientist", "Pachama", "remote_sensing", "ats", "greenhouse", None, None, True, 135000, 160000, 5,
+     "Quantify forest carbon with satellite imagery and ML. Remote."),
     ("Junior Spatial Data Engineer", "Overture Maps Foundation", "spatial_ds", "employer", None, None, None, True, 100000, 125000, 2,
-     "Wrangle planet-scale open map data with Spark and DuckDB."),
-    ("GIS Field Technician", "Davey Resource Group", "gis", "employer", None, "Atlanta", "GA", False, 45000, 56000, 31,
-     "Inventory urban forestry assets with mobile GIS."),
-    # --- the cautionary tales: aggregator-only, scam-pattern postings --------
+     "Wrangle planet-scale open map data with Spark and DuckDB. Remote."),
+    ("Geospatial Data Analyst", "CARTO", "spatial_ds", "ats", "lever", None, None, True, 95000, 120000, 7,
+     "Help customers solve spatial analytics on CARTO. Remote (intl OK)."),
+    ("GIS Developer", "DevResults", "geo_dev", "ats", "greenhouse", None, None, True, 90000, 120000, 9,
+     "International development GIS platform. Remote worldwide."),
+    ("Remote Sensing Scientist", "Planet", "remote_sensing", "ats", "greenhouse", None, None, True, 130000, 165000, 3,
+     "Calibration/validation pipelines for daily satellite imagery. Remote."),
+    ("Spatial Data Scientist", "Radiant Earth", "spatial_ds", "ats", "lever", None, None, True, 115000, 145000, 10,
+     "Open ML for Earth observation. Remote-first nonprofit."),
+    ("GIS Specialist", "Humanitarian OpenStreetMap Team", "gis", "employer", None, None, None, True, 65000, 85000, 13,
+     "Support disaster mapping activations. Remote international."),
+    # --- Out of scope (should be filtered) ----------------------------------
+    ("GIS Analyst", "Esri", "gis", "ats", "lever", "Redlands", "CA", False, 75000, 95000, 4,
+     "Support the ArcGIS Living Atlas team in Redlands (on-site)."),
+    ("GIS Technician", "Douglas County", "gis", "employer", None, "Castle Rock", "CO", False, 48000, 60000, 30,
+     "On-site Colorado county GIS role."),
+    # --- Scam-pattern remote (in scope geographically, low trust/worth) -----
     ("Work From Home GIS Data Entry", "GeoData Solutions LLC", "gis", "aggregator", None, None, None, True, None, None, 1,
-     "Earn $400 per hour, no experience needed! Pay a small $50 registration fee "
-     "to receive your starter kit, then message us on Telegram only to begin."),
-    ("Mapping Assistant - Immediate Start", "QuickMap Partners", "other", "aggregator", None, "Miami", "FL", False, None, None, 2,
-     "We will send a cashier's check to buy equipment before you start. Provide "
-     "your bank account and SSN before the interview to speed up onboarding."),
+     "Earn $45/hr from home! Pay a small training fee to get started. "
+     "Contact us on Telegram only to apply. Wire transfer for equipment."),
+    ("Remote Mapping Specialist — Immediate Hire", "Atlas Pros Inc", "gis", "aggregator", None, None, None, True, None, None, 2,
+     "No experience needed, $300/hour. Buy our starter software kit. "
+     "Message WhatsApp only. Send bank details before interview."),
 ]
 
-ATS_URLS = {
-    "lever": "https://jobs.lever.co/{co}/{n}",
-    "greenhouse": "https://boards.greenhouse.io/{co}/jobs/{n}",
-    "ashby": "https://jobs.ashbyhq.com/{co}/{n}",
-    "workday": "https://{co}.wd5.myworkdayjobs.com/en-US/careers/job/{n}",
-    "icims": "https://careers-{co}.icims.com/jobs/{n}/job",
-    "smartrecruiters": "https://jobs.smartrecruiters.com/{co}/{n}",
-}
 
-
-def build_jobs() -> list[Job]:
-    first_seen = datetime.now(timezone.utc).isoformat()
-    jobs = []
-    for n, row in enumerate(SAMPLES, start=1):
+def build() -> list[Job]:
+    now = datetime.now(timezone.utc).isoformat()
+    jobs: list[Job] = []
+    for i, row in enumerate(SAMPLES):
         (title, employer, category, source_type, ats, city, state, remote,
-         smin, smax, posted, lead) = row
-        slug = employer.lower().replace(" ", "").replace(".", "").replace("-", "")[:12]
-        if ats:
-            canonical = ATS_URLS[ats].format(co=slug, n=1000 + n)
-            source = canonical
-        elif source_type == "gov":
-            canonical = f"https://www.usajobs.gov/job/{800000 + n}"
-            source = canonical
-        elif source_type == "employer":
-            canonical = f"https://www.{slug}.com/careers/{1000 + n}"
-            source = canonical
-        else:  # aggregator-only: discovered, never traced
+         sal_min, sal_max, posted, lead) = row
+        source = SourceType(source_type)
+        if source == SourceType.ATS and ats:
+            canonical = f"https://boards.greenhouse.io/{employer.lower().replace(' ', '')}/jobs/{1000 + i}"
+            if ats == "lever":
+                canonical = f"https://jobs.lever.co/{employer.lower().replace(' ', '')}/{1000 + i}"
+            elif ats == "ashby":
+                canonical = f"https://jobs.ashbyhq.com/{employer.lower().replace(' ', '')}/{1000 + i}"
+            elif ats == "workday":
+                canonical = f"https://{employer.lower().replace(' ', '')}.myworkdayjobs.com/en-US/{1000 + i}"
+            source_url = canonical
+        elif source == SourceType.GOV:
+            canonical = f"https://www.usajobs.gov/job/{500000 + i}"
+            source_url = canonical
+        elif source == SourceType.EMPLOYER:
+            slug = employer.lower().replace(" ", "")
+            canonical = f"https://careers.{slug}.org/jobs/{1000 + i}"
+            source_url = canonical
+        else:
             canonical = None
-            source = f"https://www.indeed.com/viewjob?jk=fix{n:04d}"
+            source_url = f"https://www.indeed.com/viewjob?jk=fake{i}"
 
-        description = lead if source_type == "aggregator" else lead + BOILERPLATE
-        job = Job(
+        partial = Job(
             id="pending",
             title=title,
             employer=employer,
-            category=category,
-            sourceUrl=source,
+            category=category,  # type: ignore[arg-type]
+            sourceUrl=source_url,
             canonicalUrl=canonical,
-            sourceType=SourceType(source_type),
+            sourceType=source,
             atsVendor=ats,
             city=city,
             state=state,
             remote=remote,
-            salaryMin=smin,
-            salaryMax=smax,
+            salaryMin=sal_min,
+            salaryMax=sal_max,
             postedDate=days_ago(posted),
-            firstSeen=first_seen,
-            description=description,
+            firstSeen=now,
+            description=lead + BOILERPLATE,
             trustScore=0,
         )
-        jobs.append(_enrich(job, first_seen))
+        jobs.append(_enrich(partial, now))
     return jobs
 
 
 def main() -> None:
-    jobs = build_jobs()
-    export(jobs, str(WEB_DATA / "jobs.json"), str(WEB_DATA / "meta.json"))
-    states = len({j.state for j in jobs if j.state})
-    print(f"wrote {len(jobs)} fixture jobs across {states} states -> {WEB_DATA}")
+    jobs = filter_scope(build())
+    jobs_path = WEB_DATA / "jobs.json"
+    meta_path = WEB_DATA / "meta.json"
+    queue_path = WEB_DATA / "queue.json"
+    apps_path = Path(__file__).resolve().parents[1] / "data" / "applications.json"
+
+    export(jobs, str(jobs_path), str(meta_path))
+    # Seed a 7-day sprint so the Sprint view has something to show.
+    if apps_path.exists():
+        apps_path.unlink()
+    apply_mod.plan_sprint(jobs, days=7, per_day=4, apps_path=str(apps_path))
+    apps = apply_mod.load_applications(str(apps_path))
+    jobs = apply_mod.merge_applications(jobs, apps)
+    export(jobs, str(jobs_path), str(meta_path))
+    apply_mod.export_queue(jobs, str(queue_path), days=7)
+    print(f"Wrote {len(jobs)} in-scope jobs -> {jobs_path}")
+    print(f"Queue -> {queue_path}")
 
 
 if __name__ == "__main__":

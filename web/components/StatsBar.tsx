@@ -12,6 +12,10 @@ export default function StatsBar({
   const avgTrust = jobs.length
     ? Math.round(jobs.reduce((s, j) => s + j.trustScore, 0) / jobs.length)
     : 0;
+  const avgWorth = jobs.length
+    ? Math.round(jobs.reduce((s, j) => s + (j.worthScore ?? 0), 0) / jobs.length)
+    : 0;
+  const applied = jobs.filter((j) => j.applyStatus === "applied").length;
   const refreshed = new Date(meta.lastRefresh).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -19,18 +23,20 @@ export default function StatsBar({
   });
 
   const stats: [string, string][] = [
-    ["Jobs", `${visibleCount} / ${meta.total}`],
-    ["Verified source", `${meta.verifiedPct}%`],
+    ["Visible", `${visibleCount} / ${meta.total}`],
+    ["Remote", `${meta.remoteCount ?? "—"}`],
+    ["Applied", `${applied}`],
+    ["Avg worth", `${avgWorth}`],
     ["Avg trust", `${avgTrust}`],
     ["Refreshed", refreshed],
   ];
 
   return (
-    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
       {stats.map(([label, value]) => (
         <div key={label} className="flex items-baseline gap-1.5">
-          <span className="text-gray-500">{label}</span>
-          <span className="font-semibold text-gray-900">{value}</span>
+          <span className="text-stone-500">{label}</span>
+          <span className="font-semibold text-stone-900">{value}</span>
         </div>
       ))}
     </div>

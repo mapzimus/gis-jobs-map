@@ -7,6 +7,8 @@ export type Category =
 
 export type SourceType = "employer" | "ats" | "board" | "gov" | "aggregator";
 
+export type ApplyStatus = "new" | "queued" | "applied" | "skipped" | "rejected";
+
 export type TrustReason = {
   code: string;       // machine code, e.g. "verified_source"
   label: string;      // human label, e.g. "Verified on employer ATS"
@@ -35,13 +37,45 @@ export type Job = {
   description: string;
   trustScore: number;           // 0–100
   trustReasons: TrustReason[];
+  // Personal apply-pipeline fields
+  worthScore: number;
+  worthReasons: TrustReason[];
+  applyStatus: ApplyStatus;
+  appliedAt: string | null;
+  sprintDay: number | null;
+  notes: string | null;
 };
 
 export type Meta = {
   lastRefresh: string;               // ISO
   total: number;
   verifiedPct: number;               // % with a canonical employer/ATS source
-  byState: Record<string, number>;   // USPS code -> job count, drives the choropleth
+  remoteCount?: number;
+  newEnglandCount?: number;
+  byState: Record<string, number>;   // USPS code -> job count
+  byApplyStatus?: Record<string, number>;
+  avgWorth?: number;
+  scope?: string;
+};
+
+export type QueueSummary = {
+  days: number;
+  counts: Record<string, number>;
+  byDay: Record<string, Array<{
+    id: string;
+    title: string;
+    employer: string;
+    worthScore: number;
+    trustScore: number;
+    applyStatus: ApplyStatus;
+    canonicalUrl: string | null;
+    remote: boolean;
+    state: string | null;
+  }>>;
+  queued: number;
+  applied: number;
+  remaining: number;
+  updatedAt?: string;
 };
 
 export const CATEGORY_LABELS: Record<Category, string> = {
@@ -53,3 +87,13 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   geo_dev: "Geospatial Dev",
   other: "Other",
 };
+
+export const APPLY_STATUS_LABELS: Record<ApplyStatus, string> = {
+  new: "New",
+  queued: "Queued",
+  applied: "Applied",
+  skipped: "Skipped",
+  rejected: "Rejected",
+};
+
+export const NEW_ENGLAND_STATES = ["CT", "MA", "ME", "NH", "RI", "VT"] as const;

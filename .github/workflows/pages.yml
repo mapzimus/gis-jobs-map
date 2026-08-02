@@ -2,12 +2,15 @@ name: Deploy web to GitHub Pages
 
 # Publishes web/ as a static site at https://<owner>.github.io/<repo>/
 #
-# Pages is enabled automatically by configure-pages (enablement: true), so
-# there is no manual Settings step.
+# ONE-TIME SETUP, required once per repo before any deploy can succeed:
+#   Settings -> Pages -> "Build and deployment" -> Source: **GitHub Actions**
+#
+# This cannot be automated. Creating a Pages site needs admin rights that
+# GITHUB_TOKEN does not have, so a workflow can deploy to Pages but can never
+# turn Pages on in the first place.
 #
 # PLAN REQUIREMENT: Pages on a PRIVATE repo needs GitHub Pro/Team/Enterprise.
-# On the Free plan the repo must be public, otherwise enablement fails with a
-# plan/permission error rather than a missing-site error.
+# On the Free plan the repo must be public.
 #
 # No secrets needed — the pipeline's ATS discovery is key-free, so the data
 # files committed to the repo are real.
@@ -47,13 +50,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Left at the default enablement: false on purpose. Setting it to true
+      # makes this action try to CREATE the Pages site, which GITHUB_TOKEN is
+      # not allowed to do — that attempt fails with the opaque "Resource not
+      # accessible by integration", whereas the default failure spells out the
+      # actual fix ("verify that the repository has Pages enabled"). Enabling
+      # Pages is a one-time manual step; see the header above.
       - uses: actions/configure-pages@v5
-        # Turns Pages on via the API (using the pages: write permission below)
-        # instead of requiring someone to flip Settings -> Pages first. Without
-        # it the very first run dies here with "Get Pages site failed ... Not
-        # Found", before anything is even built.
-        with:
-          enablement: true
 
       - uses: actions/setup-node@v4
         with:

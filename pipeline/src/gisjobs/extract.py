@@ -374,10 +374,22 @@ _SALARY_RE = re.compile(r"\$\s?([\d,]+)\s*[–\-—to]+\s*\$?\s*([\d,]+)")
 
 
 def _strip_html(text: str) -> str:
+    """Flatten a posting body to plain text.
+
+    Order matters. Greenhouse returns its ``content`` HTML-*escaped*
+    ("&lt;p&gt;Hello&lt;/p&gt;"), so unescaping has to happen BEFORE tags are
+    stripped: stripping first finds no literal tags to remove, and the later
+    unescape then manufactures them, leaving "<h2>" visible in the UI.
+
+    Unescaping again after the strip resolves entities that were nested inside
+    the markup (``&amp;nbsp;`` -> ``&nbsp;`` -> a space). It is a no-op for
+    vendors like Ashby that send unescaped HTML, so both shapes flatten
+    correctly.
+    """
     if not text:
         return ""
-    cleaned = html.unescape(_HTML_TAG_RE.sub(" ", text))
-    return _MULTI_WS_RE.sub(" ", cleaned).strip()
+    cleaned = _HTML_TAG_RE.sub(" ", html.unescape(text))
+    return _MULTI_WS_RE.sub(" ", html.unescape(cleaned)).strip()
 
 
 def _iso_date(value: str | None) -> str | None:

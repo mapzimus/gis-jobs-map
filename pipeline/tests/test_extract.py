@@ -207,3 +207,41 @@ def test_extract_returns_none_for_unresolvable_aggregator():
     )
     result = extract(cand)
     assert result is None
+
+
+# --- _strip_html --------------------------------------------------------------
+
+def test_strip_html_handles_escaped_markup():
+    """Greenhouse sends HTML-ESCAPED content.
+
+    Stripping tags before unescaping is a no-op on "&lt;h2&gt;", and the
+    unescape then produces a literal "<h2>" — which rendered as visible markup
+    in the job detail pane.
+    """
+    from gisjobs.extract import _strip_html
+
+    escaped = "&lt;h2&gt;&lt;strong&gt;About the role&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;Muon Space&lt;/p&gt;"
+    out = _strip_html(escaped)
+    assert out == "About the role Muon Space"
+    assert "<" not in out and ">" not in out
+
+
+def test_strip_html_handles_unescaped_markup():
+    """Ashby sends real HTML — the same function must flatten it too."""
+    from gisjobs.extract import _strip_html
+
+    assert _strip_html("<p>SAR <b>imagery</b></p>") == "SAR imagery"
+
+
+def test_strip_html_resolves_nested_entities():
+    from gisjobs.extract import _strip_html
+
+    assert _strip_html("&lt;p&gt;A&amp;nbsp;B&lt;/p&gt;") == "A B"
+    assert _strip_html("<p>Research &amp; Development</p>") == "Research & Development"
+
+
+def test_strip_html_empty_input():
+    from gisjobs.extract import _strip_html
+
+    assert _strip_html("") == ""
+    assert _strip_html(None) == ""

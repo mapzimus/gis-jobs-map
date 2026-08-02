@@ -83,6 +83,37 @@ cd pipeline && uv run python scripts/make_fixtures.py
 `.github/workflows/refresh.yml` runs every day at 07:00 UTC (or on demand).
 It writes `web/public/data/{jobs,meta,queue}.json`.
 
+## Hosting (GitHub Pages)
+
+The app is a **fully static export** — no server, no API keys in the browser —
+published to `https://<owner>.github.io/<repo>/` by
+`.github/workflows/pages.yml`.
+
+**One-time setup:** repo *Settings → Pages → Build and deployment → Source:*
+**GitHub Actions**. Until that's set, the workflow builds but the deploy step
+fails, because Pages is still expecting a branch.
+
+It deploys on every push to `main` that touches `web/`, on manual dispatch,
+and after each daily refresh — that last trigger is deliberate: the refresh
+commits with `GITHUB_TOKEN`, and pushes made with that token don't start other
+workflows, so without a `workflow_run` trigger the site would keep serving
+stale data.
+
+Apply status (applied / skipped / rejected) is stored in **localStorage**, so
+the hosted site stays usable and personal without a backend. It's per-browser
+and separate from the CLI's `pipeline/data/applications.json`; `gisjobs mark`
+remains the source of truth that feeds the committed `queue.json`.
+
+Building locally the way Pages does:
+
+```bash
+cd web
+NEXT_PUBLIC_BASE_PATH=/gis-jobs-map npm run build   # -> web/out
+npx serve out    # or any static server
+```
+
+`npm run dev` needs no base path and still serves from `/`.
+
 ## Repo layout
 
 | Path | Role |

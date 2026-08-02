@@ -2,9 +2,12 @@ name: Deploy web to GitHub Pages
 
 # Publishes web/ as a static site at https://<owner>.github.io/<repo>/
 #
-# ONE-TIME SETUP: repo Settings -> Pages -> "Build and deployment" -> Source:
-# **GitHub Actions**. Without that this workflow builds fine but the deploy
-# step fails, because Pages is still expecting a branch.
+# Pages is enabled automatically by configure-pages (enablement: true), so
+# there is no manual Settings step.
+#
+# PLAN REQUIREMENT: Pages on a PRIVATE repo needs GitHub Pro/Team/Enterprise.
+# On the Free plan the repo must be public, otherwise enablement fails with a
+# plan/permission error rather than a missing-site error.
 #
 # No secrets needed — the pipeline's ATS discovery is key-free, so the data
 # files committed to the repo are real.
@@ -45,6 +48,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: actions/configure-pages@v5
+        # Turns Pages on via the API (using the pages: write permission below)
+        # instead of requiring someone to flip Settings -> Pages first. Without
+        # it the very first run dies here with "Get Pages site failed ... Not
+        # Found", before anything is even built.
+        with:
+          enablement: true
 
       - uses: actions/setup-node@v4
         with:

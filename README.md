@@ -89,9 +89,12 @@ The app is a **fully static export** — no server, no API keys in the browser �
 published to `https://<owner>.github.io/<repo>/` by
 `.github/workflows/pages.yml`.
 
-**One-time setup:** repo *Settings → Pages → Build and deployment → Source:*
-**GitHub Actions**. Until that's set, the workflow builds but the deploy step
-fails, because Pages is still expecting a branch.
+The workflow enables Pages itself (`configure-pages` with `enablement: true`),
+so there's no Settings step to remember.
+
+**Plan requirement:** Pages on a **private** repo needs GitHub Pro/Team/
+Enterprise. On the Free plan the repo must be **public** or the deploy fails —
+this is a GitHub billing rule, not something the workflow can work around.
 
 It deploys on every push to `main` that touches `web/`, on manual dispatch,
 and after each daily refresh — that last trigger is deliberate: the refresh

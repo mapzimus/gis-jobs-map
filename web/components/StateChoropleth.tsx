@@ -7,6 +7,7 @@ import { feature } from "topojson-client";
 import type { Feature, Geometry } from "geojson";
 import type { Topology, GeometryCollection } from "topojson-specification";
 
+import { asset } from "@/lib/basePath";
 import { FIPS_TO_USPS, STATE_NAMES } from "@/lib/states";
 
 // us-atlas 3.x TopoJSON is UNprojected (lon/lat) — project with Albers USA,
@@ -33,7 +34,7 @@ export default function StateChoropleth({
 
   useEffect(() => {
     if (statesCache) return;
-    fetch("/data/states-10m.json")
+    fetch(asset("/data/states-10m.json"))
       .then((r) => r.json())
       .then((topo: Topology<{ states: GeometryCollection<{ name: string }> }>) => {
         statesCache = feature(topo, topo.objects.states).features;

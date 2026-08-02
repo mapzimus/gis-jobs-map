@@ -1,0 +1,83 @@
+name: Deploy web to GitHub Pages
+
+# Publishes web/ as a static site at https://<owner>.github.io/<repo>/
+#
+# ONE-TIME SETUP: repo Settings -> Pages -> "Build and deployment" -> Source:
+# **GitHub Actions**. Without that this workflow builds fine but the deploy
+# step fails, because Pages is still expecting a branch.
+#
+# No secrets needed — the pipeline's ATS discovery is key-free, so the data
+# files committed to the repo are real.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  # The daily refresh commits new data with GITHUB_TOKEN, and pushes made with
+  # that token deliberately do NOT trigger other workflows (GitHub's recursion
+  # guard). Without this trigger the site would keep serving whatever data was
+  # current when a human last touched web/.
+  workflow_run:
+    workflows: ["Refresh jobs data"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deploys race; queue instead of cancelling so a data refresh
+# already in flight still reaches the site.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build static export
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: Build
+        env:
+          # Pages serves from /<repo>, so the export needs that prefix. Reading
+          # it from the repo name keeps forks working with no edits.
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+        run: npm run build
+
+      - name: Add .nojekyll
+        # Next emits assets under _next/, and Jekyll skips underscore-prefixed
+        # paths. Harmless for Actions-based deploys, essential if the Pages
+        # source is ever switched back to a branch.
+        run: touch out/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/out
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

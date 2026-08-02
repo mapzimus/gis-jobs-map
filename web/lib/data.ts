@@ -1,3 +1,4 @@
+import { asset } from "./basePath";
 import type { ApplyStatus, Job, Meta, QueueSummary } from "./types";
 
 // The pipeline writes these files — they ARE the interface (PLAN.md).
@@ -7,9 +8,9 @@ export async function loadData(): Promise<{
   queue: QueueSummary | null;
 }> {
   const [jobsRes, metaRes, queueRes] = await Promise.all([
-    fetch("/data/jobs.json"),
-    fetch("/data/meta.json"),
-    fetch("/data/queue.json"),
+    fetch(asset("/data/jobs.json")),
+    fetch(asset("/data/meta.json")),
+    fetch(asset("/data/queue.json")),
   ]);
   if (!jobsRes.ok || !metaRes.ok) {
     throw new Error("Missing data files — run the pipeline to generate them.");

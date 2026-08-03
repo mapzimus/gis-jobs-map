@@ -30,6 +30,7 @@ NEUTRAL_BASE = 50
 # Layer 0 — source provenance
 VERIFIED_SOURCE = 30
 GOV_SOURCE = 25
+CURATED_BOARD = 12
 UNTRACEABLE = -20
 
 # Layer 1 — domain & contact
@@ -138,6 +139,14 @@ def score_job(job: Job, signals: dict) -> tuple[int, list[TrustReason]]:
     elif job.canonical_url and job.source_type in (SourceType.EMPLOYER, SourceType.ATS):
         reasons.append(
             _reason("verified_source", "Verified on employer site/ATS", VERIFIED_SOURCE)
+        )
+    elif job.canonical_url and job.source_type == SourceType.BOARD:
+        # Curated remote boards (Remotive, Jobicy, ...) review listings before
+        # publishing — real provenance, though weaker than the employer's own
+        # ATS. Without this branch every remote-board job would score as if it
+        # had no source at all.
+        reasons.append(
+            _reason("curated_board", "Listed on a curated job board", CURATED_BOARD)
         )
     elif job.canonical_url is None:
         reasons.append(

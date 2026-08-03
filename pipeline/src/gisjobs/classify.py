@@ -83,6 +83,39 @@ _ADJACENT_TERMS: tuple[str, ...] = (
     r"land cover", r"land use planning", r"precision agricultur",
 )
 
+# --- Non-geo lanes from the real search (docs/search-profile.md) --------------
+# Max's documented active lanes beyond GIS: R3 data-analyst/scientist work and
+# planning/environmental/transportation roles. These qualify a posting on
+# their own; worth.py ranks them below core geo categories.
+
+_DATA_TERMS: tuple[str, ...] = (
+    r"data analyst", r"data scientist", r"data science", r"data engineer",
+    r"analytics engineer", r"business intelligence", r"\bbi analyst\b",
+    r"\bbi developer\b", r"data manager", r"data visualization",
+    r"machine learning", r"\bml engineer\b", r"statistician",
+    r"research analyst", r"reporting analyst",
+    # Title shapes like "Engineering Manager (Data)" / "Head of Data" that
+    # name the data function without the word-pair (real Overstory titles).
+    r"\(data\)", r"head of data\b", r"data lead\b", r"data team\b",
+    # B.S. Homeland Security (Intelligence Analysis) — uncleared analyst roles.
+    r"intelligence analyst", r"crime analyst",
+)
+
+_PLANNING_TERMS: tuple[str, ...] = (
+    r"urban plann", r"city plann", r"regional plann", r"town plann",
+    r"transportation plann", r"transit plann", r"environmental plann",
+    r"land use plann", r"community development", r"comprehensive plann",
+    r"\bzoning\b", r"\bmpo\b", r"long.range plann",
+    r"environmental analyst", r"environmental scientist",
+    r"environmental specialist", r"sustainability analyst",
+    r"conservation (?:analyst|specialist|scientist|technician)",
+    r"transportation analyst", r"transit analyst",
+    r"climate (?:analyst|resilien)", r"floodplain", r"flood risk",
+    r"coastal resilien", r"hazard mitigation",
+    # Red Cross disaster planning + 10 FEMA ICS certs make this lane real.
+    r"emergency management",
+)
+
 
 def _compile(terms: tuple[str, ...]) -> re.Pattern[str]:
     return re.compile("|".join(terms), re.IGNORECASE)
@@ -95,6 +128,8 @@ _SURVEY_RE = _compile(_SURVEYING_TERMS)
 _DS_RE = _compile(_SPATIAL_DS_TERMS)
 _DEV_RE = _compile(_GEO_DEV_TERMS)
 _ADJACENT_RE = _compile(_ADJACENT_TERMS)
+_DATA_RE = _compile(_DATA_TERMS)
+_PLAN_RE = _compile(_PLANNING_TERMS)
 
 # Any of these in the TITLE makes a posting relevant on its own.
 _STRONG_RE = _compile(
@@ -108,12 +143,30 @@ _STRONG_RE = _compile(
 
 # Roles that keep showing up on geospatial employers' boards but are not the
 # job we're hunting — recruiters, sales, and facilities staff AT a GIS company.
+# Plus Max's CLOSED lanes (docs/search-profile.md): insurance/risk analyst had
+# four full-interview rejections, so those titles are excluded outright, and
+# "planner" without a planning qualifier is usually events/finance.
 _TITLE_EXCLUDE_RE = re.compile(
     r"\b(recruiter|talent acquisition|account executive|sales development|"
     r"customer success manager|office manager|executive assistant|"
-    r"payroll|benefits administrator|facilities|janitor|barista|chef)\b",
+    r"payroll|benefits administrator|facilities|janitor|barista|chef|"
+    r"risk analyst|catastrophe|underwrit|actuari|claims adjust|"
+    r"financial plann|event plann|meeting plann|wedding plann)\b",
     re.IGNORECASE,
 )
+
+# Environmental risk work is NOT the closed insurance lane: a "Flood Risk
+# Analyst" at an engineering consultancy is a planning/environmental role.
+_EXCLUDE_RESCUE_RE = re.compile(
+    r"\b(flood|climate|hazard|coastal|environmental|natural)\b", re.IGNORECASE
+)
+
+
+def _excluded(title: str) -> bool:
+    """Title-level exclusion, with the environmental-risk carve-out."""
+    return bool(
+        _TITLE_EXCLUDE_RE.search(title) and not _EXCLUDE_RESCUE_RE.search(title)
+    )
 
 
 def is_geospatial(title: str, description: str = "", *, strict: bool = False) -> bool:
@@ -137,7 +190,7 @@ def is_geospatial(title: str, description: str = "", *, strict: bool = False) ->
     title = title or ""
     description = description or ""
 
-    if _TITLE_EXCLUDE_RE.search(title):
+    if _excluded(title):
         return False
     if _STRONG_RE.search(title):
         return True
@@ -155,6 +208,25 @@ def is_geospatial(title: str, description: str = "", *, strict: bool = False) ->
     # one incidental "ArcGIS a plus" should not qualify an unrelated role.
     hits = {m.group(0).lower() for m in _STRONG_RE.finditer(description)}
     return len(hits) >= 2
+
+
+def is_relevant(title: str, description: str = "", *, strict: bool = False) -> bool:
+    """True if this posting belongs to ANY of Max's active lanes.
+
+    Superset of :func:`is_geospatial`: also accepts data-analytics and
+    planning/environmental titles (docs/search-profile.md). The ``strict``
+    flag keeps the same meaning — on an ATS board the TITLE must carry the
+    signal, so ICEYE's Chief of Staff still fails while Overstory's
+    "Engineering Manager (Data)" passes. Non-geo lanes are title-only in both
+    modes: a description mentioning "data analysis" must not qualify an
+    unrelated role.
+    """
+    title = title or ""
+    if _excluded(title):
+        return False
+    if _PLAN_RE.search(title) or _DATA_RE.search(title):
+        return True
+    return is_geospatial(title, description, strict=strict)
 
 
 def classify(title: str, description: str = "") -> Category:
@@ -192,6 +264,12 @@ def _classify_text(text: str) -> Category | None:
         return Category.GEO_DEV
     if _CORE_RE.search(text):
         return Category.GIS
+    # Non-geo lanes come AFTER every geo category so "Spatial Data Scientist"
+    # stays spatial_ds and "Transportation Planner (GIS)" stays gis.
+    if _PLAN_RE.search(text):
+        return Category.PLANNING_ENV
+    if _DATA_RE.search(text):
+        return Category.DATA_ANALYTICS
     # Geo-adjacent (geology, terrain, land use) counts for *relevance* but
     # names no discipline of its own — fall through to Category.OTHER.
     return None

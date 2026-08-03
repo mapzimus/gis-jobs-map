@@ -1,19 +1,25 @@
-"""Personal apply tracker + 7-day sprint planner.
+"""Personal apply tracker + worth-ranked queue.
 
 Persists application status in ``pipeline/data/applications.json`` (gitignored
 cache dir contents; the exported ``queue.json`` is what the web app reads).
 
 Statuses: new → queued → applied | skipped | rejected.
+
+There is no sprint scheduling here — the queue is simply every eligible job,
+strongest first. Max works down the list at his own pace and marks outcomes;
+"which day was this assigned to" turned out to be process overhead, not help
+(dropped 2026-08-02 at his request).
 """
 
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from . import config
 from .models import ApplyStatus, Job
+from .tailor import recommend_variant
 
 
 def applications_path(path: str | None = None) -> Path:
@@ -21,7 +27,7 @@ def applications_path(path: str | None = None) -> Path:
 
 
 def load_applications(path: str | None = None) -> dict[str, dict]:
-    """Return ``{job_id: {status, appliedAt, sprintDay, notes, ...}}``."""
+    """Return ``{job_id: {status, appliedAt, notes, ...}}``."""
     p = applications_path(path)
     if not p.exists():
         return {}
@@ -47,7 +53,7 @@ def save_applications(apps: dict[str, dict], path: str | None = None) -> None:
 
 
 def merge_applications(jobs: list[Job], apps: dict[str, dict]) -> list[Job]:
-    """Stamp persisted apply status / sprint day / notes onto Job records."""
+    """Stamp persisted apply status / notes onto Job records."""
     out: list[Job] = []
     for job in jobs:
         rec = apps.get(job.id)
@@ -62,7 +68,6 @@ def merge_applications(jobs: list[Job], apps: dict[str, dict]) -> list[Job]:
         out.append(job.model_copy(update={
             "apply_status": apply_status,
             "applied_at": rec.get("appliedAt"),
-            "sprint_day": rec.get("sprintDay"),
             "notes": rec.get("notes"),
         }))
     return out
@@ -91,27 +96,22 @@ def mark(
     return rec
 
 
-def plan_sprint(
+def build_queue(
     jobs: list[Job],
     *,
-    days: int | None = None,
-    per_day: int | None = None,
-    start: date | None = None,
+    cap: int | None = None,
     apps_path: str | None = None,
     min_trust: int | None = None,
     min_worth: int | None = None,
 ) -> list[Job]:
-    """Pick the top worthwhile jobs and assign them across a N-day sprint.
+    """Mark the top worthwhile jobs ``queued``, strongest first.
 
-    Skips jobs already applied/skipped/rejected. Persists ``queued`` status +
-    ``sprintDay`` into applications.json. Returns the queued jobs (sorted by
-    day, then worth).
+    Skips jobs already applied/skipped/rejected. Persists ``queued`` status
+    into applications.json and returns the queued jobs sorted by worth.
     """
-    days = days or config.SPRINT_DAYS
-    per_day = per_day or config.DEFAULT_APPS_PER_DAY
+    cap = cap or config.QUEUE_CAP
     min_trust = config.MIN_TRUST_FOR_QUEUE if min_trust is None else min_trust
     min_worth = config.MIN_WORTH_FOR_QUEUE if min_worth is None else min_worth
-    start = start or date.today()
 
     apps = load_applications(apps_path)
     terminal = {ApplyStatus.APPLIED, ApplyStatus.SKIPPED, ApplyStatus.REJECTED}
@@ -130,95 +130,77 @@ def plan_sprint(
         eligible.append(job)
 
     eligible.sort(key=lambda j: (-j.worth_score, -j.trust_score, j.title))
-    capacity = days * per_day
-    chosen = eligible[:capacity]
+    chosen = eligible[:cap]
 
     queued: list[Job] = []
-    for i, job in enumerate(chosen):
-        day = (i % days) + 1  # round-robin across days so each day gets mix
-        # Better: fill day 1 first, then day 2... (front-load strongest)
-        day = (i // per_day) + 1
-        target_date = (start + timedelta(days=day - 1)).isoformat()
+    for job in chosen:
         rec = apps.get(job.id, {"jobId": job.id})
         rec.update({
             "jobId": job.id,
             "status": ApplyStatus.QUEUED.value,
-            "sprintDay": day,
-            "targetDate": target_date,
             "worthScore": job.worth_score,
             "title": job.title,
             "employer": job.employer,
         })
         apps[job.id] = rec
-        queued.append(job.model_copy(update={
-            "apply_status": ApplyStatus.QUEUED,
-            "sprint_day": day,
-        }))
+        queued.append(job.model_copy(update={"apply_status": ApplyStatus.QUEUED}))
 
     save_applications(apps, apps_path)
-    queued.sort(key=lambda j: (j.sprint_day or 99, -j.worth_score))
     return queued
 
 
-def sprint_summary(jobs: list[Job], days: int | None = None) -> dict:
-    """Aggregate counts for the CLI / meta.json sprint block."""
-    days = days or config.SPRINT_DAYS
-    by_day: dict[int, list[dict]] = {d: [] for d in range(1, days + 1)}
+def queue_summary(jobs: list[Job]) -> dict:
+    """Aggregate status counts for the CLI / queue.json header."""
     counts = {s.value: 0 for s in ApplyStatus}
     for job in jobs:
         counts[job.apply_status.value] = counts.get(job.apply_status.value, 0) + 1
-        if job.sprint_day and 1 <= job.sprint_day <= days:
-            by_day[job.sprint_day].append({
-                "id": job.id,
-                "title": job.title,
-                "employer": job.employer,
-                "worthScore": job.worth_score,
-                "trustScore": job.trust_score,
-                "applyStatus": job.apply_status.value,
-                "canonicalUrl": job.canonical_url,
-                "remote": job.remote,
-                "state": job.state,
-            })
     return {
-        "days": days,
         "counts": counts,
-        "byDay": {str(k): v for k, v in by_day.items()},
         "queued": counts.get("queued", 0),
         "applied": counts.get("applied", 0),
         "remaining": counts.get("queued", 0),
     }
 
 
-def export_queue(jobs: list[Job], queue_path: str, days: int | None = None) -> dict:
-    """Write ``queue.json`` for the web apply UI."""
-    summary = sprint_summary(jobs, days=days)
+def export_queue(jobs: list[Job], queue_path: str) -> dict:
+    """Write ``queue.json`` for the web apply UI: queued first, then by worth.
+
+    Each row carries the recommended R1-R4 resume variant so the UI can say
+    which resume to reach for before the tailoring brief even runs.
+    """
+    summary = queue_summary(jobs)
     summary["updatedAt"] = datetime.now(timezone.utc).isoformat()
-    summary["jobs"] = [
-        {
+    rows = []
+    for j in sorted(
+        jobs,
+        key=lambda j: (
+            0 if j.apply_status == ApplyStatus.QUEUED else 1,
+            -j.worth_score,
+        ),
+    ):
+        variant, variant_reason = recommend_variant(j)
+        rows.append({
             "id": j.id,
             "title": j.title,
             "employer": j.employer,
             "worthScore": j.worth_score,
             "trustScore": j.trust_score,
             "applyStatus": j.apply_status.value,
-            "sprintDay": j.sprint_day,
             "canonicalUrl": j.canonical_url,
             "sourceUrl": j.source_url,
             "remote": j.remote,
             "state": j.state,
+            "country": j.country,
             "city": j.city,
             "category": j.category.value,
+            "employmentType": j.employment_type,
+            "salaryMin": j.salary_min,
+            "salaryMax": j.salary_max,
+            "resumeVariant": variant,
+            "resumeVariantReason": variant_reason,
             "notes": j.notes,
-        }
-        for j in sorted(
-            jobs,
-            key=lambda j: (
-                0 if j.apply_status == ApplyStatus.QUEUED else 1,
-                j.sprint_day or 99,
-                -j.worth_score,
-            ),
-        )
-    ]
+        })
+    summary["jobs"] = rows
     path = Path(queue_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(summary, indent=2) + "\n")

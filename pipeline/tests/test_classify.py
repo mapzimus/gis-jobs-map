@@ -154,3 +154,63 @@ def test_classify_handles_empty_input():
 
 def test_logistics_title_is_not_gis_category():
     assert classify("Manager, Logistics") == Category.OTHER
+
+
+# --- Broadened lanes: is_relevant (docs/search-profile.md) --------------------
+
+from gisjobs.classify import is_relevant
+
+
+@pytest.mark.parametrize("title,category", [
+    ("Data Analyst", Category.DATA_ANALYTICS),
+    ("Senior Data Scientist", Category.DATA_ANALYTICS),
+    ("Intelligence Analyst", Category.DATA_ANALYTICS),
+    ("Business Intelligence Developer", Category.DATA_ANALYTICS),
+    ("Engineering Manager (Data)", Category.DATA_ANALYTICS),
+    ("Transportation Planner", Category.PLANNING_ENV),
+    ("Senior Environmental Analyst", Category.PLANNING_ENV),
+    ("Urban Planner II", Category.PLANNING_ENV),
+    ("Emergency Management Specialist", Category.PLANNING_ENV),
+])
+def test_broadened_lane_titles_qualify_and_classify(title, category):
+    """Max's real lanes (R3 data, planning/environment) surface and classify."""
+    assert is_relevant(title, strict=True) is True
+    assert classify(title) is category
+
+
+def test_spatial_flavored_titles_stay_in_geo_categories():
+    """Geo categories win over the broader lanes when both match."""
+    assert classify("Spatial Data Scientist") is Category.SPATIAL_DS
+    assert classify("Transportation Planner (GIS)") is Category.GIS
+
+
+@pytest.mark.parametrize("title", [
+    "Risk Analyst",                    # insurance lane: CLOSED after 4 rejections
+    "Senior Risk Analyst",
+    "Catastrophe Modeling Analyst",
+    "Commercial Underwriter",
+    "Financial Planner",
+    "Event Planner",
+])
+def test_closed_lanes_are_excluded(title):
+    assert is_relevant(title) is False
+    assert is_relevant(title, strict=True) is False
+
+
+def test_flood_risk_is_rescued_from_the_risk_exclusion():
+    """'Flood Risk Analyst' is environmental work, not the closed insurance lane."""
+    assert is_relevant("Flood Risk Analyst") is True
+    assert classify("Flood Risk Analyst") is Category.PLANNING_ENV
+
+
+def test_board_landmines_still_hold_for_is_relevant():
+    """ICEYE's Chief of Staff must not pass the broadened strict gate either."""
+    boilerplate = "ICEYE operates the world's largest SAR satellite constellation."
+    assert is_relevant("Chief of Staff", boilerplate, strict=True) is False
+    assert is_relevant("IT Site Engineer", boilerplate, strict=True) is False
+    assert is_relevant("Manager, Logistics", strict=True) is False
+
+
+def test_description_data_mentions_do_not_qualify():
+    """Non-geo lanes are title-only: 'we value data analysis' isn't a data job."""
+    assert is_relevant("Office Coordinator", "Strong data analysis skills a plus") is False

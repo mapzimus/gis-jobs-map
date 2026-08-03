@@ -35,6 +35,10 @@ class Category(str, Enum):
     SURVEYING = "surveying"
     SPATIAL_DS = "spatial_ds"
     GEO_DEV = "geo_dev"
+    # Non-geo lanes from the real search (docs/search-profile.md): Max's R3
+    # data-analyst lane and the planning/environmental/transportation lane.
+    DATA_ANALYTICS = "data_analytics"
+    PLANNING_ENV = "planning_environment"
     OTHER = "other"
 
 
@@ -86,6 +90,10 @@ class Candidate(BaseModel):
     # a parseable position), so extraction trusts these over URL parsing.
     ats_slug: str | None = None
     ats_posting_id: str | None = None
+    # Remote job boards return the full record inline with the listing, so
+    # extraction can build the Job without another fetch. None for sources
+    # that require a detail request.
+    payload: dict | None = None
 
 
 class Job(BaseModel):
@@ -105,9 +113,18 @@ class Job(BaseModel):
 
     city: str | None = None
     state: str | None = None          # 2-letter USPS; None when remote/unknown
+    # ISO-3166-1 alpha-2 ("US", "FI", "GB"); None = unknown. Non-US on-site
+    # roles are out of scope (Max cannot relocate) but non-US *remote*
+    # employers are wanted — the globe view pins them by this field.
+    country: str | None = None
+    location_label: str | None = Field(default=None, alias="locationLabel")
     lat: float | None = None
     lng: float | None = None
     remote: bool = False
+    # "full_time" | "part_time" | "contract" | "freelance" | "internship" |
+    # "temporary" | None. Contract/one-off remote projects are explicitly
+    # in-scope for this hunt.
+    employment_type: str | None = Field(default=None, alias="employmentType")
 
     salary_min: int | None = Field(default=None, alias="salaryMin")
     salary_max: int | None = Field(default=None, alias="salaryMax")
@@ -123,5 +140,4 @@ class Job(BaseModel):
     worth_reasons: list[WorthReason] = Field(default_factory=list, alias="worthReasons")
     apply_status: ApplyStatus = Field(default=ApplyStatus.NEW, alias="applyStatus")
     applied_at: str | None = Field(default=None, alias="appliedAt")
-    sprint_day: int | None = Field(default=None, alias="sprintDay")  # 1..SPRINT_DAYS
     notes: str | None = None

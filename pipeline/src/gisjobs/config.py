@@ -8,7 +8,17 @@ from __future__ import annotations
 
 import os
 
-# --- Secrets (loaded from .env via python-dotenv in pipeline.main) -----------
+from dotenv import load_dotenv
+
+# .env must load BEFORE the getenv calls below, and this module is imported
+# long before pipeline.main() runs — so the load happens here, at import
+# time. (Latent bug: main() used to load it, by which point these constants
+# had already been frozen as "" — keys in .env were silently ignored.)
+# find_dotenv walks up from this file, so pipeline/.env is found regardless
+# of the caller's working directory; real env vars (CI secrets) still win.
+load_dotenv()
+
+# --- Secrets ------------------------------------------------------------------
 FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY", "")
 USAJOBS_API_KEY = os.getenv("USAJOBS_API_KEY", "")
 USAJOBS_EMAIL = os.getenv("USAJOBS_EMAIL", "")
@@ -47,6 +57,16 @@ SEARCH_QUERIES: list[str] = [
     "GIS Planner New England",
     "Environmental GIS Analyst Massachusetts",
     "Utilities GIS Analyst New England",
+    # Broadened lanes (docs/search-profile.md): data + planning/environment
+    "Data Analyst Boston",
+    "Data Scientist Massachusetts",
+    "Transportation Planner Boston",
+    "Environmental Analyst Massachusetts",
+    "Urban Planner Massachusetts",
+    "Emergency Management Specialist Massachusetts",
+    # Contract / one-off project work is explicitly wanted
+    "GIS contract remote",
+    "freelance GIS specialist remote",
 ]
 
 # International remote — Firecrawl searches without a US country bias.
@@ -59,9 +79,11 @@ REMOTE_INTL_QUERIES: list[str] = [
     "remote Sensing Analyst remote job",
 ]
 
-# --- USAJOBS occupational series for geospatial roles ------------------------
-# 0150 Geography, 1370 Cartography, 1372 Geodesy/Geophysics, 1373 Land Surveying
-USAJOBS_SERIES: list[str] = ["0150", "1370", "1372", "1373"]
+# --- USAJOBS occupational series for geospatial + adjacent-lane roles --------
+# 0150 Geography, 1370 Cartography, 1371 Cartographic Technician,
+# 1372 Geodesy/Geophysics, 1373 Land Surveying, plus the broadened lanes:
+# 0020 Community Planning, 1560 Data Science (docs/search-profile.md).
+USAJOBS_SERIES: list[str] = ["0150", "1370", "1371", "1372", "1373", "0020", "1560"]
 
 # USAJOBS location names that map to New England (plus nationwide telework).
 USAJOBS_LOCATIONS: list[str] = [
@@ -78,6 +100,7 @@ ATS_PATTERNS: dict[str, str] = {
     "myworkdayjobs.com": "workday",
     "icims.com": "icims",
     "smartrecruiters.com": "smartrecruiters",
+    "bamboohr.com": "bamboo",
 }
 
 ATS_API_TEMPLATES: dict[str, str] = {
@@ -120,6 +143,37 @@ ATS_BOARDS: list[tuple[str, str, str]] = [
     ("ashby", "skydio", "Skydio"),
     ("ashby", "pointone", "Point One Navigation"),
     ("lever", "gridware", "Gridware"),
+    # --- Added 2026-08-02 (each slug verified live; docs/search-profile.md) --
+    # Geo platforms + EO, including remote-first international employers.
+    ("ashby", "foursquare", "Foursquare"),
+    ("greenhouse", "overstory", "Overstory"),        # satellite vegetation intel, EU remote-first
+    # Employers from Max's real application history.
+    ("ashby", "opengov", "OpenGov"),
+    ("ashby", "civilgrid", "CivilGrid"),
+    # New England: BSC Group (warm referral — remote sensing) via BambooHR.
+    ("bamboo", "bsccompanies", "BSC Group"),
+    # Workday tenants use slug format "tenant:wdhost:site".
+    ("workday", "mitre:wd5:MITRE", "MITRE"),
+]
+
+# --- Remote job board feeds (key-free) ----------------------------------------
+# gate: "relevant" = feed already query-filtered, apply the broad lane gate;
+#       "geo"      = firehose feed, demand a geospatial signal.
+# Jobicy and RemoteOK require listings to credit + link their pages — keeping
+# their URL as the source satisfies that.
+REMOTE_BOARD_SOURCES: list[dict] = [
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=gis"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=geospatial"},
+    {"provider": "jobicy", "gate": "relevant",
+     "url": "https://jobicy.com/api/v2/remote-jobs?count=50&tag=gis"},
+    {"provider": "himalayas", "gate": "geo",
+     "url": "https://himalayas.app/jobs/api?limit=200"},
+    {"provider": "arbeitnow", "gate": "geo",
+     "url": "https://www.arbeitnow.com/api/job-board-api"},
+    {"provider": "remoteok", "gate": "geo",
+     "url": "https://remoteok.com/api"},
 ]
 
 AGGREGATOR_HOSTS: set[str] = {
@@ -136,11 +190,20 @@ FREE_EMAIL_DOMAINS: set[str] = {
     "gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "aol.com", "proton.me",
 }
 
-# --- Apply sprint defaults ---------------------------------------------------
-SPRINT_DAYS = 7
-DEFAULT_APPS_PER_DAY = 5
+# --- Apply queue defaults ----------------------------------------------------
+# No sprint scheduling (dropped 2026-08-02): the queue is simply the top
+# eligible jobs, strongest first.
+QUEUE_CAP = 30
 MIN_TRUST_FOR_QUEUE = 55
 MIN_WORTH_FOR_QUEUE = 50
+
+# --- Firecrawl budgets --------------------------------------------------------
+# The free plan allows ~20 requests/min and a small monthly credit pool; a
+# refresh must never assume more. Queries are taken from the FRONT of the
+# query lists, so keep them ordered by value.
+FIRECRAWL_MAX_QUERIES = 10
+FIRECRAWL_MAX_INTL_QUERIES = 4
+FIRECRAWL_MAX_EXTRACTS = 12
 
 # Output locations (the contract the web app reads). Relative to pipeline/.
 JOBS_JSON = "../web/public/data/jobs.json"

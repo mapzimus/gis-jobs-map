@@ -1,191 +1,181 @@
-import { DEFAULT_FILTERS, type Filters } from "@/lib/filters";
-import { STATE_NAMES } from "@/lib/states";
-import {
-  APPLY_STATUS_LABELS,
-  CATEGORY_LABELS,
-  NEW_ENGLAND_STATES,
-  type ApplyStatus,
-  type Category,
-} from "@/lib/types";
+"use client";
 
-const SALARY_STEPS = [50_000, 75_000, 100_000, 125_000];
+import type { Filters, Workplace } from "@/lib/filters";
+import { DEFAULT_FILTERS } from "@/lib/filters";
+import type { ApplyStatus, Category } from "@/lib/types";
+import { APPLY_STATUS_LABELS, CATEGORY_LABELS, COUNTRY_NAMES } from "@/lib/types";
+
+const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
+const STATUSES = Object.keys(APPLY_STATUS_LABELS) as ApplyStatus[];
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="border-b border-ink-700 py-4 first:pt-0 last:border-0">
+      <h3 className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+        {title}
+      </h3>
+      {children}
+    </div>
+  );
+}
 
 export default function FilterSidebar({
   filters,
   onChange,
   availableStates,
+  availableCountries,
 }: {
   filters: Filters;
-  onChange: (next: Filters) => void;
+  onChange: (f: Filters) => void;
   availableStates: string[];
+  availableCountries: string[];
 }) {
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
-
-  const toggleCategory = (cat: Category) =>
+  const toggleCategory = (c: Category) =>
     set({
-      categories: filters.categories.includes(cat)
-        ? filters.categories.filter((c) => c !== cat)
-        : [...filters.categories, cat],
+      categories: filters.categories.includes(c)
+        ? filters.categories.filter((x) => x !== c)
+        : [...filters.categories, c],
     });
 
-  const neStates = availableStates.filter((s) =>
-    (NEW_ENGLAND_STATES as readonly string[]).includes(s),
-  );
-
   return (
-    <div className="space-y-6 text-sm">
-      <section>
-        <h3 className="mb-2 font-semibold text-stone-900">
-          Worth ≥ <span className="tabular-nums">{filters.minWorth}</span>
-        </h3>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={5}
-          value={filters.minWorth}
-          onChange={(e) => set({ minWorth: Number(e.target.value) })}
-          className="w-full accent-teal-800"
-          aria-label="Minimum worth score"
-        />
-        <p className="mt-1 text-xs text-stone-500">
-          Worth ranks apply priority for your New England + remote hunt.
-        </p>
-      </section>
+    <div className="text-sm">
+      <input
+        type="search"
+        value={filters.q}
+        onChange={(e) => set({ q: e.target.value })}
+        placeholder="Search title / employer…"
+        className="mb-4 w-full rounded border border-ink-600 bg-ink-900 px-2.5 py-1.5 font-mono text-xs text-paper placeholder:text-muted focus:border-brass-400 focus:outline-none"
+      />
 
-      <section>
-        <h3 className="mb-2 font-semibold text-stone-900">
-          Trust ≥ <span className="tabular-nums">{filters.minTrust}</span>
-        </h3>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={5}
-          value={filters.minTrust}
-          onChange={(e) => set({ minTrust: Number(e.target.value) })}
-          className="w-full accent-teal-800"
-          aria-label="Minimum trust score"
-        />
-      </section>
-
-      <section className="space-y-3">
-        <label className="flex items-center gap-2 font-semibold text-stone-900">
-          <input
-            type="checkbox"
-            checked={filters.remoteOnly}
-            onChange={(e) => set({ remoteOnly: e.target.checked, newEnglandOnly: false })}
-            className="accent-teal-800"
-          />
-          Remote only
-        </label>
-        <label className="flex items-center gap-2 font-semibold text-stone-900">
+      <Section title="Workplace">
+        <div className="flex rounded border border-ink-600 p-0.5 font-mono text-[11px]">
+          {(
+            [["any", "All"], ["remote", "Remote"], ["onsite", "On-site"]] as [Workplace, string][]
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => set({ workplace: key })}
+              className={`flex-1 rounded px-2 py-1 ${
+                filters.workplace === key
+                  ? "bg-brass-400 font-semibold text-ink-950"
+                  : "text-paper-dim hover:bg-ink-700"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-xs text-paper-dim">
           <input
             type="checkbox"
             checked={filters.newEnglandOnly}
-            onChange={(e) => set({ newEnglandOnly: e.target.checked, remoteOnly: false })}
-            className="accent-teal-800"
+            onChange={(e) => set({ newEnglandOnly: e.target.checked })}
+            className="accent-[#d9a441]"
           />
-          New England on-site
+          New England on-site only
         </label>
-      </section>
+        <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-xs text-paper-dim">
+          <input
+            type="checkbox"
+            checked={filters.contractOnly}
+            onChange={(e) => set({ contractOnly: e.target.checked })}
+            className="accent-[#d9a441]"
+          />
+          Contract / project gigs only
+        </label>
+      </Section>
 
-      <section>
-        <h3 className="mb-2 font-semibold text-stone-900">Apply status</h3>
+      <Section title="Lanes">
+        <div className="flex flex-wrap gap-1.5">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c}
+              onClick={() => toggleCategory(c)}
+              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] ${
+                filters.categories.includes(c)
+                  ? "border-brass-400 bg-brass-400/15 text-brass-300"
+                  : "border-ink-600 text-paper-dim hover:border-ink-400"
+              }`}
+            >
+              {CATEGORY_LABELS[c]}
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      <Section title={`Trust ≥ ${filters.minTrust}`}>
+        <input
+          type="range" min={0} max={100} step={5}
+          value={filters.minTrust}
+          onChange={(e) => set({ minTrust: Number(e.target.value) })}
+          className="w-full accent-[#d9a441]"
+        />
+      </Section>
+
+      <Section title={`Worth ≥ ${filters.minWorth}`}>
+        <input
+          type="range" min={0} max={100} step={5}
+          value={filters.minWorth}
+          onChange={(e) => set({ minWorth: Number(e.target.value) })}
+          className="w-full accent-[#d9a441]"
+        />
+      </Section>
+
+      <Section title="Place">
+        <select
+          value={filters.state ?? ""}
+          onChange={(e) => set({ state: e.target.value || null })}
+          className="w-full rounded border border-ink-600 bg-ink-900 px-2 py-1.5 font-mono text-xs text-paper"
+        >
+          <option value="">Any US state</option>
+          {availableStates.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+        <select
+          value={filters.country ?? ""}
+          onChange={(e) => set({ country: e.target.value || null })}
+          className="mt-2 w-full rounded border border-ink-600 bg-ink-900 px-2 py-1.5 font-mono text-xs text-paper"
+        >
+          <option value="">Any employer country</option>
+          {availableCountries.map((c) => (
+            <option key={c} value={c}>{COUNTRY_NAMES[c] ?? c}</option>
+          ))}
+        </select>
+      </Section>
+
+      <Section title="Status">
         <select
           value={filters.applyStatus ?? ""}
           onChange={(e) =>
-            set({
-              applyStatus: (e.target.value || null) as ApplyStatus | null,
-            })
+            set({ applyStatus: (e.target.value || null) as ApplyStatus | null })
           }
-          className="w-full rounded border border-stone-300 bg-white px-2 py-1"
+          className="w-full rounded border border-ink-600 bg-ink-900 px-2 py-1.5 font-mono text-xs text-paper"
         >
-          <option value="">All</option>
-          {(Object.keys(APPLY_STATUS_LABELS) as ApplyStatus[]).map((s) => (
-            <option key={s} value={s}>
-              {APPLY_STATUS_LABELS[s]}
-            </option>
+          <option value="">Any status</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>{APPLY_STATUS_LABELS[s]}</option>
           ))}
         </select>
-      </section>
+      </Section>
 
-      <section>
-        <h3 className="mb-2 font-semibold text-stone-900">Sprint day</h3>
-        <select
-          value={filters.sprintDay ?? ""}
+      <Section title={`Min salary ${filters.minSalary ? `$${filters.minSalary / 1000}k` : "any"}`}>
+        <input
+          type="range" min={0} max={150000} step={5000}
+          value={filters.minSalary ?? 0}
           onChange={(e) =>
-            set({ sprintDay: e.target.value ? Number(e.target.value) : null })
+            set({ minSalary: Number(e.target.value) === 0 ? null : Number(e.target.value) })
           }
-          className="w-full rounded border border-stone-300 bg-white px-2 py-1"
-        >
-          <option value="">All days</option>
-          {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-            <option key={d} value={d}>
-              Day {d}
-            </option>
-          ))}
-        </select>
-      </section>
-
-      <section>
-        <h3 className="mb-2 font-semibold text-stone-900">Category</h3>
-        <div className="space-y-1">
-          {(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => (
-            <label key={cat} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={filters.categories.includes(cat)}
-                onChange={() => toggleCategory(cat)}
-                className="accent-teal-800"
-              />
-              {CATEGORY_LABELS[cat]}
-            </label>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <div>
-          <h3 className="mb-1 font-semibold text-stone-900">Salary at least</h3>
-          <select
-            value={filters.minSalary ?? ""}
-            onChange={(e) =>
-              set({ minSalary: e.target.value ? Number(e.target.value) : null })
-            }
-            className="w-full rounded border border-stone-300 bg-white px-2 py-1"
-          >
-            <option value="">Any</option>
-            {SALARY_STEPS.map((s) => (
-              <option key={s} value={s}>
-                ${s.toLocaleString()}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <h3 className="mb-1 font-semibold text-stone-900">State</h3>
-          <select
-            value={filters.state ?? ""}
-            onChange={(e) => set({ state: e.target.value || null })}
-            className="w-full rounded border border-stone-300 bg-white px-2 py-1"
-          >
-            <option value="">All states</option>
-            {(neStates.length ? neStates : availableStates).map((st) => (
-              <option key={st} value={st}>
-                {STATE_NAMES[st] ?? st}
-              </option>
-            ))}
-          </select>
-        </div>
-      </section>
+          className="w-full accent-[#d9a441]"
+        />
+      </Section>
 
       <button
         onClick={() => onChange(DEFAULT_FILTERS)}
-        className="w-full rounded border border-stone-300 px-3 py-1.5 text-stone-700 hover:bg-stone-50"
+        className="mt-4 w-full rounded border border-ink-600 py-1.5 font-mono text-[11px] text-muted hover:border-brass-400 hover:text-brass-300"
       >
-        Reset filters
+        reset filters
       </button>
     </div>
   );

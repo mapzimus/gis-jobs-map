@@ -7,6 +7,7 @@ appends a :class:`~gisjobs.models.WorthReason` so the queue UI can explain itsel
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 
 from .config import MIN_TRUST_FOR_QUEUE, NEW_ENGLAND_STATES
@@ -24,14 +25,38 @@ TRUST_HIGH = 12          # trust >= 70
 TRUST_OK = 6             # trust >= MIN_TRUST_FOR_QUEUE
 TRUST_LOW = -25          # trust < 40
 
-# Role fit
+# Role fit — weights mirror the lane table in docs/search-profile.md:
+# core geo strongest, planning/environment next (municipal-adjacent), data
+# analytics real but third, surveying stretch, everything else negative.
 CORE_GIS_CATS = {
     Category.GIS, Category.GEO_DEV, Category.SPATIAL_DS,
     Category.REMOTE_SENSING, Category.CARTOGRAPHY,
 }
 CORE_CATEGORY = 8
+PLANNING_CATEGORY = 6
+DATA_CATEGORY = 5
 SURVEYING = 4
 OTHER_CAT = -8
+
+# Municipal / public-sector employers are the DEEPEST documented lane.
+MUNICIPAL = 7
+
+# Salem-commutable tri-state beats the rest of New England.
+TRI_STATE = 4
+TRI_STATES = {"MA", "NH", "RI"}
+
+# $65K salary floor (flexible): only a listed ceiling clearly below it hurts.
+BELOW_FLOOR = -10
+FLOOR_CEILING = 55_000
+MEETS_FLOOR = 3
+FLOOR = 65_000
+
+# Non-US remote employers are wanted but need an eligibility check.
+INTL_REMOTE_CHECK = -5
+
+# Remote contract / one-off project gigs are explicitly wanted.
+REMOTE_CONTRACT = 2
+CONTRACT_TYPES = {"contract", "freelance", "temporary"}
 
 # Freshness / compensation / provenance
 RECENT_DAYS = 21
@@ -63,6 +88,16 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
     elif ne:
         reasons.append(_r("new_england", "On-site / hybrid in New England", NE_ONSITE))
 
+    if job.state and job.state.upper() in TRI_STATES:
+        reasons.append(_r("tri_state", "Salem-commutable tri-state (MA/NH/RI)", TRI_STATE))
+
+    if job.remote and job.country and job.country != "US":
+        reasons.append(_r(
+            "intl_remote_check",
+            f"Non-US employer ({job.country}) — verify US-remote eligibility",
+            INTL_REMOTE_CHECK,
+        ))
+
     # --- Trust contribution --------------------------------------------------
     if job.trust_score >= 70:
         reasons.append(_r("trust_high", f"High trust ({job.trust_score})", TRUST_HIGH))
@@ -74,14 +109,28 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
     # --- Role fit ------------------------------------------------------------
     if job.category in CORE_GIS_CATS:
         reasons.append(_r("core_gis", f"Core GIS category ({job.category.value})", CORE_CATEGORY))
+    elif job.category == Category.PLANNING_ENV:
+        reasons.append(_r("planning_lane", "Planning / environmental lane (active)", PLANNING_CATEGORY))
+    elif job.category == Category.DATA_ANALYTICS:
+        reasons.append(_r("data_lane", "Data analytics lane (active, R3)", DATA_CATEGORY))
     elif job.category == Category.SURVEYING:
         reasons.append(_r("surveying", "Surveying / geospatial-adjacent", SURVEYING))
     else:
         reasons.append(_r("other_category", "Non-core category", OTHER_CAT))
 
+    if _municipal_employer(job.employer) and job.source_type != SourceType.GOV:
+        reasons.append(_r(
+            "municipal", "Municipal / public-sector employer (deepest lane)", MUNICIPAL
+        ))
+
     title_l = (job.title or "").lower()
     if any(k in title_l for k in TITLE_KEYWORDS):
         reasons.append(_r("title_match", "Title matches GIS / geospatial keywords", TITLE_MATCH))
+
+    if job.remote and (job.employment_type or "") in CONTRACT_TYPES:
+        reasons.append(_r(
+            "remote_contract", "Remote contract / project work (wanted)", REMOTE_CONTRACT
+        ))
 
     # --- Freshness / pay / provenance ----------------------------------------
     if _posted_within(job.posted_date, RECENT_DAYS):
@@ -89,6 +138,12 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
 
     if job.salary_min is not None or job.salary_max is not None:
         reasons.append(_r("has_salary", "Salary listed", HAS_SALARY))
+        if job.salary_max is not None and job.salary_max < FLOOR_CEILING:
+            reasons.append(_r(
+                "below_floor", f"Ceiling under the ${FLOOR:,} floor", BELOW_FLOOR
+            ))
+        elif job.salary_min is not None and job.salary_min >= FLOOR:
+            reasons.append(_r("meets_floor", f"Starts at ≥ ${FLOOR:,}", MEETS_FLOOR))
 
     if job.source_type == SourceType.GOV:
         reasons.append(_r("gov", "Government posting", GOV))
@@ -99,6 +154,18 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
 
     score = NEUTRAL_BASE + sum(r.weight for r in reasons)
     return max(0, min(100, score)), reasons
+
+
+_MUNICIPAL_EMPLOYER_RE = re.compile(
+    r"\b(town of|city of|county|commonwealth of|state of|regional planning|"
+    r"planning commission|council of governments|metropolitan planning|"
+    r"transit authority|water authority|public schools)\b",
+    re.IGNORECASE,
+)
+
+
+def _municipal_employer(employer: str) -> bool:
+    return bool(employer and _MUNICIPAL_EMPLOYER_RE.search(employer))
 
 
 def _r(code: str, label: str, weight: int) -> WorthReason:

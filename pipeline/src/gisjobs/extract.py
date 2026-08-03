@@ -23,6 +23,7 @@ import httpx
 
 from . import atsboards, config
 from .models import Candidate, Job, SourceType
+from .remoteboards import normalize_employment_type
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +44,8 @@ def extract(candidate: Candidate) -> Job | None:
 
     vendor = candidate.ats_vendor
     try:
+        if vendor == "remoteboard":
+            return _extract_remoteboard(candidate)
         if candidate.source_type == SourceType.GOV:
             return _extract_usajobs_detail(candidate)
         if vendor == "greenhouse":
@@ -51,7 +54,11 @@ def extract(candidate: Candidate) -> Job | None:
             return _extract_via_lever_api(candidate)
         if vendor == "ashby":
             return _extract_via_ashby_api(candidate)
-        # Workday, iCIMS, SmartRecruiters, employer sites → Firecrawl fallback
+        if vendor == "bamboo":
+            return _extract_via_bamboo(candidate)
+        if vendor == "workday" and candidate.ats_slug:
+            return _extract_via_workday(candidate)
+        # iCIMS, SmartRecruiters, employer sites → Firecrawl fallback
         return _extract_via_firecrawl(candidate)
     except httpx.HTTPError as exc:
         log.warning("HTTP error extracting %s: %s", candidate.canonical_url, exc)
@@ -83,9 +90,8 @@ def _extract_via_greenhouse_api(candidate: Candidate) -> Job | None:
 def _extract_greenhouse(slug: str, job_id: int | str, data: dict) -> Job | None:
     content_raw = data.get("content") or ""
     description = _strip_html(content_raw)
-    city, state, remote = _parse_location(
-        atsboards.posting_location("greenhouse", data)
-    )
+    location_text = atsboards.posting_location("greenhouse", data)
+    city, state, country, remote = _parse_location(location_text)
     return Job(
         id="pending",
         title=data.get("title", ""),
@@ -97,6 +103,8 @@ def _extract_greenhouse(slug: str, job_id: int | str, data: dict) -> Job | None:
         atsVendor="greenhouse",
         city=city,
         state=state,
+        country=country,
+        locationLabel=location_text or None,
         description=description,
         postedDate=_iso_date(data.get("updated_at")),
         firstSeen=_FIRST_SEEN,
@@ -147,7 +155,8 @@ def _extract_via_lever_api(candidate: Candidate) -> Job | None:
 
 def _extract_lever(slug: str, data: dict) -> Job | None:
     location = atsboards.posting_location("lever", data)
-    city, state, remote = _parse_location(location)
+    city, state, country, remote = _parse_location(location)
+    commitment = (data.get("categories") or {}).get("commitment")
     sal = data.get("salaryRange") or {}
     # Lever epoch timestamps are milliseconds
     created_ms = data.get("createdAt")
@@ -167,7 +176,10 @@ def _extract_lever(slug: str, data: dict) -> Job | None:
         atsVendor="lever",
         city=city,
         state=state,
+        country=country,
+        locationLabel=location or None,
         remote=remote,
+        employmentType=normalize_employment_type(commitment),
         salaryMin=sal.get("min") if sal else None,
         salaryMax=sal.get("max") if sal else None,
         description=_strip_html(data.get("descriptionPlain") or data.get("description") or ""),
@@ -202,9 +214,11 @@ def _extract_via_ashby_api(candidate: Candidate) -> Job | None:
 
 def _extract_ashby(slug: str, data: dict) -> Job | None:
     location = atsboards.posting_location("ashby", data)
-    city, state, location_remote = _parse_location(location)
+    city, state, country, location_remote = _parse_location(location)
     remote = bool(data.get("isRemote")) or location_remote
     if remote:
+        # Remote-first boards list a nominal office; keep the employer country
+        # (globe pin) but drop the misleading city/state pin.
         city = state = None
     comp = data.get("compensationTierSummary") or ""
     sal_min, sal_max = _parse_salary_text(comp)
@@ -218,7 +232,10 @@ def _extract_ashby(slug: str, data: dict) -> Job | None:
         atsVendor="ashby",
         city=city,
         state=state,
+        country=country,
+        locationLabel=location or None,
         remote=remote,
+        employmentType=normalize_employment_type(data.get("employmentType")),
         salaryMin=sal_min,
         salaryMax=sal_max,
         description=_strip_html(data.get("descriptionHtml") or ""),
@@ -239,29 +256,19 @@ def _ashby_slug(url: str) -> str | None:
 # ---------------------------------------------------------------------------
 
 def _extract_usajobs_detail(candidate: Candidate) -> Job | None:
-    position_id = (candidate.canonical_url or "").rstrip("/").split("/")[-1]
-    try:
-        resp = httpx.get(
-            _USAJOBS_ENDPOINT,
-            params={"PositionID": position_id},
-            headers={
-                "Authorization-Key": config.USAJOBS_API_KEY,
-                "User-Agent": config.USAJOBS_EMAIL,
-                "Host": "data.usajobs.gov",
-            },
-            timeout=15,
-        )
-        resp.raise_for_status()
-    except httpx.HTTPError as exc:
-        log.warning("USAJOBS detail %s failed: %s", position_id, exc)
-        return None
+    """Build the Job from the descriptor captured at discovery.
 
-    try:
-        items = resp.json()["SearchResult"]["SearchResultItems"]
-        if not items:
-            return None
-        desc = items[0]["MatchedObjectDescriptor"]
-    except (KeyError, IndexError, TypeError):
+    NEVER re-query by URL-tail id: the /api/search endpoint silently ignores
+    an unmatched ``PositionID`` filter and returns its default first result,
+    which turned every federal candidate into the same unrelated posting.
+    The discovery response already carries the full MatchedObjectDescriptor.
+    """
+    desc = candidate.payload
+    if not desc:
+        log.warning(
+            "USAJOBS candidate %s has no captured descriptor — skipping",
+            candidate.source_url,
+        )
         return None
 
     remunerations = desc.get("PositionRemuneration") or []
@@ -275,7 +282,10 @@ def _extract_usajobs_detail(candidate: Candidate) -> Job | None:
 
     locations = desc.get("PositionLocation") or []
     location_name = locations[0].get("LocationName", "") if locations else ""
-    city, state, remote = _parse_location(location_name)
+    city, state, _country, remote = _parse_location(location_name)
+
+    schedules = desc.get("PositionSchedule") or []
+    schedule = schedules[0].get("Name") if schedules else None
 
     summary = (
         (desc.get("UserArea") or {})
@@ -293,7 +303,10 @@ def _extract_usajobs_detail(candidate: Candidate) -> Job | None:
         atsVendor=None,
         city=city,
         state=state,
+        country="US",  # federal postings are US by definition
+        locationLabel=location_name or None,
         remote=remote,
+        employmentType=normalize_employment_type(schedule),
         salaryMin=sal_min,
         salaryMax=sal_max,
         description=_strip_html(summary),
@@ -328,14 +341,15 @@ def _extract_via_firecrawl(candidate: Candidate) -> Job | None:
         return None
     fc = FirecrawlApp(api_key=config.FIRECRAWL_API_KEY)
     try:
+        # firecrawl-py v4: kwargs directly, no params dict.
         result = fc.extract(
-            [candidate.canonical_url],
-            params={
-                "prompt": "Extract the job title, employer, location, salary range, and description.",
-                "schema": _EXTRACT_SCHEMA,
-            },
+            urls=[candidate.canonical_url],
+            prompt="Extract the job title, employer, location, salary range, and description.",
+            schema=_EXTRACT_SCHEMA,
         )
-        data: dict = result.data if hasattr(result, "data") else (result or {})
+        data = getattr(result, "data", None) or (result if isinstance(result, dict) else {})
+        if not isinstance(data, dict):
+            data = {}
     except Exception as exc:  # noqa: BLE001
         log.warning("Firecrawl extract %s failed: %s", candidate.canonical_url, exc)
         return None
@@ -343,7 +357,8 @@ def _extract_via_firecrawl(candidate: Candidate) -> Job | None:
     if not data.get("title"):
         return None
 
-    city, state, location_remote = _parse_location(data.get("location") or "")
+    location_text = data.get("location") or ""
+    city, state, country, location_remote = _parse_location(location_text)
     return Job(
         id="pending",
         title=data.get("title", ""),
@@ -354,11 +369,176 @@ def _extract_via_firecrawl(candidate: Candidate) -> Job | None:
         atsVendor=candidate.ats_vendor,
         city=city,
         state=state,
+        country=country,
+        locationLabel=location_text or None,
         remote=bool(data.get("remote")) or location_remote,
         salaryMin=_safe_int(data.get("salary_min")),
         salaryMax=_safe_int(data.get("salary_max")),
         description=data.get("description") or "",
         postedDate=_iso_date(data.get("posted_date")),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Remote job boards (Remotive / Jobicy / Himalayas / Arbeitnow / RemoteOK)
+# ---------------------------------------------------------------------------
+
+def _extract_remoteboard(candidate: Candidate) -> Job | None:
+    """Build a Job straight from the feed record captured at discovery.
+
+    Remote boards return the full posting inline, so there is no second HTTP
+    round trip — the payload IS the detail. Everything here is remote by
+    construction; the location text is an *eligibility* region ("USA Only",
+    "EMEA", "Worldwide"), which drives ``country`` when it names one.
+    """
+    rec = candidate.payload or {}
+    title = rec.get("title") or candidate.raw_title or ""
+    if not title:
+        return None
+
+    location_text = rec.get("location") or "Remote"
+    _city, state, country, _remote = _parse_location(location_text)
+    if country is None and _ELIGIBILITY_US_RE.search(location_text):
+        country = "US"
+
+    sal_min = _safe_int(rec.get("salary_min"))
+    sal_max = _safe_int(rec.get("salary_max"))
+    if sal_min is None and sal_max is None:
+        sal_min, sal_max = _parse_salary_text(rec.get("salary_text") or "")
+
+    return Job(
+        id="pending",
+        title=title,
+        employer=rec.get("employer") or "Unknown",
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=SourceType.BOARD,
+        atsVendor=None,
+        city=None,
+        state=state,
+        country=country,
+        locationLabel=location_text,
+        remote=True,
+        employmentType=rec.get("employment_type"),
+        salaryMin=sal_min,
+        salaryMax=sal_max,
+        description=_strip_html(rec.get("description") or ""),
+        postedDate=_iso_date(rec.get("posted_date")),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+_ELIGIBILITY_US_RE = re.compile(r"\b(usa?|u\.s\.a?\.?|united states)\b", re.IGNORECASE)
+
+
+# ---------------------------------------------------------------------------
+# BambooHR (public list + per-posting detail endpoint)
+# ---------------------------------------------------------------------------
+
+def _extract_via_bamboo(candidate: Candidate) -> Job | None:
+    slug = candidate.ats_slug
+    posting_id = candidate.ats_posting_id
+    if not slug or not posting_id:
+        return None
+    postings = atsboards.fetch_board("bamboo", slug)
+    match = next((p for p in postings if str(p.get("id")) == posting_id), None)
+    if match is None:
+        return None
+
+    location_text = atsboards.posting_location("bamboo", match)
+    city, state, country, remote = _parse_location(location_text)
+
+    # Detail endpoint carries the description; the list does not. A failure
+    # here degrades to an empty description rather than losing the job.
+    description = ""
+    try:
+        resp = httpx.get(
+            f"https://{slug}.bamboohr.com/careers/{posting_id}/detail",
+            timeout=15,
+            headers={"Accept": "application/json"},
+        )
+        resp.raise_for_status()
+        opening = (resp.json().get("result") or {}).get("jobOpening") or {}
+        description = _strip_html(opening.get("description") or "")
+    except (httpx.HTTPError, ValueError):
+        log.info("BambooHR detail unavailable for %s/%s", slug, posting_id)
+
+    return Job(
+        id="pending",
+        title=atsboards.posting_title("bamboo", match),
+        employer=atsboards.board_employer("bamboo", slug),
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=SourceType.ATS,
+        atsVendor="bamboo",
+        city=city,
+        state=state,
+        country=country,
+        locationLabel=location_text or None,
+        remote=remote,
+        employmentType=normalize_employment_type(match.get("employmentStatusLabel")),
+        description=description,
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Workday CXS (list captured at discovery + per-posting detail endpoint)
+# ---------------------------------------------------------------------------
+
+def _extract_via_workday(candidate: Candidate) -> Job | None:
+    slug = candidate.ats_slug or ""
+    parsed = atsboards.parse_workday_slug(slug)
+    external_path = candidate.ats_posting_id
+    if not parsed or not external_path:
+        return None
+    tenant, wdhost, site = parsed
+
+    postings = atsboards.fetch_board("workday", slug)
+    match = next(
+        (p for p in postings if p.get("externalPath") == external_path), None
+    )
+    if match is None:
+        return None
+
+    location_text = atsboards.posting_location("workday", match)
+    description = ""
+    posted = None
+    try:
+        resp = httpx.get(
+            f"https://{tenant}.{wdhost}.myworkdayjobs.com"
+            f"/wday/cxs/{tenant}/{site}{external_path}",
+            timeout=20,
+            headers={"Accept": "application/json", "User-Agent": atsboards.USER_AGENT},
+        )
+        resp.raise_for_status()
+        info = resp.json().get("jobPostingInfo") or {}
+        description = _strip_html(info.get("jobDescription") or "")
+        posted = _iso_date(info.get("startDate"))
+        location_text = info.get("location") or location_text
+    except (httpx.HTTPError, ValueError):
+        log.info("Workday detail unavailable for %s%s", slug, external_path)
+
+    city, state, country, remote = _parse_location(location_text)
+    return Job(
+        id="pending",
+        title=atsboards.posting_title("workday", match),
+        employer=atsboards.board_employer("workday", slug),
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=SourceType.ATS,
+        atsVendor="workday",
+        city=city,
+        state=state,
+        country=country,
+        locationLabel=location_text or None,
+        remote=remote,
+        description=description,
+        postedDate=posted,
         firstSeen=_FIRST_SEEN,
         trustScore=0,
     )
@@ -400,23 +580,26 @@ def _iso_date(value: str | None) -> str | None:
     return m.group(1) if m else None
 
 
-def _parse_location(text: str) -> tuple[str | None, str | None, bool]:
-    """Best-effort ``(city, state, remote)`` from a free-text location.
+def _parse_location(text: str) -> tuple[str | None, str | None, str | None, bool]:
+    """Best-effort ``(city, state, country, remote)`` from free-text location.
 
     The remote flag must be returned here, not re-derived downstream:
     ``pipeline._enrich`` rebuilds its location text from ``city``/``state``,
     which are both ``None`` for a posting located simply at "Remote". Dropping
     the flag at this point would make every remote Greenhouse/Lever job look
     like an unknown location and get cut by the New England scope filter.
+    The country matters for the same reason in reverse: "Helsinki, Finland"
+    has no US state, and without the country the scope filter could not tell
+    an international on-site role (out) from an unknown location (kept).
     """
     from .geocode import normalize_location
     loc = normalize_location(text)
     state = loc.get("state")
-    # Infer city from the comma-prefix when state parsed correctly
+    # Infer city from the comma-prefix when a region parsed correctly
     city: str | None = None
-    if "," in text and state:
+    if "," in text and (state or loc.get("country")):
         city = text.split(",")[0].strip() or None
-    return city, state, bool(loc.get("remote"))
+    return city, state, loc.get("country"), bool(loc.get("remote"))
 
 
 def _parse_salary_text(text: str) -> tuple[int | None, int | None]:

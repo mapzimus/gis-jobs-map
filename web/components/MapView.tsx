@@ -12,24 +12,27 @@ import type { FeatureCollection, Point } from "geojson";
 import { TRUST_COLORS } from "@/lib/filters";
 import type { Job } from "@/lib/types";
 
-// Token-free basemap (Carto Positron — light, lets the pins carry the color).
-const STYLE_URL = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
-const USA_CENTER: [number, number] = [-98.5, 39.5];
+// Token-free dark basemap (Carto Dark Matter — matches the ops-room panel and
+// makes the brass/trust pins glow).
+const STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const ATLANTIC_CENTER: [number, number] = [-40, 32];
 
 // Used when the basemap CDN can't be reached (offline, firewall, CDN outage).
 // The job pins are the point of this view; the basemap is context, so losing
-// it should cost the tiles, not the whole map.
+// it should cost the tiles, not the whole map. On the globe projection the
+// background paints the sphere itself, so give it an ocean tone that reads
+// as a planet against the page's near-black.
 const FALLBACK_STYLE: StyleSpecification = {
   version: 8,
   sources: {},
   layers: [
-    { id: "background", type: "background", paint: { "background-color": "#e8edf3" } },
+    { id: "background", type: "background", paint: { "background-color": "#12203c" } },
   ],
 };
 
-// A blocked CDN often doesn't fail — the request just hangs, and maplibre
-// fires no "error" event. Without this deadline the map stays a blank
-// rectangle indefinitely with nothing logged.
+// A blocked basemap CDN often doesn't fail — the request just hangs, and
+// maplibre fires no "error" event. Without this deadline the map stays a
+// blank rectangle indefinitely with nothing logged.
 const BASEMAP_TIMEOUT_MS = 8000;
 
 function toGeoJSON(jobs: Job[]): FeatureCollection<Point> {
@@ -74,8 +77,8 @@ export default function MapView({
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: STYLE_URL,
-      center: USA_CENTER,
-      zoom: 3.4,
+      center: ATLANTIC_CENTER,
+      zoom: 1.6,
       attributionControl: { compact: true },
     });
     mapRef.current = map;
@@ -85,6 +88,11 @@ export default function MapView({
     // all sources and layers, so they are added here rather than on "load"
     // (which only fires once) to survive the swap.
     map.on("style.load", () => {
+      // THE GLOBE. Projection is style-state, so it must be re-asserted after
+      // every style (re)load — including the offline fallback, where the
+      // background layer paints the sphere itself.
+      map.setProjection({ type: "globe" });
+
       map.addSource("jobs", {
         type: "geojson",
         // starts empty; the sync effect below fills it once mapLoaded flips
@@ -100,11 +108,11 @@ export default function MapView({
         source: "jobs",
         filter: ["has", "point_count"],
         paint: {
-          "circle-color": "#2563eb",
-          "circle-opacity": 0.85,
+          "circle-color": "#3ba99c",
+          "circle-opacity": 0.9,
           "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 30, 24],
           "circle-stroke-width": 2,
-          "circle-stroke-color": "#fff",
+          "circle-stroke-color": "#0b1120",
         },
       });
       // A symbol layer needs a glyphs endpoint to render text, and the offline
@@ -121,7 +129,7 @@ export default function MapView({
             "text-field": ["get", "point_count_abbreviated"],
             "text-size": 12,
           },
-          paint: { "text-color": "#fff" },
+          paint: { "text-color": "#0b1120" },
         });
       }
       map.addLayer({
@@ -141,7 +149,7 @@ export default function MapView({
           ],
           "circle-radius": 7,
           "circle-stroke-width": 1.5,
-          "circle-stroke-color": "#fff",
+          "circle-stroke-color": "#0b1120",
         },
       });
 
@@ -175,6 +183,29 @@ export default function MapView({
       map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
     }
 
+    // --- Idle rotation ------------------------------------------------------
+    // The globe earns its keep by moving: a slow drift until the user touches
+    // it (or prefers reduced motion), then it never auto-moves again.
+    let rotating = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const spin = () => {
+      if (!rotating) return;
+      const center = map.getCenter();
+      center.lng += 0.02;
+      map.jumpTo({ center });
+      raf = requestAnimationFrame(spin);
+    };
+    const stopRotation = () => {
+      rotating = false;
+      cancelAnimationFrame(raf);
+    };
+    map.on("load", () => {
+      if (rotating) raf = requestAnimationFrame(spin);
+    });
+    for (const ev of ["pointerdown", "wheel", "touchstart"] as const) {
+      map.getCanvas().addEventListener(ev, stopRotation, { once: true, passive: true });
+    }
+
     // --- Basemap failure handling -------------------------------------------
     let settled = false;
     const applyFallbackBasemap = () => {
@@ -202,6 +233,7 @@ export default function MapView({
 
     return () => {
       clearTimeout(timer);
+      stopRotation();
       map.remove();
       mapRef.current = null;
       setMapLoaded(false);
@@ -215,42 +247,25 @@ export default function MapView({
     (map.getSource("jobs") as GeoJSONSource | undefined)?.setData(toGeoJSON(jobs));
   }, [jobs, mapLoaded]);
 
-  // Frame the actual jobs once they're known.
-  //
-  // The static USA_CENTER/zoom 3.4 default assumes a full-width map. This one
-  // shares the row with a sidebar and the job list, leaving it ~776px wide —
-  // about 52 degrees of longitude, so the view ends near -72.7 and every New
-  // England pin sits off the right edge. On a New England job hunt the default
-  // view couldn't show a single located job.
-  //
-  // Only fires once, so filtering or panning afterwards doesn't yank the map
-  // out from under you.
-  const hasFitRef = useRef(false);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapLoaded || hasFitRef.current) return;
-    const located = jobs.filter((j) => j.lat !== null && j.lng !== null);
-    if (located.length === 0) return; // all-remote: keep the USA overview
-    const bounds = new maplibregl.LngLatBounds();
-    for (const j of located) bounds.extend([j.lng!, j.lat!]);
-    map.fitBounds(bounds, { padding: 72, maxZoom: 9, duration: 0 });
-    hasFitRef.current = true;
-  }, [jobs, mapLoaded]);
-
-  const remoteCount = jobs.filter((j) => j.remote && j.lat === null).length;
+  const pinned = jobs.filter((j) => j.lat !== null && j.lng !== null).length;
+  const unpinned = jobs.length - pinned;
 
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
+      <div className="pointer-events-none absolute left-3 top-3 rounded border border-ink-600 bg-ink-900/85 px-3 py-2 font-mono text-[11px] text-paper-dim backdrop-blur">
+        <span className="text-brass-300">{pinned}</span> pinned
+        {unpinned > 0 && (
+          <>
+            {" · "}
+            <span className="text-lagoon-300">{unpinned}</span> remote, location open —
+            see Browse
+          </>
+        )}
+      </div>
       {basemapFailed && (
-        <div className="absolute left-2 top-2 rounded bg-amber-50 px-3 py-1.5 text-xs text-amber-900 shadow ring-1 ring-amber-200">
-          ⚠️ Basemap tiles couldn&apos;t load — job pins still work
-        </div>
-      )}
-      {remoteCount > 0 && (
-        <div className="absolute right-2 top-2 rounded bg-white/95 px-3 py-1.5 text-xs text-gray-700 shadow">
-          🌐 <span className="font-semibold">{remoteCount}</span> remote job
-          {remoteCount === 1 ? "" : "s"} not shown on the map — see the list
+        <div className="absolute bottom-3 left-3 rounded border border-signal-amber/40 bg-ink-900/90 px-3 py-1.5 text-xs text-signal-amber">
+          Basemap tiles couldn&apos;t load — pins still work
         </div>
       )}
     </div>

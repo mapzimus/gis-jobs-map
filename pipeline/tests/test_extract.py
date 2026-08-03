@@ -144,20 +144,41 @@ def _mock_get_usajobs(*_, **__):
     return r
 
 
-@patch("gisjobs.extract.httpx.get", side_effect=_mock_get_usajobs)
-def test_usajobs_detail_extracts_salary_and_location(mock_http):
+def test_usajobs_detail_extracts_salary_and_location():
+    """USAJOBS jobs build from the descriptor captured at DISCOVERY.
+
+    No HTTP here on purpose: a re-query by URL-tail id silently matched
+    nothing and returned the API's default first result, turning every
+    federal job into the same unrelated posting. The payload path is the fix.
+    """
+    descriptor = (
+        USAJOBS_DETAIL["SearchResult"]["SearchResultItems"][0]["MatchedObjectDescriptor"]
+    )
     cand = _cand(
         source_url="https://www.usajobs.gov/job/789",
         source_type=SourceType.GOV,
         ats_vendor=None,
         canonical_url="https://www.usajobs.gov/job/789",
+        payload=descriptor,
     )
     job = _extract_usajobs_detail(cand)
     assert job is not None
     assert job.salary_min == 72000
     assert job.salary_max == 94000
     assert "Denver" in (job.city or "")
+    assert job.country == "US"
     assert job.source_type == SourceType.GOV
+
+
+def test_usajobs_without_captured_descriptor_is_skipped():
+    """A GOV candidate with no payload must be dropped, never re-queried."""
+    cand = _cand(
+        source_url="https://www.energy.gov/some-gis-job",
+        source_type=SourceType.GOV,
+        ats_vendor=None,
+        canonical_url="https://www.energy.gov/some-gis-job",
+    )
+    assert _extract_usajobs_detail(cand) is None
 
 
 # --- extract() dispatcher ----------------------------------------------------

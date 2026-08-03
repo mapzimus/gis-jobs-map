@@ -24,8 +24,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from . import atsboards, config
-from .classify import is_geospatial
+from . import atsboards, config, remoteboards
+from .classify import is_relevant
 from .geocode import normalize_location
 from .models import Candidate, SourceType
 
@@ -61,37 +61,50 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
                 seen_urls.add(key)
                 candidates.append(c)
 
-    # 0. ATS boards — no key required, always runs -------------------------------
-    # With no keys, ATS gets the whole budget (it's the only source). With keys,
-    # it takes half, leaving room for USAJOBS/Firecrawl to contribute employers
-    # the registry doesn't cover.
+    # Key-free sources (ATS boards, remote boards) always run; USAJOBS joins
+    # when its key is present. All three are independent HTTP surfaces, so
+    # they fetch CONCURRENTLY — the wall-clock cost of a refresh is the
+    # slowest single source, not the sum. Budgets overlap on purpose (the
+    # ordered add() below dedupes and the final slice enforces ``limit``);
+    # they only bound obvious overfetch.
     has_keyed_sources = bool(config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY)
-    ats_budget = max(1, limit // 2) if has_keyed_sources else limit
-    add(_discover_ats(ats_budget, scope=scope))
+    ats_budget = max(1, limit // 2) if has_keyed_sources else max(1, (2 * limit) // 3)
+    boards_budget = max(10, limit // 4)
+    usajobs_budget = max(10, limit // 2) if config.USAJOBS_API_KEY else 0
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        fut_ats = pool.submit(_discover_ats, ats_budget, scope=scope)
+        fut_boards = pool.submit(remoteboards.discover_remote_boards, boards_budget)
+        fut_usajobs = (
+            pool.submit(_discover_usajobs, usajobs_budget) if usajobs_budget else None
+        )
+
+    # Priority order: verified-by-construction ATS first, then curated remote
+    # boards, then government, then (below) metered search.
+    add(fut_ats.result())
+    add(fut_boards.result())
+    if fut_usajobs is not None:
+        add(fut_usajobs.result())
 
     if not has_keyed_sources:
         log.info(
-            "No USAJOBS/Firecrawl keys — ATS boards only (%d candidates).",
+            "No USAJOBS/Firecrawl keys — ATS + remote boards only (%d candidates).",
             len(candidates),
         )
         return candidates[:limit]
 
-    # 1. USAJOBS — series × New England locations --------------------------------
-    if config.USAJOBS_API_KEY:
-        add(_discover_usajobs(limit - len(candidates)))
-
-    # 2. Firecrawl — New England + remote US -------------------------------------
+    # Firecrawl search runs LAST and only for the remaining budget — it is the
+    # one metered source, so free surfaces get first claim on the limit.
     if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
         add(_discover_firecrawl(
-            config.SEARCH_QUERIES,
+            config.SEARCH_QUERIES[: config.FIRECRAWL_MAX_QUERIES],
             country="us",
             remaining=limit - len(candidates),
         ))
 
-    # 3. Firecrawl — international remote (no US country bias) -------------------
     if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
         add(_discover_firecrawl(
-            config.REMOTE_INTL_QUERIES,
+            config.REMOTE_INTL_QUERIES[: config.FIRECRAWL_MAX_INTL_QUERIES],
             country=None,
             remaining=limit - len(candidates),
         ))
@@ -138,8 +151,10 @@ def _candidates_from_board(
         title = atsboards.posting_title(vendor, raw)
         description = atsboards.posting_description(vendor, raw)
         # strict: on a company board the title must carry the signal — see
-        # is_geospatial. Company boilerplate makes descriptions useless here.
-        if not is_geospatial(title, description, strict=True):
+        # is_relevant/is_geospatial. Company boilerplate makes descriptions
+        # useless here. The broad gate means a geo-native employer's "Data
+        # Analyst" posting counts too (docs/search-profile.md).
+        if not is_relevant(title, description, strict=True):
             continue
         url = atsboards.posting_url(vendor, slug, raw)
         if not url:
@@ -188,30 +203,34 @@ def _interleave(groups: list[list[Candidate]]) -> list[Candidate]:
     return out
 
 
+_USAJOBS_WORKERS = 6
+
+
 def _discover_usajobs(remaining: int) -> list[Candidate]:
-    """Query USAJOBS by occupational series, preferring New England locations."""
-    out: list[Candidate] = []
+    """Query USAJOBS by occupational series, preferring New England locations.
+
+    The series × location matrix plus keyword sweeps is dozens of independent
+    requests — run them concurrently (bounded, it's a government API) instead
+    of serially. ``RemoteIndicator`` catches fully-remote federal postings
+    that no New England location filter would surface.
+    """
     if remaining <= 0:
-        return out
+        return []
 
-    # First: series + location filters for New England.
-    for series in config.USAJOBS_SERIES:
-        for location in config.USAJOBS_LOCATIONS:
-            if len(out) >= remaining:
-                return out
-            batch = _usajobs_search(
-                {"JobCategoryCode": series, "LocationName": location}
-            )
-            out.extend(batch)
-
-    # Second: keyword sweeps without location (catch telework / remote federal).
+    searches: list[dict] = [
+        {"JobCategoryCode": series, "LocationName": location}
+        for series in config.USAJOBS_SERIES
+        for location in config.USAJOBS_LOCATIONS
+    ]
     keywords = ["GIS", "geospatial", "cartograph", "remote sensing", "geodesy"]
-    for kw in keywords:
-        if len(out) >= remaining:
-            break
-        out.extend(_usajobs_search({"Keyword": kw, "PositionScheduleTypeCode": "2"}))
-        # Schedule type 2 = part-time often; also try telework filter via keyword.
-        out.extend(_usajobs_search({"Keyword": f"{kw} telework"}))
+    searches += [{"Keyword": kw, "RemoteIndicator": "True"} for kw in keywords]
+
+    with ThreadPoolExecutor(max_workers=_USAJOBS_WORKERS) as pool:
+        batches = list(pool.map(_usajobs_search, searches))
+
+    out: list[Candidate] = []
+    for batch in batches:
+        out.extend(batch)
 
     # Dedupe within this source before returning.
     seen: set[str] = set()
@@ -262,30 +281,45 @@ def _discover_firecrawl(
         if len(out) >= remaining:
             break
         try:
-            params: dict = {"limit": 10, "lang": "en"}
-            if country:
-                params["country"] = country
-            result = fc.search(f"{query} jobs", params=params)
-            raw = result.data if hasattr(result, "data") else (result or [])
+            # firecrawl-py v4: kwargs directly (no params dict); web results
+            # land on ``.web`` as objects with .url/.title/.description.
+            result = fc.search(f"{query} jobs", limit=10)
+            raw = (
+                getattr(result, "web", None)
+                or getattr(result, "data", None)
+                or (result if isinstance(result, list) else [])
+            )
             out.extend(_candidates_from_firecrawl_results(
                 [
                     {
-                        "url": getattr(r, "url", None) or (r.get("url") if isinstance(r, dict) else None),
-                        "title": (
-                            (getattr(r, "metadata", None) or {}).get("title")
-                            or (r.get("metadata", {}).get("title") if isinstance(r, dict) else None)
-                        ),
-                        "description": (
-                            (getattr(r, "metadata", None) or {}).get("description")
-                            or (r.get("metadata", {}).get("description") if isinstance(r, dict) else None)
-                        ),
+                        "url": _fc_field(r, "url"),
+                        "title": _fc_field(r, "title"),
+                        "description": _fc_field(r, "description"),
                     }
                     for r in raw
                 ]
             ))
         except Exception as exc:  # noqa: BLE001 — Firecrawl SDK raises generic exceptions
             log.warning("Firecrawl search for %r failed: %s", query, exc)
+            if "rate limit" in str(exc).lower():
+                # The window is closed — every further query this minute would
+                # burn the same error. Stop and let the next refresh continue.
+                log.warning("Firecrawl rate limit hit — stopping search sweep early")
+                break
     return out[:remaining]
+
+
+def _fc_field(r, name: str):
+    """Field from a Firecrawl result across SDK shapes (object, dict, nested
+    metadata dict)."""
+    value = getattr(r, name, None)
+    if value is None and isinstance(r, dict):
+        value = r.get(name) or (r.get("metadata") or {}).get(name)
+    if value is None:
+        metadata = getattr(r, "metadata", None)
+        if isinstance(metadata, dict):
+            value = metadata.get(name)
+    return value
 
 
 def _candidates_from_usajobs(data: dict) -> list[Candidate]:
@@ -307,6 +341,12 @@ def _candidates_from_usajobs(data: dict) -> list[Candidate]:
                     source_type=SourceType.GOV,
                     raw_title=desc.get("PositionTitle"),
                     raw_snippet=desc.get("OrganizationName"),
+                    # The search response IS the detail — carry it so extract
+                    # never re-queries. (A "detail" lookup by URL-tail control
+                    # number silently matches nothing and returns the API's
+                    # default first result — every job became the same
+                    # unrelated posting.)
+                    payload=desc,
                 )
             )
         except (KeyError, IndexError, TypeError):

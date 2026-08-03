@@ -1,4 +1,15 @@
+"use client";
+
 import type { Job, Meta } from "@/lib/types";
+
+function Stat({ value, label, tone }: { value: string | number; label: string; tone?: string }) {
+  return (
+    <div className="flex items-baseline gap-1.5">
+      <span className={`font-mono text-sm ${tone ?? "text-brass-300"}`}>{value}</span>
+      <span className="text-[10px] uppercase tracking-wider text-muted">{label}</span>
+    </div>
+  );
+}
 
 export default function StatsBar({
   meta,
@@ -9,36 +20,16 @@ export default function StatsBar({
   jobs: Job[];
   visibleCount: number;
 }) {
-  const avgTrust = jobs.length
-    ? Math.round(jobs.reduce((s, j) => s + j.trustScore, 0) / jobs.length)
-    : 0;
-  const avgWorth = jobs.length
-    ? Math.round(jobs.reduce((s, j) => s + (j.worthScore ?? 0), 0) / jobs.length)
-    : 0;
   const applied = jobs.filter((j) => j.applyStatus === "applied").length;
-  const refreshed = new Date(meta.lastRefresh).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  const stats: [string, string][] = [
-    ["Visible", `${visibleCount} / ${meta.total}`],
-    ["Remote", `${meta.remoteCount ?? "—"}`],
-    ["Applied", `${applied}`],
-    ["Avg worth", `${avgWorth}`],
-    ["Avg trust", `${avgTrust}`],
-    ["Refreshed", refreshed],
-  ];
-
   return (
-    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-      {stats.map(([label, value]) => (
-        <div key={label} className="flex items-baseline gap-1.5">
-          <span className="text-stone-500">{label}</span>
-          <span className="font-semibold text-stone-900">{value}</span>
-        </div>
-      ))}
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <Stat value={visibleCount} label="in view" />
+      <Stat value={meta.total} label="in scope" />
+      <Stat value={`${meta.verifiedPct}%`} label="verified" tone="text-signal-green" />
+      <Stat value={meta.remoteCount ?? 0} label="remote" tone="text-lagoon-300" />
+      <Stat value={meta.intlRemoteCount ?? 0} label="intl" tone="text-lagoon-300" />
+      <Stat value={meta.newEnglandCount ?? 0} label="NE on-site" />
+      <Stat value={applied} label="applied" tone="text-signal-green" />
     </div>
   );
 }

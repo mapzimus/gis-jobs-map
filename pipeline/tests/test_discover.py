@@ -20,15 +20,17 @@ from gisjobs.models import SourceType
 
 @pytest.fixture(autouse=True)
 def _no_real_board_calls():
-    """Hard stop on real network I/O from ATS discovery.
+    """Hard stop on real network I/O from ATS / niche discovery.
 
-    ``discover`` now always enumerates the ATS registry, so without this every
-    test in this module would hit ~18 live employer boards. Tests that want
-    board data patch ``fetch_board`` themselves; that inner patch takes
-    precedence over this one.
+    ``discover`` now always enumerates the ATS registry and niche boards, so
+    without this every test in this module would hit live HTTP. Tests that
+    want board data patch ``fetch_board`` / niche themselves; inner patches
+    take precedence.
     """
     with patch("gisjobs.atsboards.fetch_board", return_value=()):
-        yield
+        with patch("gisjobs.nicheboards.discover_niche_boards", return_value=[]):
+            with patch("gisjobs.discover.config.FIRECRAWL_SEARCH_PAUSE_S", 0):
+                yield
 
 
 # Realistic Greenhouse board records (shape matches the public API).
@@ -119,7 +121,24 @@ def test_firecrawl_candidates_basic():
     urls = [c.source_url for c in cands]
     assert "https://boards.greenhouse.io/esri/jobs/1001" in urls
     assert "https://www.linkedin.com/jobs/view/2002" in urls
+    by_url = {c.source_url: c for c in cands}
+    assert by_url["https://www.linkedin.com/jobs/view/2002"].source_type.value == "aggregator"
 
+
+def test_firecrawl_marks_gis_board_hosts():
+    cands = _candidates_from_firecrawl_results([
+        {
+            "url": "https://www.gisjobs.com/search?listing=job&id=1",
+            "title": "GIS Tech",
+            "description": "Boston",
+        },
+        {
+            "url": "https://www.governmentjobs.com/careers/boston/jobs/1",
+            "title": "GIS Analyst",
+            "description": "City of Boston",
+        },
+    ])
+    assert all(c.source_type.value == "board" for c in cands)
 
 def test_firecrawl_raw_title_and_snippet():
     [c1, c2] = _candidates_from_firecrawl_results(FIRECRAWL_RESULTS)

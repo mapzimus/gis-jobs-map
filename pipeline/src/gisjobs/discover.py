@@ -25,10 +25,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from . import atsboards, config, remoteboards
+from . import atsboards, config, nicheboards, remoteboards
 from .classify import is_relevant
 from .geocode import normalize_location
 from .models import Candidate, SourceType
+from .config import AGGREGATOR_HOSTS, GIS_BOARD_HOSTS
 
 log = logging.getLogger(__name__)
 
@@ -62,42 +63,51 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
                 seen_urls.add(key)
                 candidates.append(c)
 
-    # Key-free sources (ATS boards, remote boards) always run; USAJOBS joins
-    # when its key is present. All three are independent HTTP surfaces, so
-    # they fetch CONCURRENTLY — the wall-clock cost of a refresh is the
-    # slowest single source, not the sum. Budgets overlap on purpose (the
-    # ordered add() below dedupes and the final slice enforces ``limit``);
-    # they only bound obvious overfetch.
+    # Key-free sources (ATS boards, remote boards, niche HTML boards) always
+    # run; USAJOBS joins when its key is present. Independent HTTP surfaces
+    # fetch CONCURRENTLY — wall-clock cost is the slowest source, not the sum.
+    # Budgets overlap on purpose (ordered add() dedupes; final slice enforces
+    # ``limit``); they only bound obvious overfetch.
     has_keyed_sources = bool(config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY)
     ats_budget = max(1, limit // 2) if has_keyed_sources else max(1, (2 * limit) // 3)
     # Remote boards are key-free and high-yield for the data-analytics lane —
     # give them a larger slice of the budget than before.
     boards_budget = max(40, limit // 2)
+    niche_budget = max(20, limit // 5)
     usajobs_budget = max(25, limit // 2) if config.USAJOBS_API_KEY else 0
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         fut_ats = pool.submit(_discover_ats, ats_budget, scope=scope)
         fut_boards = pool.submit(remoteboards.discover_remote_boards, boards_budget)
+        fut_niche = pool.submit(nicheboards.discover_niche_boards, niche_budget)
         fut_usajobs = (
             pool.submit(_discover_usajobs, usajobs_budget) if usajobs_budget else None
         )
 
-    # Priority order: verified-by-construction ATS first, then curated remote
-    # boards, then government, then (below) metered search.
+    # Priority: verified ATS → curated remote → niche local boards → gov →
+    # metered Firecrawl (site-scoped aggregators first, then open web).
     add(fut_ats.result())
     add(fut_boards.result())
+    add(fut_niche.result())
     if fut_usajobs is not None:
         add(fut_usajobs.result())
 
     if not has_keyed_sources:
         log.info(
-            "No USAJOBS/Firecrawl keys — ATS + remote boards only (%d candidates).",
+            "No USAJOBS/Firecrawl keys — ATS + remote + niche boards only (%d candidates).",
             len(candidates),
         )
         return candidates[:limit]
 
-    # Firecrawl search runs LAST and only for the remaining budget — it is the
-    # one metered source, so free surfaces get first claim on the limit.
+    # Site-scoped Indeed / LinkedIn / NeoGov / GIS-board searches FIRST —
+    # that's where Boston municipal and consultancy ads actually show up.
+    if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
+        add(_discover_firecrawl(
+            config.SITE_SCOPED_QUERIES[: config.FIRECRAWL_MAX_SITE_QUERIES],
+            country="us",
+            remaining=limit - len(candidates),
+        ))
+
     if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
         add(_discover_firecrawl(
             config.SEARCH_QUERIES[: config.FIRECRAWL_MAX_QUERIES],
@@ -304,11 +314,11 @@ def _discover_firecrawl(
     out: list[Candidate] = []
     # Free plan ≈ 10–20 req/min. Spacing keeps the Boston/NE adjacent queries
     # (front of SEARCH_QUERIES) from burning the whole window on the first few.
-    pause_s = 3.5
+    pause_s = config.FIRECRAWL_SEARCH_PAUSE_S
     for i, query in enumerate(queries):
         if len(out) >= remaining:
             break
-        if i:
+        if i and pause_s > 0:
             time.sleep(pause_s)
         try:
             # firecrawl-py v4: kwargs directly (no params dict); web results
@@ -385,18 +395,39 @@ def _candidates_from_usajobs(data: dict) -> list[Candidate]:
 
 
 def _candidates_from_firecrawl_results(results: list[dict]) -> list[Candidate]:
-    """Convert Firecrawl search result dicts into Candidates."""
+    """Convert Firecrawl search result dicts into Candidates.
+
+    Host decides source_type: GIS / municipal boards are ``board``, Indeed /
+    LinkedIn / ZipRecruiter are ``aggregator``, everything else starts as
+    aggregator until resolve upgrades an ATS URL.
+    """
     out = []
     for r in results:
         url = r.get("url")
         if not url:
             continue
+        host = _url_host(url)
+        if _host_matches(host, GIS_BOARD_HOSTS):
+            source_type = SourceType.BOARD
+        elif _host_matches(host, AGGREGATOR_HOSTS):
+            source_type = SourceType.AGGREGATOR
+        else:
+            source_type = SourceType.AGGREGATOR
         out.append(
             Candidate(
                 source_url=url,
-                source_type=SourceType.AGGREGATOR,
+                source_type=source_type,
                 raw_title=r.get("title"),
                 raw_snippet=r.get("description"),
             )
         )
     return out
+
+
+def _url_host(url: str) -> str:
+    from urllib.parse import urlparse
+    return (urlparse(url).hostname or "").lower().removeprefix("www.")
+
+
+def _host_matches(host: str, hosts: set[str]) -> bool:
+    return any(host == h or host.endswith("." + h) for h in hosts)

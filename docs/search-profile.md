@@ -81,6 +81,22 @@ MITRE, MIT Lincoln Laboratory, Finley Engineering, micro1, Tetra Tech,
 Westinghouse (alert), SAI Group. Newsletter regulars: Woolpert, Esri, Planet,
 Muon Space, MapLibre (remote contract!), Oak Ridge National Laboratory.
 
+## Aggregators + local GIS boards (Indeed / LinkedIn / NeoGov)
+
+These are where Boston municipal and consultancy ads actually appear — but
+they are **discovery hints**, not sources of truth (PLAN.md):
+
+| Surface | How we use it | Why not scrape the listing page |
+|---|---|---|
+| Indeed | Firecrawl `site:indeed.com … Boston` | Direct fetch returns **403** |
+| LinkedIn | Firecrawl `site:linkedin.com/jobs …` | JS / login wall |
+| governmentjobs.com (NeoGov) | Firecrawl `site:governmentjobs.com GIS MA` | No public JSON API; hosts most MA town/city GIS roles |
+| GISjobs.com / GJC / Earthworks | Firecrawl `site:` queries | Fragile HTML, no stable API |
+| Conservation Job Board | Key-free HTML parse of NE state + GIS pages | Works without Firecrawl |
+
+Every hit is still resolved toward a Greenhouse/Lever/Ashby/employer URL when
+one exists; aggregator-only rows keep a lower trust score.
+
 ## What "international remote" means here
 
 Remote-first geospatial employers exist across Europe/Canada/elsewhere (ICEYE

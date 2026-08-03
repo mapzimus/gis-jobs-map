@@ -206,7 +206,51 @@ AGGREGATOR_HOSTS: set[str] = {
 
 GIS_BOARD_HOSTS: set[str] = {
     "gisjobs.com", "gjc.org", "geosearch.com", "earthworks-jobs.com",
+    "conservationjobboard.com", "governmentjobs.com", "clearancejobs.com",
 }
+
+# Indeed / LinkedIn / NeoGov / classic GIS boards — discovered via Firecrawl
+# ``site:`` search (NOT scraped as listing pages). Direct Indeed fetches 403;
+# LinkedIn is JS-walled; governmentjobs.com (NeoGov) has no public JSON API.
+# These queries burn Firecrawl credits, so they run in their OWN small budget
+# BEFORE the generic SEARCH_QUERIES sweep (Boston municipal lives here).
+SITE_SCOPED_QUERIES: list[str] = [
+    "site:indeed.com GIS Analyst Boston Massachusetts",
+    "site:indeed.com GIS Specialist Massachusetts",
+    "site:indeed.com Data Analyst GIS Boston",
+    "site:indeed.com Transportation Planner Boston",
+    "site:linkedin.com/jobs GIS Boston Massachusetts",
+    "site:linkedin.com/jobs GIS Analyst Massachusetts",
+    "site:linkedin.com/jobs Urban Planner Boston",
+    "site:governmentjobs.com GIS Massachusetts",
+    "site:governmentjobs.com GIS Boston",
+    "site:governmentjobs.com Planner Massachusetts",
+    "site:gisjobs.com Massachusetts",
+    "site:gisjobs.com Boston",
+    "site:gjc.org GIS",
+    "site:earthworks-jobs.com GIS Massachusetts",
+    "site:conservationjobboard.com GIS Massachusetts",
+]
+
+# Key-free HTML niche boards (parsed in nicheboards.py — no Firecrawl).
+NICHE_BOARD_PAGES: list[dict] = [
+    {"provider": "conservation",
+     "url": "https://www.conservationjobboard.com/massachusetts"},
+    {"provider": "conservation",
+     "url": "https://www.conservationjobboard.com/maine"},
+    {"provider": "conservation",
+     "url": "https://www.conservationjobboard.com/new-hampshire"},
+    {"provider": "conservation",
+     "url": "https://www.conservationjobboard.com/rhode-island"},
+    {"provider": "conservation",
+     "url": "https://www.conservationjobboard.com/connecticut"},
+    {"provider": "conservation",
+     "url": "https://www.conservationjobboard.com/vermont"},
+    {"provider": "conservation",
+     "url": "https://www.conservationjobboard.com/region/remote"},
+    {"provider": "conservation",
+     "url": "https://www.conservationjobboard.com/gis-jobs"},
+]
 
 FREE_EMAIL_DOMAINS: set[str] = {
     "gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "aol.com", "proton.me",
@@ -225,7 +269,10 @@ MIN_WORTH_FOR_QUEUE = 40
 # query lists, so keep them ordered by value.
 FIRECRAWL_MAX_QUERIES = 16
 FIRECRAWL_MAX_INTL_QUERIES = 6
+FIRECRAWL_MAX_SITE_QUERIES = 10  # Indeed/LinkedIn/NeoGov/GIS-board site: searches
 FIRECRAWL_MAX_EXTRACTS = 24
+# Free-plan rate-limit spacing between Firecrawl search calls (seconds).
+FIRECRAWL_SEARCH_PAUSE_S = 3.5
 
 # Output locations (the contract the web app reads). Relative to pipeline/.
 JOBS_JSON = "../web/public/data/jobs.json"

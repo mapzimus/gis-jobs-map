@@ -74,3 +74,23 @@ export type Meta = {
 
 A job is exported only when `remote === true` **or** `state` ∈
 `{CT, MA, ME, NH, RI, VT}`.
+
+---
+
+## Revision 2026-08-02 — worldwide remote + broadened lanes
+
+The overhaul (see docs/search-profile.md) changed the contract:
+
+- **New `Job` fields**: `country` (ISO-3166-1 alpha-2; null unknown),
+  `locationLabel` (raw source location text), `employmentType`
+  (`full_time | part_time | contract | freelance | internship | temporary | null`).
+- **New categories**: `data_analytics`, `planning_environment` — Max's
+  documented non-geo lanes. Geo categories win when both match.
+- **Removed**: `sprintDay` (the 7-day sprint scheduler is gone; the queue is
+  worth-ranked with no schedule).
+- **`meta.json` additions**: `intlRemoteCount`, `contractCount`, `byCountry`,
+  `byCategory`; `scope` is now `new_england_plus_remote_worldwide`.
+- **`queue.json`**: flat `jobs` list (queued first, then by worth), each row
+  carrying `resumeVariant` (R1–R4) + `resumeVariantReason`; no `byDay`.
+- Non-remote jobs with a non-US `country` are OUT of scope (cannot relocate);
+  remote jobs keep any country and pin at the employer-country centroid.

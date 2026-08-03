@@ -3,25 +3,32 @@
 import { useEffect, useMemo, useState } from "react";
 
 import FilterSidebar from "@/components/FilterSidebar";
+import Insights from "@/components/Insights";
 import JobDetail from "@/components/JobDetail";
 import JobList from "@/components/JobList";
 import MapView from "@/components/MapView";
-import SprintBoard from "@/components/SprintBoard";
-import StateChoropleth from "@/components/StateChoropleth";
+import QueueBoard from "@/components/QueueBoard";
 import StatsBar from "@/components/StatsBar";
 import { mergeLocalApplies, saveLocalApply } from "@/lib/applyLocal";
 import { loadData } from "@/lib/data";
 import { applyFilters, DEFAULT_FILTERS, type Filters } from "@/lib/filters";
 import type { ApplyStatus, Job, Meta } from "@/lib/types";
 
-type View = "sprint" | "state" | "map";
+type View = "globe" | "queue" | "browse" | "insights";
+
+const VIEWS: Array<[View, string]> = [
+  ["globe", "Globe"],
+  ["queue", "Queue"],
+  ["browse", "Browse"],
+  ["insights", "Insights"],
+];
 
 export default function Home() {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
-  const [view, setView] = useState<View>("sprint");
+  const [view, setView] = useState<View>("globe");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -38,30 +45,28 @@ export default function Home() {
     [jobs, filters],
   );
 
-  const stateCounts = useMemo(() => {
-    if (!jobs) return {};
-    const counts: Record<string, number> = {};
-    for (const job of applyFilters(jobs, { ...filters, state: null })) {
-      if (job.state) counts[job.state] = (counts[job.state] ?? 0) + 1;
-    }
-    return counts;
-  }, [jobs, filters]);
-
   const availableStates = useMemo(
-    () => [...new Set((jobs ?? []).map((j) => j.state).filter((s): s is string => !!s))].sort(),
+    () =>
+      [...new Set((jobs ?? []).map((j) => j.state).filter((s): s is string => !!s))].sort(),
+    [jobs],
+  );
+  const availableCountries = useMemo(
+    () =>
+      [...new Set((jobs ?? []).map((j) => j.country).filter((c): c is string => !!c))].sort(),
     [jobs],
   );
 
-  const selectedJob = filtered.find((j) => j.id === selectedId)
-    ?? jobs?.find((j) => j.id === selectedId)
-    ?? null;
+  const selectedJob =
+    filtered.find((j) => j.id === selectedId) ??
+    jobs?.find((j) => j.id === selectedId) ??
+    null;
 
-  const setStatus = (status: ApplyStatus) => {
-    if (!selectedId || !jobs) return;
-    saveLocalApply(selectedId, status);
+  const setStatusFor = (id: string, status: ApplyStatus) => {
+    if (!jobs) return;
+    saveLocalApply(id, status);
     setJobs(
       jobs.map((j) =>
-        j.id === selectedId
+        j.id === id
           ? {
               ...j,
               applyStatus: status,
@@ -74,14 +79,14 @@ export default function Home() {
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-stone-100 p-8">
-        <div className="max-w-md rounded border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
-          <h1 className="font-bold">No job data yet</h1>
-          <p className="mt-2">{error}</p>
-          <pre className="mt-3 overflow-x-auto rounded bg-amber-100 p-2 text-xs">
+      <main className="flex min-h-screen items-center justify-center p-8">
+        <div className="max-w-md rounded-lg border border-signal-amber/40 bg-ink-850 p-6 text-sm">
+          <h1 className="font-display text-lg text-paper">No job data yet</h1>
+          <p className="mt-2 text-paper-dim">{error}</p>
+          <pre className="mt-3 overflow-x-auto rounded bg-ink-900 p-3 font-mono text-xs text-brass-300">
 {`cd pipeline
 uv run gisjobs refresh --limit 200
-uv run gisjobs sprint --days 7 --per-day 5`}
+uv run gisjobs queue`}
           </pre>
         </div>
       </main>
@@ -90,91 +95,148 @@ uv run gisjobs sprint --days 7 --per-day 5`}
 
   if (!jobs || !meta) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-stone-100 text-stone-400">
-        Loading jobs…
+      <main className="flex min-h-screen items-center justify-center font-mono text-sm text-muted">
+        surveying…
       </main>
     );
   }
 
+  const showSidebar = view === "browse" || view === "globe";
+  const showListPanel = view === "browse";
+
   return (
-    <div className="flex h-screen flex-col bg-stone-100">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-stone-200 bg-white px-4 py-3">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-teal-800/80">
-            Personal search client
-          </p>
-          <h1 className="font-serif text-xl leading-tight text-stone-900">
-            GIS Jobs Atlas
+    <div className="flex h-screen flex-col">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-ink-700 bg-ink-900 px-5 py-3">
+        <div className="flex items-baseline gap-3">
+          <h1 className="font-display text-xl tracking-tight text-paper">
+            GIS Jobs <span className="text-brass-400">Atlas</span>
           </h1>
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-muted sm:block">
+            NE on-site + remote worldwide
+          </span>
         </div>
         <StatsBar meta={meta} jobs={jobs} visibleCount={filtered.length} />
-        <div className="ml-auto flex rounded-lg border border-stone-300 p-0.5 text-sm">
-          {(
-            [
-              ["sprint", "Sprint"],
-              ["state", "By State"],
-              ["map", "Map"],
-            ] as [View, string][]
-          ).map(([key, label]) => (
+        <nav className="ml-auto flex rounded-md border border-ink-600 p-0.5 font-mono text-xs">
+          {VIEWS.map(([key, label]) => (
             <button
               key={key}
               onClick={() => setView(key)}
-              className={`rounded-md px-3 py-1 ${
+              className={`cursor-pointer rounded px-3 py-1.5 ${
                 view === key
-                  ? "bg-teal-800 font-semibold text-white"
-                  : "text-stone-600 hover:bg-stone-100"
+                  ? "bg-brass-400 font-semibold text-ink-950"
+                  : "text-paper-dim hover:bg-ink-700"
               }`}
             >
               {label}
             </button>
           ))}
-        </div>
+        </nav>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="w-60 shrink-0 overflow-y-auto border-r border-stone-200 bg-white p-4">
-          <FilterSidebar
-            filters={filters}
-            onChange={setFilters}
-            availableStates={availableStates}
-          />
-        </aside>
+        {showSidebar && (
+          <aside className="w-64 shrink-0 overflow-y-auto border-r border-ink-700 bg-ink-900 p-4">
+            <FilterSidebar
+              filters={filters}
+              onChange={setFilters}
+              availableStates={availableStates}
+              availableCountries={availableCountries}
+            />
+          </aside>
+        )}
 
-        <main className="min-w-0 flex-1">
-          {view === "sprint" ? (
-            <SprintBoard
-              jobs={jobs}
-              selectedDay={filters.sprintDay}
-              onSelectDay={(day) => setFilters({ ...filters, sprintDay: day })}
-              onSelectJob={setSelectedId}
-            />
-          ) : view === "state" ? (
-            <StateChoropleth
-              counts={stateCounts}
-              selectedState={filters.state}
-              onSelectState={(usps) => setFilters({ ...filters, state: usps })}
-            />
-          ) : (
-            <MapView jobs={filtered} onSelect={setSelectedId} />
-          )}
-        </main>
-
-        <aside className="flex w-96 shrink-0 flex-col border-l border-stone-200 bg-white">
-          {selectedJob ? (
-            <JobDetail
-              job={selectedJob}
-              onClose={() => setSelectedId(null)}
-              onStatus={setStatus}
-            />
-          ) : (
-            <JobList
+        <main className="min-w-0 flex-1 bg-ink-950">
+          {view === "globe" && <MapView jobs={filtered} onSelect={setSelectedId} />}
+          {view === "queue" && (
+            <QueueBoard
               jobs={filtered}
               selectedId={selectedId}
               onSelect={setSelectedId}
+              onStatus={setStatusFor}
             />
           )}
-        </aside>
+          {view === "browse" && (
+            <div className="h-full graticule" aria-hidden={false}>
+              {/* Browse keeps the map available as backdrop-free list focus */}
+              <JobListPane
+                jobs={filtered}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+              />
+            </div>
+          )}
+          {view === "insights" && <Insights jobs={jobs} meta={meta} />}
+        </main>
+
+        {(selectedJob || showListPanel) && (
+          <aside className="flex w-96 shrink-0 flex-col border-l border-ink-700 bg-ink-900">
+            {selectedJob ? (
+              <JobDetail
+                job={selectedJob}
+                onClose={() => setSelectedId(null)}
+                onStatus={(s) => setStatusFor(selectedJob.id, s)}
+              />
+            ) : (
+              <JobList
+                jobs={filtered}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+              />
+            )}
+          </aside>
+        )}
       </div>
+    </div>
+  );
+}
+
+// Browse main pane: a roomier card grid of the filtered jobs.
+function JobListPane({
+  jobs,
+  selectedId,
+  onSelect,
+}: {
+  jobs: Job[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const sorted = [...jobs].sort((a, b) => b.worthScore - a.worthScore);
+  return (
+    <div className="h-full overflow-y-auto px-6 py-6">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {sorted.map((job, i) => (
+          <button
+            key={job.id}
+            onClick={() => onSelect(job.id)}
+            className={`rise cursor-pointer rounded-lg border bg-ink-850 p-4 text-left transition-colors ${
+              selectedId === job.id
+                ? "border-brass-400/70"
+                : "border-ink-700 hover:border-ink-400"
+            }`}
+            style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="truncate text-sm font-medium text-paper">{job.title}</span>
+              <span className="shrink-0 font-mono text-sm text-brass-300">
+                {job.worthScore}
+              </span>
+            </div>
+            <div className="mt-1 truncate text-xs text-muted">{job.employer}</div>
+            <div className="mt-2 font-mono text-[10px] text-paper-dim">
+              {job.remote
+                ? `remote${job.country && job.country !== "US" ? ` · ${job.country}` : ""}`
+                : [job.city, job.state].filter(Boolean).join(", ") || "—"}
+              {" · trust "}
+              {job.trustScore}
+            </div>
+          </button>
+        ))}
+      </div>
+      {sorted.length === 0 && (
+        <p className="mt-16 text-center text-sm text-muted">
+          Nothing matches these filters.
+        </p>
+      )}
     </div>
   );
 }

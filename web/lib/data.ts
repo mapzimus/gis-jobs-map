@@ -16,14 +16,16 @@ export async function loadData(): Promise<{
     throw new Error("Missing data files — run the pipeline to generate them.");
   }
   const jobs: Job[] = await jobsRes.json();
-  // Backfill apply fields for older fixtures that predate the sprint contract.
+  // Backfill fields for exports that predate the current contract.
   const normalized = jobs.map((j) => ({
     ...j,
+    country: j.country ?? null,
+    locationLabel: j.locationLabel ?? null,
+    employmentType: j.employmentType ?? null,
     worthScore: j.worthScore ?? 0,
     worthReasons: j.worthReasons ?? [],
     applyStatus: (j.applyStatus ?? "new") as ApplyStatus,
     appliedAt: j.appliedAt ?? null,
-    sprintDay: j.sprintDay ?? null,
     notes: j.notes ?? null,
   }));
   return {

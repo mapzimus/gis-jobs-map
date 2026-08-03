@@ -89,12 +89,18 @@ The app is a **fully static export** — no server, no API keys in the browser �
 published to `https://<owner>.github.io/<repo>/` by
 `.github/workflows/pages.yml`.
 
-The workflow enables Pages itself (`configure-pages` with `enablement: true`),
-so there's no Settings step to remember.
+**One-time setup, required before any deploy can succeed:**
+
+> repo *Settings → Pages → Build and deployment → Source:* **GitHub Actions**
+
+This can't be automated. Creating a Pages site needs admin rights that
+`GITHUB_TOKEN` doesn't have, so a workflow can deploy to Pages but can never
+switch Pages on in the first place. Until it's set, the build fails at
+`configure-pages` with `Get Pages site failed … Not Found`.
 
 **Plan requirement:** Pages on a **private** repo needs GitHub Pro/Team/
-Enterprise. On the Free plan the repo must be **public** or the deploy fails —
-this is a GitHub billing rule, not something the workflow can work around.
+Enterprise. On the Free plan the repo must be **public** — a GitHub billing
+rule, not something the workflow can work around.
 
 It deploys on every push to `main` that touches `web/`, on manual dispatch,
 and after each daily refresh — that last trigger is deliberate: the refresh

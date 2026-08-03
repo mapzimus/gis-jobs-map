@@ -20,6 +20,7 @@ construction. The cost is coverage: we only see employers in the registry
 from __future__ import annotations
 
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
@@ -224,8 +225,30 @@ def _discover_usajobs(remaining: int) -> list[Candidate]:
         for series in config.USAJOBS_SERIES
         for location in config.USAJOBS_LOCATIONS
     ]
-    keywords = ["GIS", "geospatial", "cartograph", "remote sensing", "geodesy"]
-    searches += [{"Keyword": kw, "RemoteIndicator": "True"} for kw in keywords]
+    # Remote federal GIS (nationwide telework).
+    remote_keywords = [
+        "GIS", "geospatial", "cartograph", "remote sensing", "geodesy",
+    ]
+    searches += [
+        {"Keyword": kw, "RemoteIndicator": "True"} for kw in remote_keywords
+    ]
+    # Adjacent lanes × New England — these are the Boston/MA planner, data
+    # analyst, and emergency-management roles series codes alone miss
+    # (docs/search-profile.md). Keep the location set small so the matrix
+    # stays within a refresh's USAJOBS budget.
+    adjacent_keywords = [
+        "GIS", "geospatial", "data analyst", "data scientist",
+        "transportation planner", "urban planner", "community planner",
+        "environmental analyst", "emergency management",
+        "intelligence analyst", "cartograph",
+    ]
+    ne_focus = ["Massachusetts", "Boston, Massachusetts", "New Hampshire",
+                "Rhode Island"]
+    searches += [
+        {"Keyword": kw, "LocationName": loc}
+        for kw in adjacent_keywords
+        for loc in ne_focus
+    ]
 
     with ThreadPoolExecutor(max_workers=_USAJOBS_WORKERS) as pool:
         batches = list(pool.map(_usajobs_search, searches))
@@ -279,9 +302,14 @@ def _discover_firecrawl(
         return []
     fc = FirecrawlApp(api_key=config.FIRECRAWL_API_KEY)
     out: list[Candidate] = []
-    for query in queries:
+    # Free plan ≈ 10–20 req/min. Spacing keeps the Boston/NE adjacent queries
+    # (front of SEARCH_QUERIES) from burning the whole window on the first few.
+    pause_s = 3.5
+    for i, query in enumerate(queries):
         if len(out) >= remaining:
             break
+        if i:
+            time.sleep(pause_s)
         try:
             # firecrawl-py v4: kwargs directly (no params dict); web results
             # land on ``.web`` as objects with .url/.title/.description.

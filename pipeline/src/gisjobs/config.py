@@ -34,37 +34,38 @@ NEW_ENGLAND_CITIES: list[str] = [
 ]
 
 # Discovery queries: GIS + GIS-adjacent, biased toward New England and remote.
-# Ordered by value — Firecrawl only runs the first FIRECRAWL_MAX_QUERIES.
+# Ordered by value — Firecrawl only runs the first FIRECRAWL_MAX_QUERIES, so
+# Boston/NE adjacent lanes (data, planning, municipal) are interleaved UP FRONT
+# with core GIS. Putting them after remote EO queries meant the free-plan rate
+# limit killed the sweep before Max's deepest lanes ever ran.
 SEARCH_QUERIES: list[str] = [
-    # Core GIS — New England + remote
+    # --- First budget window: Salem-commutable adjacent + core GIS ----------
     "GIS Analyst Massachusetts",
     "GIS Specialist Boston",
+    "Data Analyst Boston Massachusetts",
+    "Transportation Planner Boston",
+    "Urban Planner Massachusetts",
+    "Environmental Analyst Massachusetts",
+    "municipal GIS Massachusetts",
+    "Community Development Analyst Boston",
     "GIS Coordinator New England",
-    "GIS Analyst remote",
+    "Intelligence Analyst Massachusetts",
+    "Emergency Management Specialist Massachusetts",
+    "Business Intelligence Analyst Boston",
+    "Data Scientist Massachusetts",
     "GIS Technician Massachusetts",
-    # Geospatial engineering / data
+    "Regional Planner Massachusetts",
+    "Cartographer New England",
+    # --- Spillover (runs when Firecrawl budget / rate limit allows) ---------
+    "GIS Analyst remote",
     "Geospatial Analyst remote",
     "Geospatial Developer remote",
     "Geospatial Data Engineer remote",
     "Spatial Data Scientist remote",
     "GIS Developer Massachusetts",
-    # Remote sensing / cartography
     "Remote Sensing Analyst remote",
-    "Cartographer New England",
     "LiDAR Analyst remote",
     "Photogrammetrist remote",
-    # Data analytics lane (docs/search-profile.md)
-    "Data Analyst Boston Massachusetts",
-    "Data Scientist Massachusetts remote",
-    "Intelligence Analyst Massachusetts",
-    "Business Intelligence Analyst Boston",
-    # Planning / environmental / transportation lane
-    "Transportation Planner Boston",
-    "Environmental Analyst Massachusetts",
-    "Urban Planner Massachusetts",
-    "Emergency Management Specialist Massachusetts",
-    "Community Development GIS Massachusetts",
-    # Contract / one-off project work is explicitly wanted
     "GIS contract remote",
     "freelance GIS specialist remote",
     "municipal GIS consultant Massachusetts",
@@ -163,7 +164,10 @@ ATS_BOARDS: list[tuple[str, str, str]] = [
 
 # --- Remote job board feeds (key-free) ----------------------------------------
 # gate: "relevant" = feed already query-filtered, apply the broad lane gate;
-#       "geo"      = firehose feed, demand a geospatial signal.
+#       "geo"      = firehose / broad-tag feed, demand a geospatial signal.
+# Broad Jobicy tags (data/analyst/python) MUST stay on gate=geo — otherwise the
+# corpus floods with Meta/Reddit "Data Scientist" roles and crowds out the
+# Boston planning / municipal / GIS-adjacent hunt (docs/search-profile.md).
 REMOTE_BOARD_SOURCES: list[dict] = [
     {"provider": "remotive", "gate": "relevant",
      "url": "https://remotive.com/api/remote-jobs?search=gis"},
@@ -173,16 +177,18 @@ REMOTE_BOARD_SOURCES: list[dict] = [
      "url": "https://remotive.com/api/remote-jobs?search=cartograph"},
     {"provider": "remotive", "gate": "relevant",
      "url": "https://remotive.com/api/remote-jobs?search=arcgis"},
-    # Data / analytics lane (docs/search-profile.md) — Jobicy returns real volume.
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=planner"},
     {"provider": "jobicy", "gate": "relevant",
      "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=gis"},
     {"provider": "jobicy", "gate": "relevant",
      "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=geospatial"},
-    {"provider": "jobicy", "gate": "relevant",
+    # Broad tags → geo gate (title must carry a geospatial signal).
+    {"provider": "jobicy", "gate": "geo",
      "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=data"},
-    {"provider": "jobicy", "gate": "relevant",
+    {"provider": "jobicy", "gate": "geo",
      "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=analyst"},
-    {"provider": "jobicy", "gate": "relevant",
+    {"provider": "jobicy", "gate": "geo",
      "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=python"},
     {"provider": "himalayas", "gate": "geo",
      "url": "https://himalayas.app/jobs/api?limit=200"},

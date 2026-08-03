@@ -34,49 +34,52 @@ NEW_ENGLAND_CITIES: list[str] = [
 ]
 
 # Discovery queries: GIS + GIS-adjacent, biased toward New England and remote.
+# Ordered by value — Firecrawl only runs the first FIRECRAWL_MAX_QUERIES.
 SEARCH_QUERIES: list[str] = [
-    # Core GIS
-    "GIS Analyst New England",
-    "GIS Specialist Massachusetts",
-    "GIS Technician Boston",
-    "GIS Coordinator Connecticut",
+    # Core GIS — New England + remote
+    "GIS Analyst Massachusetts",
+    "GIS Specialist Boston",
+    "GIS Coordinator New England",
     "GIS Analyst remote",
+    "GIS Technician Massachusetts",
     # Geospatial engineering / data
+    "Geospatial Analyst remote",
     "Geospatial Developer remote",
     "Geospatial Data Engineer remote",
     "Spatial Data Scientist remote",
     "GIS Developer Massachusetts",
-    # Remote sensing / cartography / survey
-    "Remote Sensing Scientist remote",
+    # Remote sensing / cartography
+    "Remote Sensing Analyst remote",
     "Cartographer New England",
-    "Land Surveyor Massachusetts",
-    "Photogrammetrist remote",
     "LiDAR Analyst remote",
-    # Adjacent: planning, environmental, utilities
-    "Geospatial Analyst remote",
-    "GIS Planner New England",
-    "Environmental GIS Analyst Massachusetts",
-    "Utilities GIS Analyst New England",
-    # Broadened lanes (docs/search-profile.md): data + planning/environment
-    "Data Analyst Boston",
-    "Data Scientist Massachusetts",
+    "Photogrammetrist remote",
+    # Data analytics lane (docs/search-profile.md)
+    "Data Analyst Boston Massachusetts",
+    "Data Scientist Massachusetts remote",
+    "Intelligence Analyst Massachusetts",
+    "Business Intelligence Analyst Boston",
+    # Planning / environmental / transportation lane
     "Transportation Planner Boston",
     "Environmental Analyst Massachusetts",
     "Urban Planner Massachusetts",
     "Emergency Management Specialist Massachusetts",
+    "Community Development GIS Massachusetts",
     # Contract / one-off project work is explicitly wanted
     "GIS contract remote",
     "freelance GIS specialist remote",
+    "municipal GIS consultant Massachusetts",
 ]
 
 # International remote — Firecrawl searches without a US country bias.
 REMOTE_INTL_QUERIES: list[str] = [
     "remote GIS Analyst",
     "remote Geospatial Engineer",
-    "work from home GIS Specialist",
+    "remote GIS Specialist",
     "remote Cartographer",
     "remote Spatial Data Scientist",
-    "remote Sensing Analyst remote job",
+    "remote Sensing Analyst",
+    "remote Data Analyst geospatial",
+    "work from home GIS",
 ]
 
 # --- USAJOBS occupational series for geospatial + adjacent-lane roles --------
@@ -135,6 +138,9 @@ ATS_BOARDS: list[tuple[str, str, str]] = [
     ("greenhouse", "hawkeye360", "HawkEye 360"),
     ("greenhouse", "nearspacelabs", "Near Space Labs"),
     ("greenhouse", "slingshotaerospace", "Slingshot Aerospace"),
+    ("ashby", "radiant", "Radiant Earth"),
+    ("greenhouse", "developmentseed", "Development Seed"),
+    ("ashby", "element84", "Element 84"),
     # --- Geospatial analytics / applied ----------------------------------
     ("greenhouse", "zestyai", "ZestyAI"),
     ("greenhouse", "koboldmetals", "KoBold Metals"),
@@ -144,7 +150,6 @@ ATS_BOARDS: list[tuple[str, str, str]] = [
     ("ashby", "pointone", "Point One Navigation"),
     ("lever", "gridware", "Gridware"),
     # --- Added 2026-08-02 (each slug verified live; docs/search-profile.md) --
-    # Geo platforms + EO, including remote-first international employers.
     ("ashby", "foursquare", "Foursquare"),
     ("greenhouse", "overstory", "Overstory"),        # satellite vegetation intel, EU remote-first
     # Employers from Max's real application history.
@@ -159,15 +164,26 @@ ATS_BOARDS: list[tuple[str, str, str]] = [
 # --- Remote job board feeds (key-free) ----------------------------------------
 # gate: "relevant" = feed already query-filtered, apply the broad lane gate;
 #       "geo"      = firehose feed, demand a geospatial signal.
-# Jobicy and RemoteOK require listings to credit + link their pages — keeping
-# their URL as the source satisfies that.
 REMOTE_BOARD_SOURCES: list[dict] = [
     {"provider": "remotive", "gate": "relevant",
      "url": "https://remotive.com/api/remote-jobs?search=gis"},
     {"provider": "remotive", "gate": "relevant",
      "url": "https://remotive.com/api/remote-jobs?search=geospatial"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=cartograph"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=arcgis"},
+    # Data / analytics lane (docs/search-profile.md) — Jobicy returns real volume.
     {"provider": "jobicy", "gate": "relevant",
-     "url": "https://jobicy.com/api/v2/remote-jobs?count=50&tag=gis"},
+     "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=gis"},
+    {"provider": "jobicy", "gate": "relevant",
+     "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=geospatial"},
+    {"provider": "jobicy", "gate": "relevant",
+     "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=data"},
+    {"provider": "jobicy", "gate": "relevant",
+     "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=analyst"},
+    {"provider": "jobicy", "gate": "relevant",
+     "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=python"},
     {"provider": "himalayas", "gate": "geo",
      "url": "https://himalayas.app/jobs/api?limit=200"},
     {"provider": "arbeitnow", "gate": "geo",
@@ -193,17 +209,17 @@ FREE_EMAIL_DOMAINS: set[str] = {
 # --- Apply queue defaults ----------------------------------------------------
 # No sprint scheduling (dropped 2026-08-02): the queue is simply the top
 # eligible jobs, strongest first.
-QUEUE_CAP = 30
-MIN_TRUST_FOR_QUEUE = 55
-MIN_WORTH_FOR_QUEUE = 50
+QUEUE_CAP = 50
+MIN_TRUST_FOR_QUEUE = 45
+MIN_WORTH_FOR_QUEUE = 40
 
 # --- Firecrawl budgets --------------------------------------------------------
 # The free plan allows ~20 requests/min and a small monthly credit pool; a
 # refresh must never assume more. Queries are taken from the FRONT of the
 # query lists, so keep them ordered by value.
-FIRECRAWL_MAX_QUERIES = 10
-FIRECRAWL_MAX_INTL_QUERIES = 4
-FIRECRAWL_MAX_EXTRACTS = 12
+FIRECRAWL_MAX_QUERIES = 16
+FIRECRAWL_MAX_INTL_QUERIES = 6
+FIRECRAWL_MAX_EXTRACTS = 24
 
 # Output locations (the contract the web app reads). Relative to pipeline/.
 JOBS_JSON = "../web/public/data/jobs.json"

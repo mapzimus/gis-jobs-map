@@ -1,31 +1,33 @@
 {
-  "lastRefresh": "2026-08-03T10:40:24.129393+00:00",
-  "total": 17,
+  "lastRefresh": "2026-08-03T18:48:04.560450+00:00",
+  "total": 40,
   "verifiedPct": 100.0,
-  "remoteCount": 16,
-  "newEnglandCount": 1,
-  "intlRemoteCount": 7,
+  "remoteCount": 40,
+  "newEnglandCount": 0,
+  "intlRemoteCount": 13,
   "contractCount": 0,
-  "byState": {
-    "CT": 1
-  },
+  "byState": {},
   "byCountry": {
+    "BR": 1,
     "CA": 1,
     "DE": 2,
+    "ES": 1,
     "FI": 1,
     "GB": 2,
+    "MX": 3,
     "PL": 1,
-    "US": 3
+    "RS": 1,
+    "US": 19
   },
   "byCategory": {
-    "data_analytics": 7,
+    "data_analytics": 31,
     "geo_dev": 3,
     "gis": 3,
-    "remote_sensing": 4
+    "remote_sensing": 3
   },
   "byApplyStatus": {
-    "new": 17
+    "queued": 40
   },
-  "avgWorth": 74.4,
+  "avgWorth": 67.8,
   "scope": "new_england_plus_remote_worldwide"
 }

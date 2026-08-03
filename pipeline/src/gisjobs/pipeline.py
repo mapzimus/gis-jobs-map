@@ -269,7 +269,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_refresh = sub.add_parser("refresh", help="Scrape, enrich, score, and export jobs")
-    p_refresh.add_argument("--limit", type=int, default=200, help="Max postings to process")
+    p_refresh.add_argument("--limit", type=int, default=500, help="Max postings to process")
     p_refresh.add_argument(
         "--no-scope", action="store_true",
         help="Keep all US jobs (skip New England + remote filter)",

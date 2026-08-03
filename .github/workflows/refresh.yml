@@ -21,7 +21,7 @@ on:
     inputs:
       limit:
         description: "Max postings to process"
-        default: "200"
+        default: "500"
         required: false
 
 jobs:
@@ -47,9 +47,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           uv sync
-          LIMIT="${{ github.event.inputs.limit || '200' }}"
+          LIMIT="${{ github.event.inputs.limit || '500' }}"
           uv run gisjobs refresh --limit "$LIMIT"
-          uv run gisjobs sprint --days 7 --per-day 5 || true
+          uv run gisjobs queue --cap 50 || true
 
       - name: Commit updated data files
         run: |

@@ -69,8 +69,10 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     # they only bound obvious overfetch.
     has_keyed_sources = bool(config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY)
     ats_budget = max(1, limit // 2) if has_keyed_sources else max(1, (2 * limit) // 3)
-    boards_budget = max(10, limit // 4)
-    usajobs_budget = max(10, limit // 2) if config.USAJOBS_API_KEY else 0
+    # Remote boards are key-free and high-yield for the data-analytics lane —
+    # give them a larger slice of the budget than before.
+    boards_budget = max(40, limit // 2)
+    usajobs_budget = max(25, limit // 2) if config.USAJOBS_API_KEY else 0
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         fut_ats = pool.submit(_discover_ats, ats_budget, scope=scope)

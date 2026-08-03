@@ -26,6 +26,14 @@ export function recommendVariant(job: Job): {
       ? { variant: "R1", reason: "Public-sector planning — municipal framing" }
       : { variant: "R2", reason: "Planning at a firm — consulting framing" };
   }
+  if (cat === "emergency_management") {
+    // Lead with Homeland Security B.S., 10 FEMA ICS certs, Red Cross
+    // disaster planning — and most of these employers are public sector.
+    return { variant: "R1", reason: "Emergency mgmt — FEMA/ICS certs + HLS degree" };
+  }
+  if (cat === "utilities") {
+    return { variant: "R2", reason: "Utility network/asset GIS — industry framing" };
+  }
   return publicSector
     ? { variant: "R1", reason: "Public-sector geospatial — municipal framing" }
     : { variant: "R2", reason: "Industry geospatial — consulting framing" };

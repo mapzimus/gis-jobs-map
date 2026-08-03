@@ -99,6 +99,18 @@ _DATA_TERMS: tuple[str, ...] = (
     r"\(data\)", r"head of data\b", r"data lead\b", r"data team\b",
     # B.S. Homeland Security (Intelligence Analysis) — uncleared analyst roles.
     r"intelligence analyst", r"crime analyst",
+    # Business/operations analytics. 8 years of hotel operations management
+    # (P&L, teams, stakeholders) plus a stats-teaching present make these a
+    # real transfer, not a stretch.
+    r"business analyst", r"business systems analyst", r"operations analyst",
+    r"operations research", r"program analyst", r"performance analyst",
+    r"reporting (?:analyst|specialist)", r"insights analyst",
+    r"decision (?:support|scien)", r"quantitative analyst",
+    r"analytics (?:manager|lead|specialist)", r"\bsql developer\b",
+    r"dashboard (?:developer|analyst)", r"\btableau\b", r"power ?bi",
+    # Site selection / market geography — business questions answered with maps.
+    r"market (?:analyst|research analyst)", r"site selection",
+    r"location analytics", r"territory (?:plann|analyst)",
 )
 
 _PLANNING_TERMS: tuple[str, ...] = (
@@ -110,10 +122,40 @@ _PLANNING_TERMS: tuple[str, ...] = (
     r"environmental specialist", r"sustainability analyst",
     r"conservation (?:analyst|specialist|scientist|technician)",
     r"transportation analyst", r"transit analyst",
-    r"climate (?:analyst|resilien)", r"floodplain", r"flood risk",
-    r"coastal resilien", r"hazard mitigation",
-    # Red Cross disaster planning + 10 FEMA ICS certs make this lane real.
-    r"emergency management",
+    r"climate (?:analyst|resilien|risk)", r"floodplain", r"flood risk",
+    r"coastal resilien",
+)
+
+# Emergency management — its own lane, not a planning footnote. B.S. Homeland
+# Security (Intelligence Analysis), 10 FEMA ICS certs, Red Cross disaster
+# planning. GIS is the working tool of an EOC: damage assessment, hazard
+# mapping, resource staging, situational awareness.
+_EMERGENCY_TERMS: tuple[str, ...] = (
+    r"emergency management", r"emergency preparedness", r"emergency plann",
+    r"emergency services", r"emergency operations",
+    r"disaster (?:recovery|response|preparedness|services|management)",
+    r"damage assessment", r"hazard mitigation", r"mitigation plann",
+    r"continuity of operations", r"\bcoop\b(?!erat)", r"business continuity",
+    r"incident management", r"incident command", r"\beoc\b",
+    r"public safety (?:analyst|gis|data|technolog)", r"\bng9.?1.?1\b",
+    r"homeland security", r"resilience (?:coordinator|manager|plann|analyst)",
+    r"\bfema\b", r"disaster recovery specialist", r"crisis management",
+)
+
+# Utilities — electric, gas, water, sewer, stormwater, telecom. These run on
+# spatial network data; the titles rarely say "GIS" but the work is it.
+_UTILITY_TERMS: tuple[str, ...] = (
+    r"utility (?:gis|analyst|network|data|asset|mapping|technician|engineer)",
+    r"utilities (?:gis|analyst|network|data|asset|mapping)",
+    r"outage management", r"\boms\b(?!\w)", r"distribution (?:plann|design|analyst)",
+    r"(?:electric|gas|water|sewer|stormwater|wastewater) (?:gis|mapping|network|asset)",
+    r"asset management (?:analyst|specialist|coordinator|system)",
+    r"\bgis\b.*\butilit", r"\butilit.*\bgis\b",
+    r"vegetation management", r"joint use", r"pole attachment",
+    r"(?:fiber|telecom|broadband) (?:network|route|plann|design|engineer)",
+    r"outside plant", r"\bosp engineer", r"network plann",
+    r"locat(?:e|ing) technician", r"one.call", r"\b811\b",
+    r"\bami\b analytics", r"meter data",
 )
 
 
@@ -130,6 +172,8 @@ _DEV_RE = _compile(_GEO_DEV_TERMS)
 _ADJACENT_RE = _compile(_ADJACENT_TERMS)
 _DATA_RE = _compile(_DATA_TERMS)
 _PLAN_RE = _compile(_PLANNING_TERMS)
+_EMERGENCY_RE = _compile(_EMERGENCY_TERMS)
+_UTILITY_RE = _compile(_UTILITY_TERMS)
 
 # Any of these in the TITLE makes a posting relevant on its own.
 _STRONG_RE = _compile(
@@ -226,7 +270,12 @@ def is_relevant(title: str, description: str = "", *, strict: bool = False) -> b
     title = title or ""
     if _excluded(title):
         return False
-    if _PLAN_RE.search(title) or _DATA_RE.search(title):
+    if (
+        _PLAN_RE.search(title)
+        or _DATA_RE.search(title)
+        or _EMERGENCY_RE.search(title)
+        or _UTILITY_RE.search(title)
+    ):
         return True
     return is_geospatial(title, description, strict=strict)
 
@@ -267,7 +316,13 @@ def _classify_text(text: str) -> Category | None:
     if _CORE_RE.search(text):
         return Category.GIS
     # Non-geo lanes come AFTER every geo category so "Spatial Data Scientist"
-    # stays spatial_ds and "Transportation Planner (GIS)" stays gis.
+    # stays spatial_ds and "Transportation Planner (GIS)" stays gis. Likewise
+    # a "GIS Technician - Electric Distribution" is gis, while an "Outage
+    # Management Analyst" is utilities.
+    if _EMERGENCY_RE.search(text):
+        return Category.EMERGENCY_MGMT
+    if _UTILITY_RE.search(text):
+        return Category.UTILITIES
     if _PLAN_RE.search(text):
         return Category.PLANNING_ENV
     if _DATA_RE.search(text):

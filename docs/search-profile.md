@@ -23,6 +23,20 @@ back to this file.**
 | GIS engineering / consulting | Active | Core. Environmental/civil consultancies (Geosyntec, TRC, …). |
 | Data Analyst / BA / Data Science | Active | New lane: `data_analytics` category. SQL/R/Python + stats roles. |
 | Planning / environmental / transportation | Active-adjacent | New lane: `planning_environment`. Urban/transportation/environmental planner + analyst roles (WSP-planner-type roles, CTPS, MPO work). |
+
+### Discovery note (why Boston adjacent roles go missing)
+
+The **classifier** knows these lanes; **discovery** is what fails for Boston:
+
+1. The ATS registry is geo-tech companies (Esri, Planet, ICEYE…) — almost none
+   post Boston on-site planner / municipal / data-analyst roles.
+2. NE consultancies + towns sit on Workday / NeoGov / custom boards with no
+   public Greenhouse-style API, so they never enter the key-free funnel.
+3. Broad remote "data" feeds (Jobicy `tag=data`) flood Meta/Reddit data jobs
+   and crowd out planning — those feeds stay geo-gated; Boston adjacent roles
+   are hunted via Firecrawl (front of `SEARCH_QUERIES`) and USAJOBS keyword ×
+   MA/Boston searches instead.
+
 | AI / full-stack / FDE | Sparse but real | Covered by `geo_dev` + `data_analytics` keywords (ML, engineer). |
 | Cleared GEOINT | **Constrained: MA-local only** | Do NOT chase national cleared roles. MITRE / MIT Lincoln Lab / Draper-type Lexington-area employers only. Intelligence-analyst titles classify under `data_analytics`. |
 | Insurance / risk analyst | **CLOSED** (4 full-interview rejections) | Excluded at the relevance gate: `risk analyst`, `catastrophe`, `underwriting`, `actuarial`. |

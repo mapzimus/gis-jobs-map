@@ -1,0 +1,76 @@
+# Search profile — who this hunt is for
+
+The pipeline was originally specced knowing only "GIS + New England + remote."
+This document grounds it in the real search, synthesized from Max's Obsidian
+vault (job-search notes, career ground truth, lane history) and his Indeed
+profile. **Classifier lanes, worth scoring, and discovery sources should trace
+back to this file.**
+
+## Hard constraints
+
+- **Cannot relocate.** Salem, MA base. On-site/hybrid must be commutable:
+  MA / NH / RI first, broader New England acceptable. "International" never
+  means moving — it means *remote roles workable from Massachusetts*, wherever
+  the employer sits.
+- **Remote/hybrid ideal.** Max commute ~90 minutes.
+- **Salary floor: $65K** (flexible for strong fit; Indeed profile says $60K min).
+
+## Lanes (from the documented job search, 150+ applications since Aug 2024)
+
+| Lane | Status | Pipeline treatment |
+|---|---|---|
+| Municipal / public-sector GIS | **Active — deepest** | Boost. Town/city/county/regional-agency employers get a worth bonus. |
+| GIS engineering / consulting | Active | Core. Environmental/civil consultancies (Geosyntec, TRC, …). |
+| Data Analyst / BA / Data Science | Active | New lane: `data_analytics` category. SQL/R/Python + stats roles. |
+| Planning / environmental / transportation | Active-adjacent | New lane: `planning_environment`. Urban/transportation/environmental planner + analyst roles (WSP-planner-type roles, CTPS, MPO work). |
+| AI / full-stack / FDE | Sparse but real | Covered by `geo_dev` + `data_analytics` keywords (ML, engineer). |
+| Cleared GEOINT | **Constrained: MA-local only** | Do NOT chase national cleared roles. MITRE / MIT Lincoln Lab / Draper-type Lexington-area employers only. Intelligence-analyst titles classify under `data_analytics`. |
+| Insurance / risk analyst | **CLOSED** (4 full-interview rejections) | Excluded at the relevance gate: `risk analyst`, `catastrophe`, `underwriting`, `actuarial`. |
+| WSP (employer) | Effectively closed (4+ rejections) | Not registry-listed. |
+| Eversource (employer) | Likely closed | Not registry-listed. |
+
+## Titles that should always surface (Indeed preferred titles + sprint history)
+
+GIS Analyst/Specialist/Technician/Coordinator, Geospatial Analyst, Geospatial
+Intelligence Analyst, Cartographer, Photogrammetrist, Remote Sensing
+Analyst/Technician, Data Analyst, Data Scientist, Intelligence Analyst,
+Environmental Analyst, Transportation Analyst, Data Manager, Mapping Analyst,
+GIS Developer/Engineer, Spatial Data Scientist, Urban/Regional/Transportation/
+Environmental Planner, Community Development (GIS-flavored).
+
+## Background that justifies the broader lanes
+
+- M.S. Geo-Information Science (Salem State, 2025); B.S. Homeland Security —
+  Intelligence Analysis (Daniel Webster).
+- Current: Probability & Statistics educator; heavy applied stats (R), ML
+  vocabulary, dashboards.
+- Shipped products: howe2math.com (SaaS), tappymaps.com (interactive maps),
+  data-driven eBay ops. Full-stack + spatial tooling proof.
+- 8 years hotel operations management (P&L, teams, stakeholders).
+- FEMA ICS certifications ×10; emergency-management background (Red Cross
+  disaster planning).
+
+## Reference taxonomy (GEO CAREERS weekly newsletter categories)
+
+The GEO CAREERS newsletter Max receives weekly organizes the market as:
+GIS & Geospatial Analysis · Geospatial Software & Data Engineering · Civil &
+Transportation Engineering/Planning · Environmental, Water & Natural/Cultural
+Resources · Lidar, Photogrammetry & Remote Sensing · Product/Project & Customer
+Solutions (Geo/EO) · Surveying & Geomatics · Defense & Intelligence.
+Our categories map onto these.
+
+## Employers seen in the real search (registry candidates)
+
+Sprint/interview history: Geosyntec, TRC Companies, Cambridge Systematics,
+CTPS, MAPC, HMMH, BSC Group, Regrid, MAK Technologies, OpenGov, CivilGrid,
+MITRE, MIT Lincoln Laboratory, Finley Engineering, micro1, Tetra Tech,
+Westinghouse (alert), SAI Group. Newsletter regulars: Woolpert, Esri, Planet,
+Muon Space, MapLibre (remote contract!), Oak Ridge National Laboratory.
+
+## What "international remote" means here
+
+Remote-first geospatial employers exist across Europe/Canada/elsewhere (ICEYE
+is Finnish; MapLibre hires location-unspecified contract). Surface those roles
+when they are workable from the US East Coast; flag employer country on the
+globe so Max can judge eligibility/timezone himself. Never surface
+international on-site roles.

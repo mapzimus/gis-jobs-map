@@ -207,7 +207,57 @@ def test_registry_slugs_are_unique():
     assert len(keys) == len(set(keys))
 
 
-def test_registry_vendors_all_have_api_templates():
+def test_registry_vendors_all_have_a_fetch_path():
+    """Every registry vendor is either template-driven or custom-fetched.
+
+    BambooHR and Workday don't fit the one-URL-template shape (Workday is a
+    cookie-seeded POST, BambooHR has a separate detail endpoint), so they have
+    dedicated fetchers inside atsboards instead of templates.
+    """
     from gisjobs import config
+    custom_fetch = {"bamboo", "workday"}
     for vendor, slug, _ in config.ATS_BOARDS:
-        assert vendor in config.ATS_API_TEMPLATES, f"{vendor}/{slug} has no API template"
+        assert vendor in config.ATS_API_TEMPLATES or vendor in custom_fetch, (
+            f"{vendor}/{slug} has neither an API template nor a custom fetcher"
+        )
+
+
+def test_workday_slug_encoding_roundtrips():
+    from gisjobs.atsboards import parse_workday_slug
+    assert parse_workday_slug("mitre:wd5:MITRE") == ("mitre", "wd5", "MITRE")
+    assert parse_workday_slug("not-a-workday-slug") is None
+
+
+def test_bamboo_accessors():
+    """BambooHR list records: jobOpeningName + nested location{city,state}."""
+    from gisjobs.atsboards import posting_id, posting_location, posting_title, posting_url
+    raw = {
+        "id": "127",
+        "jobOpeningName": "Remote Sensing Technician",
+        "location": {"city": "Worcester", "state": "Massachusetts"},
+        "isRemote": None,
+    }
+    assert posting_title("bamboo", raw) == "Remote Sensing Technician"
+    assert posting_location("bamboo", raw) == "Worcester, Massachusetts"
+    assert posting_id("bamboo", raw) == "127"
+    assert posting_url("bamboo", "bsccompanies", raw) == (
+        "https://bsccompanies.bamboohr.com/careers/127"
+    )
+    assert posting_location("bamboo", {"isRemote": True}) == "Remote"
+
+
+def test_workday_accessors():
+    """Workday postings: title/locationsText/externalPath drive everything."""
+    from gisjobs.atsboards import posting_id, posting_location, posting_title, posting_url
+    raw = {
+        "title": "GIS Data Analyst",
+        "locationsText": "Bedford, MA",
+        "externalPath": "/job/Bedford-MA/GIS-Data-Analyst_R12345",
+    }
+    assert posting_title("workday", raw) == "GIS Data Analyst"
+    assert posting_location("workday", raw) == "Bedford, MA"
+    assert posting_id("workday", raw) == "/job/Bedford-MA/GIS-Data-Analyst_R12345"
+    assert posting_url("workday", "mitre:wd5:MITRE", raw) == (
+        "https://mitre.wd5.myworkdayjobs.com/en-US/MITRE"
+        "/job/Bedford-MA/GIS-Data-Analyst_R12345"
+    )

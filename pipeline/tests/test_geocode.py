@@ -6,6 +6,8 @@ messy real-world shapes job boards actually emit.
 
 from __future__ import annotations
 
+import pytest
+
 from gisjobs.geocode import normalize_location
 
 
@@ -20,7 +22,9 @@ def test_city_state_abbrev():
 
 def test_plain_remote():
     loc = normalize_location("Remote")
-    assert loc == {"state": None, "lat": None, "lng": None, "remote": True}
+    assert loc == {
+        "state": None, "country": None, "lat": None, "lng": None, "remote": True,
+    }
 
 
 def test_greater_metro_area():
@@ -70,14 +74,64 @@ def test_washington_dc():
 
 def test_unparseable_text_is_all_none():
     loc = normalize_location("Multiple Locations")
-    assert loc == {"state": None, "lat": None, "lng": None, "remote": False}
+    assert loc == {
+        "state": None, "country": None, "lat": None, "lng": None, "remote": False,
+    }
 
 
 def test_empty_and_whitespace():
     for text in ("", "   "):
         assert normalize_location(text) == {
-            "state": None, "lat": None, "lng": None, "remote": False,
+            "state": None, "country": None, "lat": None, "lng": None,
+            "remote": False,
         }
+
+
+# --- International locations (remote-employer geography for the globe) --------
+
+def test_us_locations_carry_country_code():
+    assert normalize_location("Boston, MA")["country"] == "US"
+    assert normalize_location("United States")["country"] == "US"
+
+
+@pytest.mark.parametrize("text,country", [
+    ("Helsinki, Finland", "FI"),
+    ("London, United Kingdom", "GB"),
+    ("Remote - Germany", "DE"),
+    ("Berlin", "DE"),
+    ("London", "GB"),
+    ("Amsterdam, Netherlands", "NL"),
+    ("Sydney", "AU"),
+    ("Finland", "FI"),
+])
+def test_international_locations_resolve_country(text, country):
+    loc = normalize_location(text)
+    assert loc["country"] == country
+    assert loc["lat"] is not None and loc["lng"] is not None
+    assert loc["state"] is None
+
+
+def test_remote_germany_is_still_remote():
+    loc = normalize_location("Remote - Germany")
+    assert loc["remote"] is True and loc["country"] == "DE"
+
+
+def test_toronto_province_code_is_canada_not_a_us_state():
+    """ON looks exactly like a USPS code but must resolve to Canada."""
+    loc = normalize_location("Toronto, ON")
+    assert loc["country"] == "CA"
+    assert loc["state"] is None
+    assert loc["lat"] == pytest.approx(43.65, abs=0.1)
+
+
+def test_georgia_stays_the_us_state():
+    """US state names win over country names in a US-centric market."""
+    assert normalize_location("Georgia")["state"] == "GA"
+    assert normalize_location("Georgia")["country"] == "US"
+
+
+def test_worldwide_counts_as_remote():
+    assert normalize_location("Worldwide")["remote"] is True
 
 
 def test_lowercase_input_still_parses():

@@ -46,3 +46,21 @@ def test_filter_scope_keeps_ne_and_remote():
     ]
     kept = filter_scope(jobs)
     assert {j.id for j in kept} == {"1", "3", "4"}
+
+
+# --- Country guard: international remote wanted, international on-site not ----
+
+def test_international_remote_is_in_scope():
+    """A Helsinki employer hiring remote is workable from Salem MA."""
+    assert in_scope(_job(state=None, country="FI", remote=True))
+
+
+def test_international_onsite_is_out_of_scope():
+    """Max cannot relocate — on-site abroad never qualifies."""
+    assert not in_scope(_job(state=None, country="FI", remote=False))
+    assert not in_scope(_job(state=None, country="GB", remote=False))
+
+
+def test_us_country_code_keeps_ne_behavior():
+    assert in_scope(_job(state="MA", country="US", remote=False))
+    assert not in_scope(_job(state="TX", country="US", remote=False))

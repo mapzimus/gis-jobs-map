@@ -140,7 +140,7 @@ def test_refresh_end_to_end(tmp_path, monkeypatch):
 
     meta = json.loads(meta_path.read_text())
     assert meta["total"] == 4
-    assert meta["scope"] == "new_england_plus_remote"
+    assert meta["scope"] == "new_england_plus_remote_worldwide"
     assert meta["byState"]["MA"] == 2
     assert meta["remoteCount"] >= 2
     assert len(json.loads(jobs_path.read_text())) == 4

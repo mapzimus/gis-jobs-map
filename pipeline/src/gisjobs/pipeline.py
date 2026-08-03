@@ -6,8 +6,9 @@ scope filter -> dedupe -> merge apply state -> export.
 Personal client commands::
 
     uv run gisjobs refresh --limit 200
-    uv run gisjobs sprint --days 7 --per-day 5
+    uv run gisjobs queue --cap 30
     uv run gisjobs mark <job-id> applied
+    uv run gisjobs tailor <job-id>
     uv run gisjobs status
 """
 
@@ -15,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
@@ -25,12 +28,17 @@ from .classify import classify
 from .discover import discover
 from .export import export
 from .extract import extract
-from .geocode import STATE_CENTROIDS, normalize_location
-from .models import ApplyStatus, Job, make_job_id
+from .geocode import COUNTRY_CENTROIDS, STATE_CENTROIDS, normalize_location
+from .models import ApplyStatus, Job, SourceType, make_job_id
 from .resolve import dedupe_jobs, resolve
 from .scope import filter_scope
 from .score import detect_redflags, score_job
+from .tailor import write_brief
 from .worth import score_worth
+
+# Vendors whose extraction is a free API/JSON call. Everything else falls back
+# to metered Firecrawl extraction and must be budgeted.
+_API_VENDORS = {"greenhouse", "lever", "ashby", "bamboo", "workday", "remoteboard"}
 
 
 def refresh(
@@ -47,12 +55,35 @@ def refresh(
     print(f"[resolve]  {len(candidates)} candidates -> canonical sources ...")
     candidates = resolve(candidates)
 
+    # Budget the metered path: API-backed candidates extract for free, but
+    # aggregator/unknown sources need a Firecrawl call each. The free plan is
+    # ~20 req/min, so a refresh keeps only the first N of those.
+    api_backed = [
+        c for c in candidates
+        if c.ats_vendor in _API_VENDORS or c.source_type == SourceType.GOV
+    ]
+    metered = [
+        c for c in candidates
+        if not (c.ats_vendor in _API_VENDORS or c.source_type == SourceType.GOV)
+    ]
+    if len(metered) > config.FIRECRAWL_MAX_EXTRACTS:
+        print(
+            f"[extract]  capping metered extractions "
+            f"{len(metered)} -> {config.FIRECRAWL_MAX_EXTRACTS} (Firecrawl budget)"
+        )
+        metered = metered[: config.FIRECRAWL_MAX_EXTRACTS]
+    candidates = api_backed + metered
+
     print(f"[extract]  {len(candidates)} resolved candidates ...")
     jobs: list[Job] = []
     skipped = 0
     first_seen = datetime.now(timezone.utc).isoformat()
-    for cand in candidates:
-        partial = extract(cand)
+    # Extraction is one HTTP round trip per candidate for the detail-fetching
+    # vendors (USAJOBS, BambooHR, Workday) — run it concurrently. Board
+    # fetches underneath are memoized, so threads share those.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        partials = list(pool.map(extract, candidates))
+    for partial in partials:
         if partial is None:
             skipped += 1
             continue
@@ -80,38 +111,55 @@ def refresh(
     return jobs
 
 
-def build_sprint(
+def build_queue_cmd(
     *,
-    days: int = config.SPRINT_DAYS,
-    per_day: int = config.DEFAULT_APPS_PER_DAY,
+    cap: int | None = None,
     jobs_path: str = config.JOBS_JSON,
     meta_path: str = config.META_JSON,
     queue_path: str = config.QUEUE_JSON,
     apps_path: str | None = None,
 ) -> list[Job]:
-    """Plan a N-day apply sprint from the latest jobs.json and rewrite outputs."""
-    path_jobs = jobs_path
-    raw = json.loads(open(path_jobs).read())
+    """Rank the current jobs.json into a worth-ordered apply queue."""
+    raw = json.loads(open(jobs_path).read())
     jobs = [Job.model_validate(r) for r in raw]
     apps = apply_mod.load_applications(apps_path)
     jobs = apply_mod.merge_applications(jobs, apps)
 
-    queued = apply_mod.plan_sprint(
-        jobs, days=days, per_day=per_day, apps_path=apps_path,
-    )
-    # Re-merge so sprint_day / queued status land on the full job list.
+    queued = apply_mod.build_queue(jobs, cap=cap, apps_path=apps_path)
     apps = apply_mod.load_applications(apps_path)
     jobs = apply_mod.merge_applications(jobs, apps)
     export(jobs, jobs_path, meta_path)
-    summary = apply_mod.export_queue(jobs, queue_path, days=days)
+    apply_mod.export_queue(jobs, queue_path)
 
-    print(f"[sprint]   {len(queued)} jobs queued across {days} days "
-          f"({per_day}/day target)")
-    for day, items in sorted(summary["byDay"].items(), key=lambda kv: int(kv[0])):
-        print(f"  Day {day}: {len(items)} applications")
-        for item in items[:per_day]:
-            print(f"    • [{item['worthScore']:3d}] {item['title']} @ {item['employer']}")
+    print(f"[queue]    {len(queued)} jobs queued (worth-ranked, no schedule)")
+    for job in queued[:15]:
+        print(f"    • [{job.worth_score:3d}] {job.title} @ {job.employer}")
+    if len(queued) > 15:
+        print(f"    … and {len(queued) - 15} more")
     return queued
+
+
+def tailor_cmd(
+    job_id: str,
+    *,
+    jobs_path: str = config.JOBS_JSON,
+    out_dir: str = "data/tailor",
+) -> None:
+    """Write an honest tailoring brief for one job (guardrails included)."""
+    try:
+        raw = json.loads(open(jobs_path).read())
+    except (OSError, json.JSONDecodeError):
+        print("No jobs.json yet — run `gisjobs refresh` first.")
+        return
+    jobs = {r.get("id"): r for r in raw}
+    rec = jobs.get(job_id)
+    if rec is None:
+        print(f"[tailor] no job with id {job_id!r} in {jobs_path}")
+        return
+    job = Job.model_validate(rec)
+    path = write_brief(job, out_dir=out_dir)
+    print(f"[tailor] {job.title} @ {job.employer}")
+    print(f"[tailor] brief -> {path}")
 
 
 def show_status(
@@ -120,7 +168,7 @@ def show_status(
     queue_path: str = config.QUEUE_JSON,
     apps_path: str | None = None,
 ) -> None:
-    """Print sprint progress from jobs.json + applications.json."""
+    """Print queue progress from jobs.json + applications.json."""
     try:
         raw = json.loads(open(jobs_path).read())
         jobs = [Job.model_validate(r) for r in raw]
@@ -129,20 +177,16 @@ def show_status(
         return
     apps = apply_mod.load_applications(apps_path)
     jobs = apply_mod.merge_applications(jobs, apps)
-    summary = apply_mod.sprint_summary(jobs)
+    summary = apply_mod.queue_summary(jobs)
     counts = summary["counts"]
-    print(f"Sprint status ({summary['days']} days)")
+    print("Apply queue status")
     print(f"  new={counts.get('new', 0)}  queued={counts.get('queued', 0)}  "
           f"applied={counts.get('applied', 0)}  skipped={counts.get('skipped', 0)}  "
           f"rejected={counts.get('rejected', 0)}")
-    for day, items in sorted(summary["byDay"].items(), key=lambda kv: int(kv[0])):
-        done = sum(1 for i in items if i["applyStatus"] == "applied")
-        print(f"  Day {day}: {done}/{len(items)} applied")
-        for item in items:
-            mark = {"applied": "✓", "skipped": "–", "rejected": "×"}.get(
-                item["applyStatus"], "·"
-            )
-            print(f"    {mark} [{item['worthScore']:3d}] {item['title']} @ {item['employer']}")
+    queued = [j for j in jobs if j.apply_status == ApplyStatus.QUEUED]
+    queued.sort(key=lambda j: -j.worth_score)
+    for job in queued[:15]:
+        print(f"    · [{job.worth_score:3d}] {job.title} @ {job.employer}")
     apply_mod.export_queue(jobs, queue_path)
 
 
@@ -172,9 +216,22 @@ def mark_job(
 
 def _enrich(job: Job, first_seen: str) -> Job:
     """Geocode + trust-score + worth-score one extracted job and stamp its id."""
-    loc_text = ", ".join(p for p in (job.city, job.state) if p)
+    # Prefer the raw location label (it can carry a country the city/state
+    # pair cannot express); fall back to rebuilding from parsed fields.
+    loc_text = job.location_label or ", ".join(p for p in (job.city, job.state) if p)
     loc = normalize_location(loc_text)
     state = job.state if job.state in STATE_CENTROIDS else loc["state"]
+    country = job.country or loc["country"]
+
+    lat = job.lat if job.lat is not None else loc["lat"]
+    lng = job.lng if job.lng is not None else loc["lng"]
+    if lat is None and country and country != "US":
+        # Non-US employers pin at their country centroid so the globe can show
+        # them. US jobs without a state stay unpinned — a mid-Kansas dot for
+        # every "United States" remote job would be noise, not information.
+        centroid = COUNTRY_CENTROIDS.get(country)
+        if centroid:
+            lat, lng = centroid
 
     signals = {"redflags": detect_redflags(job.description)}
     trust_score, trust_reasons = score_job(job, signals)
@@ -185,8 +242,9 @@ def _enrich(job: Job, first_seen: str) -> Job:
         # so it must be set before score_worth runs below.
         "category": classify(job.title, job.description),
         "state": state,
-        "lat": job.lat if job.lat is not None else loc["lat"],
-        "lng": job.lng if job.lng is not None else loc["lng"],
+        "country": country,
+        "lat": lat,
+        "lng": lng,
         "remote": job.remote or loc["remote"],
         "first_seen": job.first_seen or first_seen,
         "trust_score": trust_score,
@@ -201,6 +259,9 @@ def _enrich(job: Job, first_seen: str) -> Job:
 
 def main() -> None:
     load_dotenv()
+    # Per-source discovery counts (the funnel) log at INFO — surface them in
+    # the CLI so a refresh explains where its candidates came from.
+    logging.basicConfig(level=logging.INFO, format="%(levelname).1s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(
         prog="gisjobs",
         description="Personal GIS job search client — New England + remote",
@@ -214,9 +275,8 @@ def main() -> None:
         help="Keep all US jobs (skip New England + remote filter)",
     )
 
-    p_sprint = sub.add_parser("sprint", help="Build a 7-day apply queue from current jobs")
-    p_sprint.add_argument("--days", type=int, default=config.SPRINT_DAYS)
-    p_sprint.add_argument("--per-day", type=int, default=config.DEFAULT_APPS_PER_DAY)
+    p_queue = sub.add_parser("queue", help="Rank current jobs into the apply queue")
+    p_queue.add_argument("--cap", type=int, default=config.QUEUE_CAP)
 
     p_mark = sub.add_parser("mark", help="Update apply status for one job id")
     p_mark.add_argument("job_id")
@@ -226,16 +286,24 @@ def main() -> None:
     )
     p_mark.add_argument("--notes", default=None)
 
-    sub.add_parser("status", help="Show sprint progress")
+    p_tailor = sub.add_parser(
+        "tailor", help="Write an R1-R4 tailoring brief for one job id"
+    )
+    p_tailor.add_argument("job_id")
+    p_tailor.add_argument("--out", default="data/tailor")
+
+    sub.add_parser("status", help="Show apply-queue progress")
 
     args = parser.parse_args()
 
     if args.command == "refresh":
         refresh(limit=args.limit, scope=not args.no_scope)
-    elif args.command == "sprint":
-        build_sprint(days=args.days, per_day=args.per_day)
+    elif args.command == "queue":
+        build_queue_cmd(cap=args.cap)
     elif args.command == "mark":
         mark_job(args.job_id, args.status, notes=args.notes)
+    elif args.command == "tailor":
+        tailor_cmd(args.job_id, out_dir=args.out)
     elif args.command == "status":
         show_status()
 

@@ -10,13 +10,16 @@
     "atsVendor": "ashby",
     "city": null,
     "state": null,
-    "lat": null,
-    "lng": null,
+    "country": "DE",
+    "locationLabel": "Mapbox Germany",
+    "lat": 51.1,
+    "lng": 10.4,
     "remote": true,
+    "employmentType": "full_time",
     "salaryMin": null,
     "salaryMax": null,
     "postedDate": "2026-07-14",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
     "description": "Mapbox is the leading real-time location platform for a new generation of location-aware businesses. Mapbox is the only platform that equips organizations with the full set of tools to power the navigation of people, packages, and vehicles everywhere. More than 4 million registered developers have chosen Mapbox because of the platform\u2019s flexibility, security and privacy compliance. Organizations use Mapbox applications, data, SDKs and APIs to create customized and immersive experiences that delight their customers. What We Do The Navigation SDK team builds frameworks and applications that power navigation everywhere. Customers of our SDK include automotive, logistics and consumer apps on Android, iOS and Linux, small and large. Our developers build apps and navigation experiences that top the App Store and Play Store rankings, and we are constantly working together to help them build what\u2019s next, whether that\u2019s an Augmented Reality app, an AI powered experience, a popular consumer app, or an autonomous driving experience. As AI becomes embedded in modern engineering workflows, we value engineers who can thoughtfully integrate AI into design, development, and decision-making. Our interview process will include discussion of how you use AI in your engineering workflow. What You'll Do In this role, you will play a critical part in defining architectural direction, leading technical initiatives, and designing scalable features. Your primary focus will be on developing innovative solutions that integrate multiple Mapbox SDKs (Navigation, Maps, and Search), enabling customer applications to deploy quickly and efficiently. Your responsibilities will include: Defining and Overseeing the implementation of large-scale, cross-functional projects and initiatives. Ensuring quality by driving improvements in our development processes, code quality standards, and best practices across teams Engaging in technical conversations and decisions that affect long-term strategic direction and scalability. Acting as a technical mentor and resource for the team, fostering professional development and knowledge-sharing. In addition, you\u2019ll actively participate in hands-on development work to maintain high-quality standards across our SDKs: Design expressive and user-friendly APIs for developers using our SDKs. Delivering high-quality features in collaboration with peers and cross-functional teams. Implementing improvements to our SDK's functionality and developer experience. Dive into the cross-platform implementations underlying our frameworks to ensure seamless integration and functionality. Debugging, profiling, and optimizing performance issues. What We Believe are Important Traits for This Role Minimum 7+ years of experience with native technologies, such as Kotlin and Java. Demonstrated history of shipping complex Android applications and SDKs. Experience with testing methodologies and frameworks. Focus on usability and great user experience. Desire to build frameworks and developer tools. Desire to learn and to teach. Passion to earn and keep customer trust. Readiness to go deep in the Android stack and navigate AOSP code when needed. Experience debugging and profiling to resolve performance issues is a plus. Familiarity with or a desire to learn more about C++ is a plus. Fluency in English (C1 level minimum) is required for daily stakeholder communication What We Value In addition to our core values , which are not unique to this position and are necessary for Mapbox leaders: We value high-performing creative individuals who dig into problems and opportunities. We believe in individuals being their whole selves at work. We commit to this through supportive health care, parental leave, flexibility for the things that come up in life, and innovating on how we think about supporting our people. We emphasize an environment of teaching and learning to equip employees with the tools needed to be successful in their function and the company. We strongly believe in the value of growing a diverse team and encourage people of all backgrounds, genders, ethnicities, abilities, and sexual orientations to apply. Employment Requirements Employment Type: Full-time Weekly Hours: 40 hours per week Location/Hybrid Policy: Germany, remote By applying for this position, you acknowledge that you have received the Mapbox Non-US Privacy Notice for applicants, which is linked here. Completing this application requires you to provide personal data, such as your name and contact information, which is mandatory for Mapbox to process your application. We are committed to a fair and equitable hiring process. We do not discriminate against any protected class. #LI-Remote",
     "trustScore": 86,
     "trustReasons": [
@@ -39,13 +42,19 @@
         "weight": 3
       }
     ],
-    "worthScore": 81,
+    "worthScore": 76,
     "worthReasons": [
       {
         "code": "remote",
         "label": "Remote (anywhere, including international)",
         "polarity": "pos",
         "weight": 14
+      },
+      {
+        "code": "intl_remote_check",
+        "label": "Non-US employer (DE) \u2014 verify US-remote eligibility",
+        "polarity": "neg",
+        "weight": -5
       },
       {
         "code": "trust_high",
@@ -74,7 +83,6 @@
     ],
     "applyStatus": "queued",
     "appliedAt": null,
-    "sprintDay": 1,
     "notes": null
   },
   {
@@ -88,13 +96,16 @@
     "atsVendor": "greenhouse",
     "city": null,
     "state": null,
+    "country": null,
+    "locationLabel": "Remote",
     "lat": null,
     "lng": null,
     "remote": true,
+    "employmentType": null,
     "salaryMin": null,
     "salaryMax": null,
     "postedDate": "2026-06-01",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
     "description": "About the role Muon Space is seeking a creative and technically rigorous Senior Applied Scientist, Geospatial to join our Mission Innovation team. In this high-impact, \"zero-to-one\" role, you will bridge the gap between scientific first principles and market-ready data products. You will not just be running existing pipelines; you will be the scientific engine and creative force exploring new applications of electro-optical and infrared (EO/IR) geospatial imagery data, developing prototype products, and engaging directly with customers to discover the missions of tomorrow. Operating at the earliest stages of the business lifecycle, you will hypothesize and validate how Muon\u2019s unique EO/IR geospatial imagery datasets can solve critical challenges for defense, intelligence, and commercial end-users. Responsibilities Conduct first-principles scientific and technical analysis to formulate hypotheses for remote sensing electro-optical and infrared imagery data applications and novel use cases. Perform feasibility studies, literature reviews, and trade studies to support development of early-stage mission and data concepts. Analyze and manipulate pixel-level geospatial and spectral datasets to extract unique insights and validate new mission concepts. Develop and generate prototype electro-optical and infrared imagery products and sample intelligence products that demonstrate unique capabilities of Muon\u2019s systems. Support customer discovery and engagement efforts, translating operational pain points and needs into technical requirements and derived data solutions. Collaborate cross-functionally with product management, business development, and engineering teams to identify and develop new markets, products, and technologies. Support creation of technical proposals and white papers that articulate the differentiation and mission utility of Muon\u2019s offerings. Qualifications B.S., M.S., or Ph.D. in Physics, Remote Sensing, Earth Science, Computer Science, Engineering, or a related technical/scientific field. 5+ years of experience in geospatial research, analysis, and imagery data product development. Strong foundation in scientific first principles, including geospatial imagery analysis, spectral science, optical systems, and physics-based remote sensing. Background in infrared, multispectral, hyperspectral, or similar remote sensing phenomenologies Demonstrated proficiency in programming (e.g., Python, MATLAB, Julia) for advanced image processing and geospatial analysis. Proven experience working directly with geospatial tools and manipulating raw, pixel-level data. Strategic and creative mindset with the ability to reason through novel, ambiguous problems without established \"cookbooks\". Excellent written and verbal communication skills, with the ability to distill complex scientific concepts for diverse audiences. Strong collaborative skills for working across disciplines like data engineering, satellite operations, and mission architecture. Active security clearance or a willingness to obtain one for national security mission support. Nice-to-have Skills Experience working with IC/DoW missions and end-users on the application of geospatial intelligence (GEOINT) products. Familiarity with early-stage business development and discovery processes. Experience with experimental AI/ML frameworks applied to remote sensing datasets. Familiarity with space systems development, especially satellite remote sensing. Salary The salary range for this role is $123,000 - $176,000 plus a competitive equity grant and comprehensive benefits package. Final compensation will be based on skills, qualifications, experience, and geographic location as assessed during the interview process About Muon Space Founded in 2021, Muon Space is an end-to-end Space Systems Provider that designs, builds, and operates LEO satellite constellations delivering mission-critical data. Our revolutionary, integrated technology stack enables customers to optimize every dimension of their missions for faster time-to-orbit and superior constellation remote sensing performance. Our state-of-the-art facility in the heart of Silicon Valley is optimized for manufacturing spacecraft and rapid, flexible payload integration at scale. From climate monitoring to national security, Muon Space is dedicated to delivering Earth Intelligence for a safer and more resilient world. Taking Care of Our Team At Muon salary is only part of our total compensation package. In addition to salary, full-time employees receive equity compensation as well as benefits including medical, dental, and vision insurance, a 401k retirement plan, short & long term disability and life insurance. We also offer three weeks paid vacation for new employees, along with 12 paid holidays, unlimited sick time and paid parental leave. Our mission embraces the entire planet and we believe our team should too. Muon is dedicated to creating a diverse and dynamic company and workforce. We believe in equal employment opportunity regardless of race, color, ancestry, religion, sex, age, national origin, citizenship, sexual orientation, marital status, disability, or gender identity. We value diversity in the workplace, and that starts with our applicants. We encourage you to apply, even if you don't check all the boxes, and we look forward to reviewing your application! In addition, if you need a reasonable accommodation as part of your application for employment or interviews with us, please let us know. ITAR/EAR Requirements This position requires access to export controlled information. To conform to U.S. Government export regulations applicable to that information, applicant must either be (A) a U.S. person, defined as a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (green card holder), (iii) refugee under 8 U.S.C. \u00a7 1157, or (iv) asylee under 8 U.S.C. \u00a7 1158, (B) eligible to access the export controlled information without a required export authorization, or (C) eligible and reasonably likely to obtain the required export authorization from the applicable U.S. government agency. The Company may, for legitimate business reasons, decline to pursue any export licensing process.",
     "trustScore": 83,
     "trustReasons": [
@@ -146,7 +157,142 @@
     ],
     "applyStatus": "queued",
     "appliedAt": null,
-    "sprintDay": 2,
+    "notes": null
+  },
+  {
+    "id": "386e37af7ae8",
+    "title": "Senior Technical Architect, Data Engineering",
+    "employer": "Slingshot Aerospace",
+    "category": "data_analytics",
+    "sourceUrl": "https://job-boards.greenhouse.io/slingshotaerospace/jobs/5996935004?gh_jid=5996935004",
+    "canonicalUrl": "https://job-boards.greenhouse.io/slingshotaerospace/jobs/5996935004?gh_jid=5996935004",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "country": null,
+    "locationLabel": "Remote",
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "employmentType": null,
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-05-28",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Meet Slingshot At Slingshot Aerospace, we're on a mission to make space safer and more secure for everyone. Our work directly impacts global security, disaster response, climate monitoring, and the critical infrastructure that connects our world. We're a team of builders, thinkers, and problem-solvers who believe that the next generation of space operations will be powered by better data and smarter software. We move fast, we're not afraid to fail, and we believe the best ideas can come from anywhere\u2014whether you're in engineering, sales, product, or operations. If you want to work on something that truly matters, with people who care deeply about the impact we're making and help shape the future of an industry that's just getting started, you're in the right place. What You'll Be Launching Seeking a Technical Architect to lead the design and implementation of secure, scalable, and high\u2011performance data processing platforms. This role (Washington DC\u2013Baltimore area) requires deep expertise in Python, FastAPI, distributed event\u2011driven architectures, MongoDB, and at least one in\u2011memory data store such as Redis. The architect will own system design, standards, and production\u2011grade delivery across ingestion, transformation, streaming, and service layers while enforcing Secure SDLC practices. Much of the work is remote however some onsite visits will be required within the DC area to a SCIF. Ideal candidates live in the DC-Baltimore area and have an Active Top Security Clearance with SCI Eligibility. About the Team This is a net-new opportunity to join a small senior team building scalable Python/FastAPI microservices, streaming pipelines, and AI-enabled workflows using technologies like Kafka, MongoDB, Redis, Kubernetes, and AWS GovCloud. The role offers direct influence over architecture, engineering standards, and platform strategy in a highly secure, high-impact environment. Experience with distributed systems, RAG pipelines, and modern cloud-native development is strongly preferred. Your Mission (Should you choose to accept it) Architect and implement Python\u2011based ETL frameworks, orchestration layers, and high\u2011throughput data pipelines. Design and optimize real\u2011time event\u2011driven streaming systems using Kafka and/or RabbitMQ. Build and scale FastAPI\u2011based microservices with strong focus on performance, security, and observability. Lead MongoDB data modeling, indexing strategies, aggregation pipelines, and performance tuning. Architect caching, session management, and high\u2011speed data access layers using Redis or similar memory\u2011based databases. Apply Secure SDLC principles across architecture, coding, CI/CD, and deployment workflows. Lead architecture reviews and define engineering standards for distributed systems. Diagnose and resolve complex system, data, and performance issues in production environments. Drive containerization, Kubernetes\u2011native deployment patterns, and AWS cloud integration. Pre-flight Checklist Expert\u2011level Python experience across ETL systems, microservices, and distributed data processing. Strong FastAPI design and implementation experience. Deep, production-level experience with Kafka and/or RabbitMQ. Mandatory MongoDB expertise: schema design, indexing, aggregation, sharding/replication. Experience with at least one memory\u2011based database (Redis strongly preferred). Strong Linux proficiency and experience with Docker/Kubernetes. Demonstrated ability to debug complex distributed or high\u2011scale systems. Implement Agentic AI workflows using LangChain and Crew AI. Hands\u2011on AWS experience across compute, data, networking, and security services. Proven application of Secure SDLC principles and secure architecture patterns. Bachelor\u2019s or advanced degree in CS, Engineering, or related field. Bonus Cargo Space industry data familiarity is a plus. Current and Active Top Security Clearance with SCI Eligibility strongly preferred Location: Washington DC-Baltimore Area* * Much of the work is remote however some onsite visits will be required within the DC area to a SCIF. Ideal candidates live in the DC-Baltimore area. Compensation: $175k - 250k, Equity and Benefits US-based Candidates: we are currently only able to hire residents of the following U.S. states: AL, AZ, CA, CO, DC, FL, GA, HI, IL, IN, KS, MA, MD, MI, MN, MO, MT, NC, NJ, NM, NV, NY, OH, OK, OR, RI, TN, TX, UT, VA, WA, WI, WV We are unable to consider candidates residing in other U.S. states at this time. Internationally-based Candidates: we are currently only able to hire residents of the following locations: United Kingdom. We are unable to consider candidates residing in other countries at this time. Equity, Diversity & Inclusion are key to our success. We are an Equal Opportunity Employer and our employees are people with different strengths, experiences, and backgrounds, who share a passion for creating a safer, more connected world. Diversity not only includes race and gender identity, but also national origin, citizenship, sex, color, veteran status, disability, genetic information, or any other protected characteristic that is part of one\u2019s identity. All of our employees\u2019 points of view are key to our success, and we embrace individuality.",
+    "trustScore": 83,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 72,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (83)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "data_lane",
+        "label": "Data analytics lane (active, R3)",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "notes": null
+  },
+  {
+    "id": "f6f9bbaf1822",
+    "title": "Machine Learning Engineer",
+    "employer": "Vannevar Labs",
+    "category": "data_analytics",
+    "sourceUrl": "https://job-boards.greenhouse.io/vannevarlabs/jobs/5045652007",
+    "canonicalUrl": "https://job-boards.greenhouse.io/vannevarlabs/jobs/5045652007",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "country": null,
+    "locationLabel": "Remote",
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "employmentType": null,
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-04-13",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Vannevar is a defense technology company building AI to deter our adversaries. In the 21st century, conflict moves at algorithmic speed and foresight equals firepower. Our agentic AI is purpose-built to compete with China\u2014from cross-Strait conflict to gray zone coercion. Trained on the most mission-relevant datasets in defense, our technology models adversary behavior, simulates campaigns, and recommends the best course of action to decision makers. Our AI systems are some of the most trusted in the industry and actively used on the front lines of the Indo-Pacific to keep the peace and save lives. Exceptional technology starts with exceptional people. Vannevar is a small agile team combining world-class engineers with veteran strategists who bring deep expertise in defense and tradecraft. We\u2019re building a company defined by mission impact, user empathy, and disciplined growth. In just three years, we grew from $3M to $80M in ARR, achieved early profitability, and reached unicorn status\u2014proving that disruption doesn\u2019t require an ego, and staying power doesn\u2019t mean standing still. About the Role Machine learning is core to Vannevar's enrichment capabilities, powering intelligent data extraction, classification, and augmentation at scale. Our ML team builds the services and infrastructure that enable products across Vannevar to leverage state-of-the-art models for mission-critical enrichment workflows. We own the end-to-end ML platform, from training and fine-tuning models to deploying high-performance inference services, and we operate these capabilities in demanding production environments. You will be a technical leader driving the development of scalable ML services for enrichment. You'll work across the full ML lifecycle, from experimenting with and training models using frameworks like PyTorch, TensorFlow, and Hugging Face, to deploying optimized inference services using ONNX, vLLM, and other deployment libraries. You'll partner with product teams to understand enrichment requirements, architect robust ML pipelines that handle large-scale data processing, and ensure our services meet strict performance and reliability standards in production. What you'll do Design and build scalable ML services for enrichment workflows, including model training pipelines and high-performance inference APIs Deploy and optimize models using modern inference libraries and frameworks (ONNX, vLLM, TensorRT, etc.) to achieve low-latency, high-throughput performance Collaborate with software engineers and product teams to define data requirements, feature engineering strategies, and model evaluation metrics Build robust monitoring, observability, and evaluation systems to ensure model quality and service reliability in production Stay current with emerging ML techniques, tools, and best practices, particularly in areas like model optimization, efficient inference, and large-scale data processing What we look for 5+ years of experience building and deploying machine learning systems in production environments Strong proficiency with model deployment technologies (Kubernetes, Ray, etc.) and inference libraries (ONNX, vLLM, TensorRT, or similar). Proficiency with model training frameworks (PyTorch, TensorFlow, Jax) You've successfully designed and scaled ML services that process large volumes of data and serve predictions with strict latency and throughput requirements Experience with the full ML lifecycle, including data preprocessing, feature engineering, model training, evaluation, deployment, and monitoring Solid software engineering skills, including experience with distributed systems, APIs, and cloud infrastructure You have a passion for building reliable, performant ML systems and understand how they create value for end users U.S. Person status is required as this position will require the ability to access U.S only data systems What we offer Competitive Salary The salary range for this position is $150,000 - $215,000 + equity Within the range, individual pay is determined by experience, relevant education, and/or training. Comprehensive Benefits We\u2019re proud to offer competitive benefits that support our employees. Some key highlights of our benefits package include: Health, dental, and vision insurance Remote friendly with WeWork access Unlimited PTO, shared downtime during the federal holiday calendar, and company-wide off time at the end of each year 401(k) match Lifestyle & wellbeing stipends Salary top-up during military reserve duty Fully paid parental leave Child and pet care reimbursement during travel Vannevar is an equal opportunity employer, and qualified applicants will receive consideration for employment without regard to race, color, religion, sex, sexual orientation, gender perception or identity, national origin, age, marital status, protected veteran status, or disability status. We encourage candidates from all backgrounds to apply, even if you don't feel like you're a perfect fit. If you're passionate about contributing to our mission, we'd love to hear from you! IMPORTANT NOTICE We are committed to protecting the privacy of all applicants. Official emails from the company will come from an @vannevarlabs.com domain. Under no circumstances will a legitimate representative from our company contact you to request passwords, financial information, or other sensitive personal data. Please be vigilant of potential scams.",
+    "trustScore": 83,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 72,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (83)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "data_lane",
+        "label": "Data analytics lane (active, R3)",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
     "notes": null
   },
   {
@@ -160,14 +306,183 @@
     "atsVendor": "ashby",
     "city": null,
     "state": null,
-    "lat": null,
-    "lng": null,
+    "country": "GB",
+    "locationLabel": "London",
+    "lat": 51.5074,
+    "lng": -0.1278,
     "remote": true,
+    "employmentType": "full_time",
     "salaryMin": null,
     "salaryMax": null,
     "postedDate": "2026-07-10",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
     "description": "What is Sylvera anyway? \u200d\ud83d\udc69\u200d\ud83d\udc68\ud83c\udf33 Sylvera helps organisations make confident decisions in carbon and commodity markets. We independently assess the quality of carbon projects, track market pricing and supply signals, and provide geospatial and carbon intensity data \u2014 giving our clients the clarity they need to invest in real climate action. We're a team of 130+ scientists, engineers, and market experts based across London, New York, S\u00e3o Paulo, Singapore, and Tokyo. Our work spans market intelligence, geospatial analytics, multi-scale lidar research, and policy analysis. We partner with governments and policymakers to raise the bar for transparency and rigour across carbon markets. Backed by over $96 million from investors including Fidelity, Balderton Capital, Index Ventures, and Insight Partners, we're trusted by Fortune 500 companies, major financial institutions, and governments worldwide. If you care about climate, enjoy solving hard problems, and want to work with people who take the mission seriously \u2014 we'd love to hear from you. What will I be doing? \u200d\u200d\ud83d\udc69\u200d\ud83d\udcbb\ud83d\udc68\u200d\ud83d\udcbb Sylvera's Field Data Science team is pioneering new approaches to forest carbon measurement. Traditional methods rely on allometric equations\u2014statistical models that estimate carbon storage based on tree measurements\u2014but these can introduce significant uncertainties. Our team has developed innovative multi-scale lidar methods using cutting-edge terrestrial, drone, and airborne laser scanning technology to directly measure forest carbon, eliminating dependence on these conventional estimation models. Our dedicated field team collects these data across diverse forest ecosystems worldwide, building what we believe is one of the most comprehensive and accurate forest carbon datasets available. These unique, globally-sourced reference data enable us to calibrate and validate Earth observations, unlocking delivery of accurate, timely and scalable insights on nature-based carbon projects, supporting better decision-making in the carbon markets. Over the coming year, in collaboration with Scottish Forestry, the IUCN UK Peatland Programme and CivTech (Challenge 10.6), Sylvera will be collecting an unprecedented volume of field data, to enable developers and investors in Woodland Carbon Code and Peatland Code projects to use Earth observation methods for monitoring project outcomes in a timely, accurate, scalable and low-cost manner. We\u2019re therefore looking for a dedicated Lidar Technician to strengthen our multi-scale lidar capabilities. Specific responsibilities will include: Processing of forest lidar data collected by our field team, including co-registration of terrestrial laser scanning (TLS), and pre-processing of airborne laser scanning (ALS) data, using a mix of in-house and manufacturer (RIEGL, Applanix) software. Quality assurance of individual tree segmentation from TLS data. Rigorous, punctual and consistent backup of large lidar datasets, and working together with the lidar scientists, engineers and the field team for fast delivery of high-quality lidar products at scale. Continuously improving our lidar tech; keeping track of developments in science and industry. Supporting day-to-day coordination with external partners, with clear communication and a focus on continuous improvement. Occasional travel to join data collection missions, test new hardware or data acquisition protocols, and train the field team. We\u2019re looking for someone who: \ud83e\udde0\ud83d\udc9a Gets excited to build the most accurate and comprehensive forest carbon maps ever, from multi-scale lidar data collected all across the world, using advanced tech. Has experience working with lidar data from forest ecosystems; particularly with TLS co-registration and ALS pre-processing. Preferably has experience with lidar data collection in forests, automatic tree segmentation and/or quantitative structure modelling. Is proficient with 3D point cloud tools (e.g. CloudCompare), QGIS and has coding experience (ideally Python). Wants to stay up-to-date on new developments in the scientific lidar community. Has strong attention to detail and cares about high quality data processing. Has a good understanding of forest ecology, GIS, and lidar principles. Is willing and able to travel internationally for a couple of weeks on end on occasion. Cares deeply about the climate and ecosystems of the earth. Is a self-starter who thrives in constantly evolving environments, ideally with early-stage experience. We\u2019d like someone highly ambitious, motivated and eager to propel their career forward. We prioritise grit, positivity, and the willingness to get stuck in, and encourage you to apply even if your experience doesn't exactly match this job description Benefits \ud83d\udcb0 - Equity in a rapidly growing startup - Private Health Insurance and Life Assurance - Unlimited annual leave - and encouragement to actually use it! - 4 weeks/year work from anywhere - Access to Mental Health support - Office bar tab once a month - Weekly drinks in the office - Catered lunch once a month in office - Monthly Deliveroo/equivalent allowance once a month Location \ud83c\udf0d London, Old Street. We foster hybrid working and require you to physically attend all 1-2-1, retros and divisional meetings in person. Our Values \ud83d\ude4c Own it: We make new mistakes. We build on the momentum of our wins and reflect on and learn from our failures. Stay curious: We take a growth mindset to our work, our customers, our market and the opportunities ahead of us. Do what\u2019s right - even when it\u2019s hard: We keep our focus on the long-term, even if that means short-term challenges. Collaborate with empathy: Our teams deliver through active collaboration. We invest in each others\u2019 success and make the company stronger in the long-run. Empower Customers - Make extraordinary efforts to exceed our customer expectations. If we\u2019re serving our customers to the fullest, we can help direct more investment into real climate impact. What if you\u2019re a partial fit? \ud83c\udf31 We prioritise grit, positivity, and the willingness to get stuck in, and encourage you to apply even if your experience doesn't exactly match this job description. Equal employment opportunity \ud83c\udf08 Sylvera is an equal opportunity employer: we value diversity. We do not discriminate on the basis of race, religion, colour, national origin, gender, sexual orientation, age, marital status, veteran status, or disability status. AI note-takers \ud83e\udd16 We sometimes use AI note-takers to help us transcribe interview notes, so we can be more present in your interview. If you'd like to opt out of us using automatic transcribers, please note this in the free text field in your application, otherwise we'll take your application as confirmation that you're happy for us to use notetakers (whether added to video calls or in the background).",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 75,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "intl_remote_check",
+        "label": "Non-US employer (GB) \u2014 verify US-remote eligibility",
+        "polarity": "neg",
+        "weight": -5
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (86)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (remote_sensing)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "notes": null
+  },
+  {
+    "id": "08bb4640afe9",
+    "title": "Senior Data Engineer",
+    "employer": "Planet Labs",
+    "category": "data_analytics",
+    "sourceUrl": "https://job-boards.greenhouse.io/planetlabs/jobs/8016466",
+    "canonicalUrl": "https://job-boards.greenhouse.io/planetlabs/jobs/8016466",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": "United States",
+    "state": null,
+    "country": "US",
+    "locationLabel": "United States, Remote",
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "employmentType": null,
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-07-28",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Welcome to Planet. We believe in using space to help life on Earth. Planet designs, builds, and operates the largest constellation of imaging satellites in history. This constellation delivers an unprecedented dataset of empirical information via a revolutionary cloud-based platform to authoritative figures in commercial, environmental, and humanitarian sectors. We are both a space company and data company all rolled into one. Customers and users across the globe use Planet's data to develop new technologies, drive revenue, power research, and solve our world\u2019s toughest obstacles. As we control every component of hardware design, manufacturing, data processing, and software engineering, our office is a truly inspiring mix of experts from a variety of domains. We have a people-centric approach toward culture and community and we strive to iterate in a way that puts our team members first and prepares our company for growth. Join Planet and be a part of our mission to change the way people see the world. Planet is a global company with employees working remotely world wide and joining us from offices in San Francisco, Washington DC, Germany, Austria, Slovenia, and The Netherlands. About the Role: As a Senior Data Engineer (DE) at Planet, you will own, architect and build production, enterprise-scale data ecosystems using modern cloud technologies, to power mission-critical, customer-facing products. You will act as a strategic partner to cross-functional stakeholders, translating complex requirements into robust, scalable solutions. You will build and design data solutions end to end: from high-level architecture and implementation to CI/CD, orchestration automated QA, and seamless integration into production systems. You\u2019ll be a senior member of the Data Team within the Software Engineering organization, which is made up of data scientists, engineers and analysts working on similar tasks across Planet domains. Your scope will focus on the architecture and evolution of data systems supporting our global monitoring products. These products are vital offerings designed to provide persistent, high-cadence monitoring and active intelligence, particularly for our Defence and Intelligence customers. You will collaborate closely with leadership across Product and Engineering to ensure some of our most sophisticated customers have the data required for global security and rapid decision-making. This role is ideal for an expert data engineer looking to lead the evolution of complex systems and deliver transformative technology to the defense sector. The ideal candidate is an independent operator who thrives in a dynamic, global environment and is deeply passionate about Planet\u2019s mission and national security solutions. This is a full-time, hybrid role which will require you to work from our Washington DC or Denver CO office 3 days per week. Impact You'll Own: Architect and oversee robust, high-availability data pipelines while establishing the standards for maintaining, troubleshooting, and optimizing existing ecosystems. Collaborate with global product, commercial and engineering leads and peers to design and execute a long-term data strategy for products in your scope. Drive high-level mentorship, technical design reviews, and architectural integrity across the Data Team while setting standards for code quality. What You Bring: 10+ years of relevant experience in data engineering with a track record of technical leadership. Bachelor\u2019s degree in a relevant field. Expertise in designing and implementing end-to-end data architectures for global-scale, customer-facing solutions, with a focus on data integrity and efficiency. Expert-level proficiency in Python and SQL for complex ETL/ELT pipeline construction, including event-driven data architectures. Proactive, self-starter mindset with the ability to lead problem-solving initiatives in a dynamic, high-stakes environment. Exceptional communication skills, with the ability to translate between technical execution and high-level business requirements. Deep experience in maintaining enterprise-grade, peer-reviewed codebases and advanced CI/CD workflows using GitLab CI, Docker, and Kubernetes. Significant experience with cloud-native architectures (GCP preferred). Experience tuning storage formats such as Parquet to ensure sub-second query performance for consumers. What Makes You Stand Out: Experience using modern data tooling (e.g. dbt) for pipeline inputs to customer-facing production systems. Experience leveraging Infrastructure as Code tooling (e.g. Terraform) to manage cloud architecture. Experience architecting solutions for geospatial datasets. Knowledge of earth observation and/or satellite operation concepts. Application Deadline: October 1, 2026 by 11:59p / 23:59 CET (Central European Time) EAR/ITAR Requirements: This position requires access to export-controlled information, and as such, employment (or hiring of a contractor) is contingent upon the candidate\u2019s ability to access all applicable export-controlled information without additional export licensing being required by the Bureau of Industry and Security and/or the Directorate of Defense Trade Controls. Benefits While Working at Planet: These offerings are dependent on employment type and geographical location, based upon applicable law or company policy. Comprehensive Medical, Dental, and Vision plans Health Savings Account (HSA) with a company contribution Generous Paid Time Off in addition to holidays and company-wide days off 16 Weeks of Paid Parental Leave Wellness Program and Employee Assistance Program (EAP) Home Office Reimbursement Monthly Phone and Internet Reimbursement Tuition Reimbursement and access to LinkedIn Learning Equity Commuter Benefits (if local to an office) Volunteering Paid Time Off Compensation: The US base salary range for this full-time position at the commencement of employment is listed below. Additionally, this role might be eligible for discretionary short-term and long-term incentives (bonus and equity). The final salary range is determined by job related experience, skills and location. The range displays our typical hiring range for new hire salaries in US locations only. Your recruiter can share more about the specific salary range for your preferred location during the hiring process. New York City + California Salary Range $172,200 \u2014 $215,200 USD San Francisco Salary Range $182,900 \u2014 $228,600 USD US National Salary Range $160,600 \u2014 $200,800 USD US National Salary Range $160,600 \u2014 $200,800 USD San Francisco Fair Chance Ordinance Pursuant to the San Francisco Fair Chance Ordinance, we will consider for employment qualified applicants with arrest and conviction records. Why we care so much about Belonging. We\u2019re dedicated to helping the whole Planet, and to do that we must strive to represent all of it within each of our offices and on all of our teams. That\u2019s why Planet is guided by an ultimate north star of Belonging\u2014dreaming big as we approach our ongoing work. If this job intrigues you, but you\u2019re thinking you might not have all the qualifications, please... do apply! At Planet, we are looking for well-rounded people from around the world who can contribute to more ways than just what is listed in this job description. We don\u2019t just fill positions, we aspire to fulfill people\u2019s careers, most excited about folks who are motivated by our underlying humanitarian efforts. We are a few orbits around the sun before we get to where we want to be, so we hope you\u2019re excited to come along for the ride. EEO statement: Planet is committed to building a community where everyone belongs and we invite people from all backgrounds to apply. Planet is an equal opportunity employer, and committed to providing employment opportunities regardless of race, religious creed, color, national origin, ancestry, physical disability, mental disability, medical condition, genetic information, marital status, sex, gender, gender identity, gender expression, pregnancy, childbirth and breastfeeding, age, sexual orientation, military or veteran status, or any other protected classification, in accordance with applicable federal, state, and local laws. Know Your Rights. Accommodations: Planet is an inclusive community and we know that everyone has their own needs. If you have a disability or special need that requires accommodation during the hiring process, please reach out to accommodations@planet.com or contact your recruiter with your request. Your message will be confidential and we will be happy to assist you. Privacy Policy : By clicking \"Apply Now\" at the top of this job posting, I acknowledge that I have read the Planet Data Privacy Notice for California Staff Members and Applicants , and hereby consent to the collection, processing, use, and storage of my personal information as described therein. Privacy Policy (European Applicants): By clicking \"Apply Now\" at the top of this job posting, I acknowledge that I have read the Candidate Privacy Notice GDPR Planet Labs Europe , and hereby consent to the collection, processing, use, and storage of my personal information as described therein. AI in Our Interviewing Process : Planet is committed to providing an exceptional interview experience for all candidates. We currently use Metaview to better focus on candidates and less on trying to capture notes. As such, with the candidate's consent, select interviews may be recorded and include a \"Planet AI Notetaker\" for transcription and summarization purposes. Should an interview involve use of AI interview technologies, the candidate will receive notification and have the ability to opt out both in advance and/or real-time. Opting out will not affect one's candidacy. Candidate AI Policy : Planet embraces Artificial Intelligence (AI) tools, and we encourage its responsible use. We understand that candidates may use various resources, including AI tools, to prepare for interviews and assessments. However, during any live interview stage or when actively completing assessments for this position, the use of AI tools\u2014e.g. Large Language Models (LLMs), deep fake technology, etc.\u2014is strictly prohibited unless explicitly prompted by an interviewer or assessment instructions . If you are unsure about acceptable use, please contact your recruiter for clarification. If an AI tool or similar technology is desired as an accommodation, please contact accommodations@planet.com with your request for assistance. Your message will be confidential, and we will be happy to assist you. Violation of this policy may result in disqualification of your application.",
+    "trustScore": 86,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 78,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (86)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "data_lane",
+        "label": "Data analytics lane (active, R3)",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "notes": null
+  },
+  {
+    "id": "8a6510ea2ce2",
+    "title": "Senior Remote Sensing Data Scientist",
+    "employer": "Muon Space",
+    "category": "remote_sensing",
+    "sourceUrl": "https://job-boards.greenhouse.io/muonspace/jobs/5186094007",
+    "canonicalUrl": "https://job-boards.greenhouse.io/muonspace/jobs/5186094007",
+    "sourceType": "ats",
+    "atsVendor": "greenhouse",
+    "city": null,
+    "state": null,
+    "country": null,
+    "locationLabel": "Remote",
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "employmentType": null,
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-07-13",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "About the role Muon Space is building a family of infrared imaging missions designed for global wildfire detection and monitoring, weather and cloud characterization, and space-based environmental monitoring. Muon's IR Data Products team builds the analytics system that processes the data from our spacecraft's custom multispectral imaging instruments into data products and analytics for diverse end-user stakeholders from these missions. We are seeking a Remote Sensing Data Scientist to join this team with a focus on Orthomosaic Tile products spanning two of Muon's core missions. In the near term, this role will be a key contributor to the development of Orthomosaic Tile products for the FireSat Initial Operating Capability (IOC) constellation \u2014 diving deep into real-world data from a brand new system and writing production-ready code that feeds directly into customer-facing services. In parallel, this role will ramp up on Muon's Space-Based Environmental Monitoring (SBEM) program, leading early product design for the SBEM granule product, authoring technical and customer-facing design documentation, and owning the IR Data team's engagement with SBEM stakeholders. Looking ahead to 2027 and the SBEM launch, this role will serve as the full product owner for the SBEM granule product. This is a high-impact, multi-mission role that sits at the intersection of rigorous Earth observation science and fast-moving product development, and is well-suited for someone who thrives on both deep technical work and cross-functional collaboration. This position can be performed remotely from an approved location. Responsibilities Develop imaging products for end-users from Muon's infrared imaging missions, spanning both the FireSat Initial Operating Capability (IOC) and the Space-Based Environmental Monitoring (SBEM) program Research, design, and implement scalable algorithms for image mosaicking, orthorectification, and radiometric normalization of multispectral infrared imagery. Product owner for critical customer-facing imagery products in the SBEM and FireSat programs. Author and maintain technical and customer-facing design documents for imagery products, ensuring alignment between internal capabilities and external stakeholder requirements. Engage with customer technical stakeholders including Technical Interchange Meetings (TIMs), customer questions, and program meetings Write production-ready code that integrates into customer-facing data product pipelines and operational services. Ensure the scientific quality, quantitative validation, and integrity of Orthomosaic Tile products across both wildfire and SBEM missions. Work cross-functionally with software engineers, calibration scientists, and instrument engineers to design, build, and maintain operational data product services. Learn new topics as needed (e.g., sensor geometry and characterization, georeferencing techniques, wildfire and environmental monitoring applications, cloud-native geospatial data engineering). Qualifications PhD with 3+ years of industry experience; or MS with 6+ years industry experience; or BS +8 years industry experience 5+ years of experience building geospatial data products from remote sensing data Hands-on experience with image mosaicking, orthorectification, or related geospatial image processing techniques Experience working with real-world data from new or novel imaging instruments Familiarity with common geospatial data formats and tools (e.g., Cloud Optimized GeoTIFF, XArray, GDAL) Exceptional skills in Python-based development and analysis Ability to author and clearly communicate technical design documents and product specifications Ability to work with a distributed, interdisciplinary team (scientists, engineers, data support) Ability to thrive in a fast-paced startup environment Preferred Qualifications Experience processing multispectral or infrared satellite imagery Domain expertise in meteorology, weather, environmental remote sensing, or related Earth observation applications Domain expertise in wildfire monitoring Experience supporting satellite mission product development, commissioning, or early operations Track record of delivering operational geospatial data products to external customers Experience as a product owner or technical lead for a data product Familiarity with cloud-native geospatial systems and pipelines (AWS preferred) Experience working with large datasets Salary The salary range for this role is $ 138,000 - $198,000 , plus a competitive equity grant and comprehensive benefits package. Final compensation will be determined based on skills, qualifications, experience, and geographic location as assessed during the interview process. About Muon Space Founded in 2021, Muon Space is an end-to-end Space Systems Provider that designs, builds, and operates LEO satellite constellations delivering mission-critical data. Our revolutionary, integrated technology stack enables customers to optimize every dimension of their missions for faster time-to-orbit and superior constellation remote sensing performance. Our state-of-the-art facility in the heart of Silicon Valley is optimized for manufacturing spacecraft and rapid, flexible payload integration at scale. From climate monitoring to national security, Muon Space is dedicated to delivering Earth Intelligence for a safer and more resilient world. Taking Care of Our Team At Muon salary is only part of our total compensation package. In addition to salary, full-time employees receive equity compensation as well as benefits including medical, dental, and vision insurance, a 401k retirement plan, short & long term disability and life insurance. We also offer three weeks paid vacation for new employees, along with 12 paid holidays, unlimited sick time and paid parental leave. Our mission embraces the entire planet and we believe our team should too. Muon is dedicated to creating a diverse and dynamic company and workforce. We believe in equal employment opportunity regardless of race, color, ancestry, religion, sex, age, national origin, citizenship, sexual orientation, marital status, disability, or gender identity. We value diversity in the workplace, and that starts with our applicants. We encourage you to apply, even if you don't check all the boxes, and we look forward to reviewing your application! In addition, if you need a reasonable accommodation as part of your application for employment or interviews with us, please let us know. ITAR/EAR Requirements This position requires access to export controlled information. To conform to U.S. Government export regulations applicable to that information, applicant must either be (A) a U.S. person, defined as a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (green card holder), (iii) refugee under 8 U.S.C. \u00a7 1157, or (iv) asylee under 8 U.S.C. \u00a7 1158, (B) eligible to access the export controlled information without a required export authorization, or (C) eligible and reasonably likely to obtain the required export authorization from the applicable U.S. government agency. The Company may, for legitimate business reasons, decline to pursue any export licensing process.",
     "trustScore": 86,
     "trustReasons": [
       {
@@ -224,157 +539,6 @@
     ],
     "applyStatus": "queued",
     "appliedAt": null,
-    "sprintDay": 2,
-    "notes": null
-  },
-  {
-    "id": "8a6510ea2ce2",
-    "title": "Senior Remote Sensing Data Scientist",
-    "employer": "Muon Space",
-    "category": "remote_sensing",
-    "sourceUrl": "https://job-boards.greenhouse.io/muonspace/jobs/5186094007",
-    "canonicalUrl": "https://job-boards.greenhouse.io/muonspace/jobs/5186094007",
-    "sourceType": "ats",
-    "atsVendor": "greenhouse",
-    "city": null,
-    "state": null,
-    "lat": null,
-    "lng": null,
-    "remote": true,
-    "salaryMin": null,
-    "salaryMax": null,
-    "postedDate": "2026-07-13",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
-    "description": "About the role Muon Space is building a family of infrared imaging missions designed for global wildfire detection and monitoring, weather and cloud characterization, and space-based environmental monitoring. Muon's IR Data Products team builds the analytics system that processes the data from our spacecraft's custom multispectral imaging instruments into data products and analytics for diverse end-user stakeholders from these missions. We are seeking a Remote Sensing Data Scientist to join this team with a focus on Orthomosaic Tile products spanning two of Muon's core missions. In the near term, this role will be a key contributor to the development of Orthomosaic Tile products for the FireSat Initial Operating Capability (IOC) constellation \u2014 diving deep into real-world data from a brand new system and writing production-ready code that feeds directly into customer-facing services. In parallel, this role will ramp up on Muon's Space-Based Environmental Monitoring (SBEM) program, leading early product design for the SBEM granule product, authoring technical and customer-facing design documentation, and owning the IR Data team's engagement with SBEM stakeholders. Looking ahead to 2027 and the SBEM launch, this role will serve as the full product owner for the SBEM granule product. This is a high-impact, multi-mission role that sits at the intersection of rigorous Earth observation science and fast-moving product development, and is well-suited for someone who thrives on both deep technical work and cross-functional collaboration. This position can be performed remotely from an approved location. Responsibilities Develop imaging products for end-users from Muon's infrared imaging missions, spanning both the FireSat Initial Operating Capability (IOC) and the Space-Based Environmental Monitoring (SBEM) program Research, design, and implement scalable algorithms for image mosaicking, orthorectification, and radiometric normalization of multispectral infrared imagery. Product owner for critical customer-facing imagery products in the SBEM and FireSat programs. Author and maintain technical and customer-facing design documents for imagery products, ensuring alignment between internal capabilities and external stakeholder requirements. Engage with customer technical stakeholders including Technical Interchange Meetings (TIMs), customer questions, and program meetings Write production-ready code that integrates into customer-facing data product pipelines and operational services. Ensure the scientific quality, quantitative validation, and integrity of Orthomosaic Tile products across both wildfire and SBEM missions. Work cross-functionally with software engineers, calibration scientists, and instrument engineers to design, build, and maintain operational data product services. Learn new topics as needed (e.g., sensor geometry and characterization, georeferencing techniques, wildfire and environmental monitoring applications, cloud-native geospatial data engineering). Qualifications PhD with 3+ years of industry experience; or MS with 6+ years industry experience; or BS +8 years industry experience 5+ years of experience building geospatial data products from remote sensing data Hands-on experience with image mosaicking, orthorectification, or related geospatial image processing techniques Experience working with real-world data from new or novel imaging instruments Familiarity with common geospatial data formats and tools (e.g., Cloud Optimized GeoTIFF, XArray, GDAL) Exceptional skills in Python-based development and analysis Ability to author and clearly communicate technical design documents and product specifications Ability to work with a distributed, interdisciplinary team (scientists, engineers, data support) Ability to thrive in a fast-paced startup environment Preferred Qualifications Experience processing multispectral or infrared satellite imagery Domain expertise in meteorology, weather, environmental remote sensing, or related Earth observation applications Domain expertise in wildfire monitoring Experience supporting satellite mission product development, commissioning, or early operations Track record of delivering operational geospatial data products to external customers Experience as a product owner or technical lead for a data product Familiarity with cloud-native geospatial systems and pipelines (AWS preferred) Experience working with large datasets Salary The salary range for this role is $ 138,000 - $198,000 , plus a competitive equity grant and comprehensive benefits package. Final compensation will be determined based on skills, qualifications, experience, and geographic location as assessed during the interview process. About Muon Space Founded in 2021, Muon Space is an end-to-end Space Systems Provider that designs, builds, and operates LEO satellite constellations delivering mission-critical data. Our revolutionary, integrated technology stack enables customers to optimize every dimension of their missions for faster time-to-orbit and superior constellation remote sensing performance. Our state-of-the-art facility in the heart of Silicon Valley is optimized for manufacturing spacecraft and rapid, flexible payload integration at scale. From climate monitoring to national security, Muon Space is dedicated to delivering Earth Intelligence for a safer and more resilient world. Taking Care of Our Team At Muon salary is only part of our total compensation package. In addition to salary, full-time employees receive equity compensation as well as benefits including medical, dental, and vision insurance, a 401k retirement plan, short & long term disability and life insurance. We also offer three weeks paid vacation for new employees, along with 12 paid holidays, unlimited sick time and paid parental leave. Our mission embraces the entire planet and we believe our team should too. Muon is dedicated to creating a diverse and dynamic company and workforce. We believe in equal employment opportunity regardless of race, color, ancestry, religion, sex, age, national origin, citizenship, sexual orientation, marital status, disability, or gender identity. We value diversity in the workplace, and that starts with our applicants. We encourage you to apply, even if you don't check all the boxes, and we look forward to reviewing your application! In addition, if you need a reasonable accommodation as part of your application for employment or interviews with us, please let us know. ITAR/EAR Requirements This position requires access to export controlled information. To conform to U.S. Government export regulations applicable to that information, applicant must either be (A) a U.S. person, defined as a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (green card holder), (iii) refugee under 8 U.S.C. \u00a7 1157, or (iv) asylee under 8 U.S.C. \u00a7 1158, (B) eligible to access the export controlled information without a required export authorization, or (C) eligible and reasonably likely to obtain the required export authorization from the applicable U.S. government agency. The Company may, for legitimate business reasons, decline to pursue any export licensing process.",
-    "trustScore": 86,
-    "trustReasons": [
-      {
-        "code": "verified_source",
-        "label": "Verified on employer site/ATS",
-        "polarity": "pos",
-        "weight": 30
-      },
-      {
-        "code": "detailed",
-        "label": "Substantive job description",
-        "polarity": "pos",
-        "weight": 3
-      },
-      {
-        "code": "recent",
-        "label": "Posted within 30 days",
-        "polarity": "pos",
-        "weight": 3
-      }
-    ],
-    "worthScore": 86,
-    "worthReasons": [
-      {
-        "code": "remote",
-        "label": "Remote (anywhere, including international)",
-        "polarity": "pos",
-        "weight": 14
-      },
-      {
-        "code": "trust_high",
-        "label": "High trust (86)",
-        "polarity": "pos",
-        "weight": 12
-      },
-      {
-        "code": "core_gis",
-        "label": "Core GIS category (remote_sensing)",
-        "polarity": "pos",
-        "weight": 8
-      },
-      {
-        "code": "title_match",
-        "label": "Title matches GIS / geospatial keywords",
-        "polarity": "pos",
-        "weight": 5
-      },
-      {
-        "code": "fresh",
-        "label": "Posted within 21 days",
-        "polarity": "pos",
-        "weight": 6
-      },
-      {
-        "code": "verified",
-        "label": "Verified employer / ATS source",
-        "polarity": "pos",
-        "weight": 6
-      }
-    ],
-    "applyStatus": "queued",
-    "appliedAt": null,
-    "sprintDay": 1,
-    "notes": null
-  },
-  {
-    "id": "3bfa160ff83c",
-    "title": "Machine Learning Engineer III, Routing Cost",
-    "employer": "Mapbox",
-    "category": "geo_dev",
-    "sourceUrl": "https://jobs.ashbyhq.com/mapbox/1177eb0c-bcbf-44c7-874d-fce855570013",
-    "canonicalUrl": "https://jobs.ashbyhq.com/mapbox/1177eb0c-bcbf-44c7-874d-fce855570013",
-    "sourceType": "ats",
-    "atsVendor": "ashby",
-    "city": null,
-    "state": null,
-    "lat": null,
-    "lng": null,
-    "remote": true,
-    "salaryMin": null,
-    "salaryMax": null,
-    "postedDate": "2025-12-02",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
-    "description": "Mapbox is the leading real-time location platform for a new generation of location-aware businesses. Mapbox is the only platform that equips organizations with the full set of tools to power the navigation of people, packages, and vehicles everywhere. More than 4 million registered developers have chosen Mapbox because of the platform\u2019s flexibility, security and privacy compliance. Organizations use Mapbox applications, data, SDKs and APIs to create customized and immersive experiences that delight their customers. What We Do The Navigation team at Mapbox develops and operates web services powering virtually all of Mapbox\u2019s strategic navigation initiatives in consumer, automotive, and logistics verticals. We are a highly multidisciplinary organization, with work spanning distributed systems on AWS to geospatial localization, traffic telemetry, and mapping. Collectively we are revolutionizing in-car experiences with technology to build fast, industry-leading maps and navigation for any vehicle. We\u2019ve launched products such as MapGPT , Mapbox for EV , and we\u2019re enhancing the visual experience of in-vehicle navigation with 3D styling with our new Mapbox Standard through web and mobile SDKs. Mapbox has worked with automotive partners \u2014 including BMW, Toyota, and GM \u2014 to bring the best aspects of mobile app development into in-vehicle navigation and infotainment. Mapbox Blog: Introducing 3D Live Navigation Mapbox Blog: Route Notifications Improve Driver Safety Mapbox Newsroom: AI Features in New Navigation SDK As AI becomes embedded in modern engineering workflows, we value engineers who can thoughtfully integrate AI into design, development, and decision-making. Our interview process will include discussion of how you use AI in your engineering workflow. What You\u2019ll Do As a Machine Learning Engineer III on the Routing Cost team, you will lead the design, development, and delivery of highly trafficked recommendation systems for our routing cost engine. Your technical contributions will include: Lead the engineering team(s) to execute end-to-end feature implementation within the larger navigation organization (~80 engineers). Design and build new ML and data pipelines, as well as optimizing existing ML and data pipelines. Build tools for automated quality assurance and data exploration. Leverage geospatial algorithms to optimize pipelines, as well as creating automated tuning and outlier detection algorithms. Partner with data scientists to make improvements to our models for determining patterns in movement and/or traffic. Mentor colleagues and participate in code and design reviews. Participate in an on-call rotation to ensure our systems remain available to customers 24/7. Team members alternate as the on-call primary responder, which may require immediate response outside normal working hours, including weekends. What We Believe are Important Traits for This Role 8-10+ years of backend and ML experience: Extensive hands-on experience showcasing expertise and a strong track record in the engineering field. Experience with Reinforcement Learning. Technical knowledge: Extensive experience with Python, distributed processing pipelines (Hadoop, Spark, Airflow, Dask), and very large datasets \u2013 statistical analysis, data quality control, optimizing storage. Cloud proficiency: Extensive experience with cloud and infrastructure services, including, as well as deploying and managing infrastructure in cloud environments. Operational excellence: You drive a culture of quality and continuous improvement in your organization. Strong passion for clean code and robust architecture, with a drive to elevate engineering practices and design standards across the team. Ownership & execution: Own the technical vision, lead the strategy and guide the team to execute towards building the future of our routing cost engine. Customer focus: You care deeply about your customers and their problems, and you work tirelessly to innovate on their behalf. Growth mindset: Have the humility to accept mistakes, learn and grow from them. Mentorship: Experience mentoring and leading engineering teams developing skill sets and career growth. Strong written and vocal communication skills: You can talk and write about complex ideas concisely to a wide audience. You are able to lead and resolve org-wide technical discussions and are able to collaborate and include input from cross-functional teams (security, devops, data, compliance and product). Data informed mindset: You believe in the value of data informed decision making and strive to measure things that are not straight forward but essential. You also have the right instincts to make speedy decisions in the absence of perfect & comprehensive data. What We Value In addition to our core values , which are not unique to this position and are necessary for Mapbox leaders: We value high-performing creative individuals who dig into problems and opportunities. We believe in individuals being their whole selves at work. We commit to this through supportive health care, parental leave, flexibility for the things that come up in life, and innovating on how we think about supporting our people. We emphasize an environment of teaching and learning to equip employees with the tools needed to be successful in their function and the company. We strongly believe in the value of growing a diverse team and encourage people of all backgrounds, genders, ethnicities, abilities, and sexual orientations to apply. By applying for this position, you acknowledge that you have received the Mapbox Non-US Privacy Notice for applicants, which is linked here. Completing this application requires you to provide personal data, such as your name and contact information, which is mandatory for Mapbox to process your application. We are committed to a fair and equitable hiring process. We do not discriminate against any protected class. #LI-Remote",
-    "trustScore": 83,
-    "trustReasons": [
-      {
-        "code": "verified_source",
-        "label": "Verified on employer site/ATS",
-        "polarity": "pos",
-        "weight": 30
-      },
-      {
-        "code": "detailed",
-        "label": "Substantive job description",
-        "polarity": "pos",
-        "weight": 3
-      }
-    ],
-    "worthScore": 75,
-    "worthReasons": [
-      {
-        "code": "remote",
-        "label": "Remote (anywhere, including international)",
-        "polarity": "pos",
-        "weight": 14
-      },
-      {
-        "code": "trust_high",
-        "label": "High trust (83)",
-        "polarity": "pos",
-        "weight": 12
-      },
-      {
-        "code": "core_gis",
-        "label": "Core GIS category (geo_dev)",
-        "polarity": "pos",
-        "weight": 8
-      },
-      {
-        "code": "verified",
-        "label": "Verified employer / ATS source",
-        "polarity": "pos",
-        "weight": 6
-      }
-    ],
-    "applyStatus": "queued",
-    "appliedAt": null,
-    "sprintDay": 3,
     "notes": null
   },
   {
@@ -388,13 +552,16 @@
     "atsVendor": "greenhouse",
     "city": null,
     "state": null,
+    "country": null,
+    "locationLabel": "Remote Eligible, US",
     "lat": null,
     "lng": null,
     "remote": true,
+    "employmentType": null,
     "salaryMin": null,
     "salaryMax": null,
     "postedDate": "2026-07-28",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
     "description": "Overview GIS Solution Engineers on our Public Safety team are highly technical, trusted advisors to customers across the National Government team. They inspire customers supporting mission-critical work pushing GIS to new heights. Not only do they create innovative solutions, they talk about solutions in ways that get others excited about the power of GIS technology. Solution Engineers collaborate across Esri and advise customers on their most complex business challenges. Leveraging problem-solving and critical listening skills, they demonstrate the value of GIS finding unique patterns, trends, and understanding. Each day poses new challenges and new discoveries with ArcGIS. At Esri, your ideas and curiosity are celebrated, and a growth mindset isn\u2019t just encouraged \u2013 it\u2019s the standard. Responsibilities Build relationships. Present, demonstrate, and support selling Esri software and solutions as part of the account team. Gain access to technical enterprise-level decision makers and lead technical meetings that drive revenue. Be an expert. Be a technical leader of Esri technology as well as a subject matter expert of Public Safety. Demonstrate your advanced understanding of sales strategies and initiatives to develop complex solutions for Esri\u2019s most strategic customers. Understand an organization\u2019s business structure, associated workflows, third party business systems, and integration points. Share knowledge and coach new team members on best practices. Solve problems . Proactively craft and propose solutions that clarify how GIS brings business value to our customers by addressing the critical challenges they face. Define and deliver complex strategies that align Esri technology with our largest customers\u2019 business needs. Tell our story. Design presentations for technical and non-technical audiences within Esri\u2019s largest customers. Provide configuration guidance and best practices. Present at large conferences and executive engagements. Requirements 5+ years of experience with Esri technology, creating maps, performing spatial analysis, and configuring web applications 3+ years of experience in the Public Safety space Broad knowledge of ArcGIS from an IT context (such as hardware, storage, security, networking, web services, virtualization, cloud computing) Demonstrated experience in technical consulting and conceptual solution design Understanding of sales and business development processes Ability to troubleshoot client issues related to Esri application deployment and system architecture Experience with geodatabases and underlying DBMS technology Knowledge of cloud computing concepts and environments (Microsoft Azure or AWS) Experience integrating software solutions with other business systems including data warehousing, BI, CRM, ERP, and analytics platforms Programming and scripting experience with languages such as Python and JavaScript, Remarkable presentation, interpersonal, and listening skills Ability to travel domestically or internationally 25-50% Bachelor\u2019s degree in geography, computer science, or a related field Applicants must be a US Citizen, undergo a background investigation, and obtain/maintain security clearance eligibility requirements for a Secret, Top Secret (TS), TS/SCI, or TS/SCI with polygraph Recommended Qualifications Experience incorporating real-time information streams with existing GIS data and IT infrastructure Knowledge of digitalization strategies that include mobile, IoT, advanced analytics and data science (AI/ML), and imagery Master\u2019s degree in geography, computer science, or a related field Questions about our interview process? We have answers . #LI-KH3 #LI-ONSITE Total Rewards Esri\u2019s competitive total rewards strategy includes industry-leading health and welfare benefits: medical, dental, vision, basic and supplemental life insurance for employees (and their families), 401(k) and profit-sharing programs, minimum accrual of 80 hours of vacation leave, twelve paid holidays throughout the calendar year, and opportunities for personal and professional growth. Base salary is one component of our total rewards strategy. Compensation decisions and the base range for this role take into account many factors including but not limited to skill sets; experience and training; licensure and certifications; and other business and organizational needs. A reasonable estimate of the base salary range is $98,592 \u2014 $173,576 USD The Company At Esri, diversity is more than just a word on a map. When employees of different experiences, perspectives, backgrounds, and cultures come together, we are more innovative and ultimately a better place to work. We believe in having a diverse workforce that is unified under our mission of creating positive global change. We understand that diversity, equity, and inclusion is not a destination but an ongoing process. We are committed to the continuation of learning, growing, and changing our workplace so every employee can contribute to their life\u2019s best work. Our commitment to these principles extends to the global communities we serve by creating positive change with GIS technology. For more information on Esri\u2019s Racial Equity and Social Justice initiatives, please visit our website here . If you don\u2019t meet all of the preferred qualifications for this position, we encourage you to still apply! Esri is an equal opportunity employer (EOE) and all qualified applicants will receive consideration for employment without regard to race, color, religion, sex, sexual orientation, gender identity, national origin, disability status, protected veteran status, or any other characteristic protected by law. If you need reasonable accommodation for any part of the employment process, please email askcareers@esri.com and let us know the nature of your request and your contact information. Please note that only those inquiries concerning a request for reasonable accommodation will be responded to from this e-mail address. Esri Privacy Esri takes our responsibility to protect your privacy seriously. We are committed to respecting your privacy by providing transparency in how we acquire and use your information, giving you control of your information and preferences, and holding ourselves to the highest national and international standards, including CCPA and GDPR compliance.",
     "trustScore": 86,
     "trustReasons": [
@@ -458,7 +625,160 @@
     ],
     "applyStatus": "queued",
     "appliedAt": null,
-    "sprintDay": 1,
+    "notes": null
+  },
+  {
+    "id": "3bfa160ff83c",
+    "title": "Machine Learning Engineer III, Routing Cost",
+    "employer": "Mapbox",
+    "category": "geo_dev",
+    "sourceUrl": "https://jobs.ashbyhq.com/mapbox/1177eb0c-bcbf-44c7-874d-fce855570013",
+    "canonicalUrl": "https://jobs.ashbyhq.com/mapbox/1177eb0c-bcbf-44c7-874d-fce855570013",
+    "sourceType": "ats",
+    "atsVendor": "ashby",
+    "city": null,
+    "state": null,
+    "country": "DE",
+    "locationLabel": "Mapbox Germany",
+    "lat": 51.1,
+    "lng": 10.4,
+    "remote": true,
+    "employmentType": "full_time",
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2025-12-02",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Mapbox is the leading real-time location platform for a new generation of location-aware businesses. Mapbox is the only platform that equips organizations with the full set of tools to power the navigation of people, packages, and vehicles everywhere. More than 4 million registered developers have chosen Mapbox because of the platform\u2019s flexibility, security and privacy compliance. Organizations use Mapbox applications, data, SDKs and APIs to create customized and immersive experiences that delight their customers. What We Do The Navigation team at Mapbox develops and operates web services powering virtually all of Mapbox\u2019s strategic navigation initiatives in consumer, automotive, and logistics verticals. We are a highly multidisciplinary organization, with work spanning distributed systems on AWS to geospatial localization, traffic telemetry, and mapping. Collectively we are revolutionizing in-car experiences with technology to build fast, industry-leading maps and navigation for any vehicle. We\u2019ve launched products such as MapGPT , Mapbox for EV , and we\u2019re enhancing the visual experience of in-vehicle navigation with 3D styling with our new Mapbox Standard through web and mobile SDKs. Mapbox has worked with automotive partners \u2014 including BMW, Toyota, and GM \u2014 to bring the best aspects of mobile app development into in-vehicle navigation and infotainment. Mapbox Blog: Introducing 3D Live Navigation Mapbox Blog: Route Notifications Improve Driver Safety Mapbox Newsroom: AI Features in New Navigation SDK As AI becomes embedded in modern engineering workflows, we value engineers who can thoughtfully integrate AI into design, development, and decision-making. Our interview process will include discussion of how you use AI in your engineering workflow. What You\u2019ll Do As a Machine Learning Engineer III on the Routing Cost team, you will lead the design, development, and delivery of highly trafficked recommendation systems for our routing cost engine. Your technical contributions will include: Lead the engineering team(s) to execute end-to-end feature implementation within the larger navigation organization (~80 engineers). Design and build new ML and data pipelines, as well as optimizing existing ML and data pipelines. Build tools for automated quality assurance and data exploration. Leverage geospatial algorithms to optimize pipelines, as well as creating automated tuning and outlier detection algorithms. Partner with data scientists to make improvements to our models for determining patterns in movement and/or traffic. Mentor colleagues and participate in code and design reviews. Participate in an on-call rotation to ensure our systems remain available to customers 24/7. Team members alternate as the on-call primary responder, which may require immediate response outside normal working hours, including weekends. What We Believe are Important Traits for This Role 8-10+ years of backend and ML experience: Extensive hands-on experience showcasing expertise and a strong track record in the engineering field. Experience with Reinforcement Learning. Technical knowledge: Extensive experience with Python, distributed processing pipelines (Hadoop, Spark, Airflow, Dask), and very large datasets \u2013 statistical analysis, data quality control, optimizing storage. Cloud proficiency: Extensive experience with cloud and infrastructure services, including, as well as deploying and managing infrastructure in cloud environments. Operational excellence: You drive a culture of quality and continuous improvement in your organization. Strong passion for clean code and robust architecture, with a drive to elevate engineering practices and design standards across the team. Ownership & execution: Own the technical vision, lead the strategy and guide the team to execute towards building the future of our routing cost engine. Customer focus: You care deeply about your customers and their problems, and you work tirelessly to innovate on their behalf. Growth mindset: Have the humility to accept mistakes, learn and grow from them. Mentorship: Experience mentoring and leading engineering teams developing skill sets and career growth. Strong written and vocal communication skills: You can talk and write about complex ideas concisely to a wide audience. You are able to lead and resolve org-wide technical discussions and are able to collaborate and include input from cross-functional teams (security, devops, data, compliance and product). Data informed mindset: You believe in the value of data informed decision making and strive to measure things that are not straight forward but essential. You also have the right instincts to make speedy decisions in the absence of perfect & comprehensive data. What We Value In addition to our core values , which are not unique to this position and are necessary for Mapbox leaders: We value high-performing creative individuals who dig into problems and opportunities. We believe in individuals being their whole selves at work. We commit to this through supportive health care, parental leave, flexibility for the things that come up in life, and innovating on how we think about supporting our people. We emphasize an environment of teaching and learning to equip employees with the tools needed to be successful in their function and the company. We strongly believe in the value of growing a diverse team and encourage people of all backgrounds, genders, ethnicities, abilities, and sexual orientations to apply. By applying for this position, you acknowledge that you have received the Mapbox Non-US Privacy Notice for applicants, which is linked here. Completing this application requires you to provide personal data, such as your name and contact information, which is mandatory for Mapbox to process your application. We are committed to a fair and equitable hiring process. We do not discriminate against any protected class. #LI-Remote",
+    "trustScore": 83,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 70,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "intl_remote_check",
+        "label": "Non-US employer (DE) \u2014 verify US-remote eligibility",
+        "polarity": "neg",
+        "weight": -5
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (83)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (geo_dev)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "notes": null
+  },
+  {
+    "id": "f279190538fd",
+    "title": "Forward Deployed Geospatial Engineer - SAR Intelligence, Portugal",
+    "employer": "ICEYE",
+    "category": "remote_sensing",
+    "sourceUrl": "https://jobs.ashbyhq.com/iceye/7939fd30-429c-4905-b5f1-cea49915ecfd",
+    "canonicalUrl": "https://jobs.ashbyhq.com/iceye/7939fd30-429c-4905-b5f1-cea49915ecfd",
+    "sourceType": "ats",
+    "atsVendor": "ashby",
+    "city": null,
+    "state": null,
+    "country": "PL",
+    "locationLabel": "Warsaw",
+    "lat": 52.2297,
+    "lng": 21.0122,
+    "remote": true,
+    "employmentType": "full_time",
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-07-01",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Role highlights : Role: Forward Deployed Engineer - SAR Intelligence, Greece Department: Forward Deployed Engineering Location: Portugal, (Lisbon) must be based in-country Reports to : VP, Forward Deployed Engineering Working type: Hybrid (On-site at customer locations approx. 50% of time) Must be eligible and able to attain relevant national and NATO security clearances at the highest level Excellent communication skills in English + C2/near-native proficiency in Portuguese The Mission of the Forward Deployed Geospatial Engineer In this role, you will bridge the gap between SAR physics and operational intelligence\u2014ensuring defense and intelligence customers extract maximum tactical value from ICEYE\u2019s satellite imagery. Embedded with intelligence analysts and military operators, you\u2019ll operationalize ICEYE\u2019s ISR Suite, configure automated detection workflows, and translate raw SAR data into actionable intelligence that delivers immediate situational awareness across maritime and land domains. Who are we? ICEYE delivers space-based intelligence, surveillance, and reconnaissance (ISR) capabilities to governments and allied nations. This includes sovereign and turnkey ISR missions leveraging ICEYE's world-leading synthetic aperture radar (SAR) satellite technology, as well as access to data from the world's largest SAR satellite constellation. These capabilities enable partners to detect and respond to critical changes anywhere on Earth with unprecedented speed and accuracy \u2013 day or night and in any weather, supported by ultra high-resolution imagery and high-frequency revisits. As a trusted partner for defense, intelligence, security, and maritime domain awareness, ICEYE's near real-time data creates a tactical advantage for mission-critical operations. ICEYE operates internationally with offices in Finland, Poland, Spain, Japan, the UAE, Greece, Germany, and the US. The company has more than 900 employees, inspired by the shared vision of improving life on Earth by becoming the global source of truth in Earth Observation. Day to day responsibilities: SAR Data Operationalization Train and support intelligence analysts using SAR imagery for tactical missions (maritime, ground, infrastructure). Configure and optimize ICEYE ISR Suite for customer use cases and mission-relevant outputs. QA/validate SAR imagery products to meet operational requirements. Custom Geospatial Workflows Develop Python geospatial automation (GDAL, Rasterio, NumPy) tailored to customer needs. Integrate ICEYE SAR data into customer COP environments (ArcGIS, QGIS, proprietary platforms). Implement automated detection/alerting for priority intelligence requirements (e.g., dark vessels, border anomalies, change detection). Customer Engagement & Training Serve as SAR/geospatial SME for defense and intelligence customers. Deliver training on SAR fundamentals, interpretation, and platform capabilities. Provide embedded, real-time analytical support on watch floors/ops centers during missions. Product Feedback & Innovation Capture operational feedback and translate into actionable product/engineering requirements. Document use cases, methods, and best practices for team reuse. Surface opportunities for new capabilities aligned to mission needs. What we are looking for Must have skills Advanced degree (Master's or PhD) or equivalent experience in Remote Sensing, Geophysics, GIS, Geography, or related technical field. Understanding of Synthetic Aperture Radar (SAR) physics, including polarimetry, interferometry, and imaging modes. Strong programming skills in Python for geospatial and earth observation data processing (GDAL, Rasterio, NumPy, GeoPandas). Hands-on experience analyzing and interpreting satellite imagery for intelligence or operational applications. Proven ability to translate complex technical concepts into actionable insights for non-technical stakeholders. Excellent communication skills in English (written & spoken) with ability to deliver effective training and technical presentations. Willingness to travel 30-50% to customer sites within the region. Nice to have skills Experience working in defense, intelligence, or government operational environments. Familiarity with maritime domain awareness (AIS data, vessel detection, port monitoring). Experience with change detection, object detection, or automated feature extraction from satellite imagery. Knowledge of geospatial data standards and formats (GeoTIFF, COG, GeoJSON, KML). Understanding of military intelligence collection requirements and processes (PIR, CCIRs). Application process Talent Acquisition Interview Take home task Hiring Manager Interview Hiring Team Interview Offer Decision Working at ICEYE At ICEYE, you\u2019ll join a diverse and highly engaged team united by the ambition to make the impossible possible. As a global scale-up, we combine speed and ambition with the opportunity to take real ownership from day one. Your growth, wellbeing, and success are a priority, with continuous professional development, training opportunities, and a culture where collaboration is how we win. How We Work (Our Values) Make the impossible possible: We set ambitious goals and stay calm under pressure. We bring grit, optimism, and ownership when things get hard, and we keep moving until we find a way. Be curious: Go deep, ask questions, listen carefully, and think critically. Understand the \u201cwhy\u201d behind decisions. See the big picture: Stay close to what\u2019s happening across the company so you can make better decisions. Consider how your work affects others. Drive effective teamwork: Create psychological safety, invite different perspectives, and build inclusive teams. There are no bad questions. Act as one team: We win together. We match tasks to the right owner and stay agile as priorities shift. Have fun: What we do matters\u2014and it should be enjoyable. Celebrate progress, take pride in results, and share the wins. Benefits Our benefits are designed to support your health and wellbeing\u2014at work and beyond. We keep improving them based on employee feedback, and offerings vary by location. Talent Acquisition will confirm what applies for this role and location during the process. Our commitment to Diversity, Equity and Inclusion We want ICEYE to be a place where people can be themselves and do great work. Different backgrounds and perspectives make us stronger, which is why we work to create an environment where people feel included, respected, and able to speak up. Whatever your background, we want you to bring your authentic self to the table. We\u2019re committed to fair, inclusive hiring and equal opportunity. Everyone is welcome to apply. If you need any adjustments or support during the recruitment process, tell us\u2014we\u2019ll do our best to help. Apply now to start your ICEYE journey, and help us continue to make the impossible possible together. Read more about ICEYE and working with us at iceye.com",
+    "trustScore": 83,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 75,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "intl_remote_check",
+        "label": "Non-US employer (PL) \u2014 verify US-remote eligibility",
+        "polarity": "neg",
+        "weight": -5
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (83)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (remote_sensing)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "title_match",
+        "label": "Title matches GIS / geospatial keywords",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
     "notes": null
   },
   {
@@ -472,13 +792,16 @@
     "atsVendor": "ashby",
     "city": null,
     "state": null,
+    "country": null,
+    "locationLabel": "Mapbox Minsk",
     "lat": null,
     "lng": null,
     "remote": true,
+    "employmentType": "full_time",
     "salaryMin": null,
     "salaryMax": null,
     "postedDate": "2026-01-23",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
     "description": "Mapbox is the leading real-time location platform for a new generation of location-aware businesses. Mapbox is the only platform that equips organizations with the full set of tools to power the navigation of people, packages, and vehicles everywhere. More than 4 million registered developers have chosen Mapbox because of the platform\u2019s flexibility, security and privacy compliance. Organizations use Mapbox applications, data, SDKs and APIs to create customized and immersive experiences that delight their customers. What You'll Do You will review large volumes of data, create various content for our map, navigation services and products; You will detect and mark different objects on satellite images according to needed requirements; You will analyze, fix and enrich large volumes of data (e.g. up to several tens of roads kilometers per week); You will make cartographic edits or contribute to enrichment of map data by using specialized tools. What We Believe are Important Traits for This Role Proficiency in English, ability to communicate clearly in written and verbal communication, read and write documentation (A2+ and above). Please, indicate the level of English proficiency in your CV; Ability to execute monotonous work in large volumes on a high level of personal efficiency; Ability to stay focused on a repetitive work during a working day, keeping high quality and accuracy of data processing; Presence of logic, ability to reason and act independently; Analytical mindset and ability to identify common patterns in large volumes of information; Resistant to stress in a rapidly changing situation; A quick learner, ability to switch between projects with different workflow or instructions, multi-tasking; Ability to work in a team and high communicative skills; Ability to work from the office for the first three months during the probation period, visit the office for team sprints periodically. Welcomed General knowledge of traffic rules for qualitative analysis of traffic situations and modeling driver behavior or use-cases (ideally, driving license or completed driving school); Understanding OpenStreetMap service and an interest in cartography (if you have an account with OSM edits, please, specify in your CV); Experience working in GIS, cartography or geodesy; Experience working in IT-sphere or completed IT-courses for understanding communication culture and processes in high-technology international company; Interest in developing their skills and expanding their competencies within the working domain. What We Value In addition to our core values , which are not unique to this position and are necessary for Mapbox leaders: We value high-performing creative individuals who dig into problems and opportunities. We believe in individuals being their whole selves at work. We commit to this through supportive health care, parental leave, flexibility for the things that come up in life, and innovating on how we think about supporting our people. We emphasize an environment of teaching and learning to equip employees with the tools needed to be successful in their function and the company. We strongly believe in the value of growing a diverse team and encourage people of all backgrounds, genders, ethnicities, abilities, and sexual orientations to apply. By applying for this position, you acknowledge that you have received the Mapbox Non-US Privacy Notice for applicants, which is linked here. Completing this application requires you to provide personal data, such as your name and contact information, which is mandatory for Mapbox to process your application. We are committed to a fair and equitable hiring process. We do not discriminate against any protected class. #LI-Remote",
     "trustScore": 83,
     "trustReasons": [
@@ -524,28 +847,30 @@
     ],
     "applyStatus": "queued",
     "appliedAt": null,
-    "sprintDay": 3,
     "notes": null
   },
   {
-    "id": "f279190538fd",
-    "title": "Forward Deployed Geospatial Engineer - SAR Intelligence, Portugal",
-    "employer": "ICEYE",
-    "category": "remote_sensing",
-    "sourceUrl": "https://jobs.ashbyhq.com/iceye/7939fd30-429c-4905-b5f1-cea49915ecfd",
-    "canonicalUrl": "https://jobs.ashbyhq.com/iceye/7939fd30-429c-4905-b5f1-cea49915ecfd",
+    "id": "fcdaec320aa5",
+    "title": "Senior/Lead Software Data Engineer (Roads Team)",
+    "employer": "Mapbox",
+    "category": "data_analytics",
+    "sourceUrl": "https://jobs.ashbyhq.com/mapbox/7ff763e7-5a55-4bed-9afe-eacd9833b39a",
+    "canonicalUrl": "https://jobs.ashbyhq.com/mapbox/7ff763e7-5a55-4bed-9afe-eacd9833b39a",
     "sourceType": "ats",
     "atsVendor": "ashby",
     "city": null,
     "state": null,
+    "country": null,
+    "locationLabel": "Mapbox Helsinki",
     "lat": null,
     "lng": null,
     "remote": true,
+    "employmentType": "full_time",
     "salaryMin": null,
     "salaryMax": null,
-    "postedDate": "2026-07-01",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
-    "description": "Role highlights : Role: Forward Deployed Engineer - SAR Intelligence, Greece Department: Forward Deployed Engineering Location: Portugal, (Lisbon) must be based in-country Reports to : VP, Forward Deployed Engineering Working type: Hybrid (On-site at customer locations approx. 50% of time) Must be eligible and able to attain relevant national and NATO security clearances at the highest level Excellent communication skills in English + C2/near-native proficiency in Portuguese The Mission of the Forward Deployed Geospatial Engineer In this role, you will bridge the gap between SAR physics and operational intelligence\u2014ensuring defense and intelligence customers extract maximum tactical value from ICEYE\u2019s satellite imagery. Embedded with intelligence analysts and military operators, you\u2019ll operationalize ICEYE\u2019s ISR Suite, configure automated detection workflows, and translate raw SAR data into actionable intelligence that delivers immediate situational awareness across maritime and land domains. Who are we? ICEYE delivers space-based intelligence, surveillance, and reconnaissance (ISR) capabilities to governments and allied nations. This includes sovereign and turnkey ISR missions leveraging ICEYE's world-leading synthetic aperture radar (SAR) satellite technology, as well as access to data from the world's largest SAR satellite constellation. These capabilities enable partners to detect and respond to critical changes anywhere on Earth with unprecedented speed and accuracy \u2013 day or night and in any weather, supported by ultra high-resolution imagery and high-frequency revisits. As a trusted partner for defense, intelligence, security, and maritime domain awareness, ICEYE's near real-time data creates a tactical advantage for mission-critical operations. ICEYE operates internationally with offices in Finland, Poland, Spain, Japan, the UAE, Greece, Germany, and the US. The company has more than 900 employees, inspired by the shared vision of improving life on Earth by becoming the global source of truth in Earth Observation. Day to day responsibilities: SAR Data Operationalization Train and support intelligence analysts using SAR imagery for tactical missions (maritime, ground, infrastructure). Configure and optimize ICEYE ISR Suite for customer use cases and mission-relevant outputs. QA/validate SAR imagery products to meet operational requirements. Custom Geospatial Workflows Develop Python geospatial automation (GDAL, Rasterio, NumPy) tailored to customer needs. Integrate ICEYE SAR data into customer COP environments (ArcGIS, QGIS, proprietary platforms). Implement automated detection/alerting for priority intelligence requirements (e.g., dark vessels, border anomalies, change detection). Customer Engagement & Training Serve as SAR/geospatial SME for defense and intelligence customers. Deliver training on SAR fundamentals, interpretation, and platform capabilities. Provide embedded, real-time analytical support on watch floors/ops centers during missions. Product Feedback & Innovation Capture operational feedback and translate into actionable product/engineering requirements. Document use cases, methods, and best practices for team reuse. Surface opportunities for new capabilities aligned to mission needs. What we are looking for Must have skills Advanced degree (Master's or PhD) or equivalent experience in Remote Sensing, Geophysics, GIS, Geography, or related technical field. Understanding of Synthetic Aperture Radar (SAR) physics, including polarimetry, interferometry, and imaging modes. Strong programming skills in Python for geospatial and earth observation data processing (GDAL, Rasterio, NumPy, GeoPandas). Hands-on experience analyzing and interpreting satellite imagery for intelligence or operational applications. Proven ability to translate complex technical concepts into actionable insights for non-technical stakeholders. Excellent communication skills in English (written & spoken) with ability to deliver effective training and technical presentations. Willingness to travel 30-50% to customer sites within the region. Nice to have skills Experience working in defense, intelligence, or government operational environments. Familiarity with maritime domain awareness (AIS data, vessel detection, port monitoring). Experience with change detection, object detection, or automated feature extraction from satellite imagery. Knowledge of geospatial data standards and formats (GeoTIFF, COG, GeoJSON, KML). Understanding of military intelligence collection requirements and processes (PIR, CCIRs). Application process Talent Acquisition Interview Take home task Hiring Manager Interview Hiring Team Interview Offer Decision Working at ICEYE At ICEYE, you\u2019ll join a diverse and highly engaged team united by the ambition to make the impossible possible. As a global scale-up, we combine speed and ambition with the opportunity to take real ownership from day one. Your growth, wellbeing, and success are a priority, with continuous professional development, training opportunities, and a culture where collaboration is how we win. How We Work (Our Values) Make the impossible possible: We set ambitious goals and stay calm under pressure. We bring grit, optimism, and ownership when things get hard, and we keep moving until we find a way. Be curious: Go deep, ask questions, listen carefully, and think critically. Understand the \u201cwhy\u201d behind decisions. See the big picture: Stay close to what\u2019s happening across the company so you can make better decisions. Consider how your work affects others. Drive effective teamwork: Create psychological safety, invite different perspectives, and build inclusive teams. There are no bad questions. Act as one team: We win together. We match tasks to the right owner and stay agile as priorities shift. Have fun: What we do matters\u2014and it should be enjoyable. Celebrate progress, take pride in results, and share the wins. Benefits Our benefits are designed to support your health and wellbeing\u2014at work and beyond. We keep improving them based on employee feedback, and offerings vary by location. Talent Acquisition will confirm what applies for this role and location during the process. Our commitment to Diversity, Equity and Inclusion We want ICEYE to be a place where people can be themselves and do great work. Different backgrounds and perspectives make us stronger, which is why we work to create an environment where people feel included, respected, and able to speak up. Whatever your background, we want you to bring your authentic self to the table. We\u2019re committed to fair, inclusive hiring and equal opportunity. Everyone is welcome to apply. If you need any adjustments or support during the recruitment process, tell us\u2014we\u2019ll do our best to help. Apply now to start your ICEYE journey, and help us continue to make the impossible possible together. Read more about ICEYE and working with us at iceye.com",
+    "postedDate": "2026-03-21",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Mapbox is the leading real-time location platform for a new generation of location-aware businesses. Mapbox is the only platform that equips organizations with the full set of tools to power the navigation of people, packages, and vehicles everywhere. More than 4 million registered developers have chosen Mapbox because of the platform\u2019s flexibility, security and privacy compliance. Organizations use Mapbox applications, data, SDKs and APIs to create customized and immersive experiences that delight their customers. What We Do Data forms the foundation of everything we do at Mapbox. It is integral to every product we offer, be it maps, navigation, or search, and it directly benefits our customers. The Mapbox Roads team plays a crucial role in constructing comprehensive global road networks for both visual and navigational purposes. What You'll Do Joining us as a Software Development Engineer, you'll play a key role in one of the aspects of developing software/tech for best-in-class road features, navigation, and high-definition maps. You'll bring your experience and skills to our exciting project within a competent, cross-functional, passionate, and self-organized team. In this role, you will: Take ownership, improve, scale, and iterate on existing data processing pipelines. Design and implement new data processing pipelines. Collect and monitor performance metrics. Play a key role in discussing and implementing security best practices. What We Believe are Important Traits for This Role Good knowledge of at least one programming language (C++, Python, Scala, or Java). Experience with AWS services (S3, EC2, IAM, EMR, Glue, Athena, Kinesis) or any other cloud platform. Comfortable with SQL and have a good understanding of SQL engine basics. Proficient understanding of distributed computing principles. Experience with at least one workflow management tool, such as Airflow, Oozie, or Luigi. Strong analytical thinking and the ability to justify technical decisions. Creative, resourceful, and innovative problem solver. Excellent communication skills in English, both written and spoken. Nice to Have Traits for This Role Prior experience in the mapping, navigation, or automotive industry. Hands-on experience with data processing platforms/frameworks (Spark or other). What We Value In addition to our core values , which are not unique to this position and are necessary for Mapbox leaders: We value high-performing creative individuals who dig into problems and opportunities. We believe in individuals being their whole selves at work. We commit to this through supportive health care, parental leave, flexibility for the things that come up in life, and innovating on how we think about supporting our people. We emphasize an environment of teaching and learning to equip employees with the tools needed to be successful in their function and the company. We strongly believe in the value of growing a diverse team and encourage people of all backgrounds, genders, ethnicities, abilities, and sexual orientations to apply. By applying for this position, you acknowledge that you have received the Mapbox Non-US Privacy Notice for applicants, which is linked here. Completing this application requires you to provide personal data, such as your name and contact information, which is mandatory for Mapbox to process your application. We are committed to a fair and equitable hiring process. We do not discriminate against any protected class. #LI-Remote",
     "trustScore": 83,
     "trustReasons": [
       {
@@ -561,7 +886,7 @@
         "weight": 3
       }
     ],
-    "worthScore": 80,
+    "worthScore": 72,
     "worthReasons": [
       {
         "code": "remote",
@@ -576,14 +901,8 @@
         "weight": 12
       },
       {
-        "code": "core_gis",
-        "label": "Core GIS category (remote_sensing)",
-        "polarity": "pos",
-        "weight": 8
-      },
-      {
-        "code": "title_match",
-        "label": "Title matches GIS / geospatial keywords",
+        "code": "data_lane",
+        "label": "Data analytics lane (active, R3)",
         "polarity": "pos",
         "weight": 5
       },
@@ -596,7 +915,6 @@
     ],
     "applyStatus": "queued",
     "appliedAt": null,
-    "sprintDay": 2,
     "notes": null
   },
   {
@@ -610,13 +928,16 @@
     "atsVendor": "ashby",
     "city": null,
     "state": null,
-    "lat": null,
-    "lng": null,
+    "country": "GB",
+    "locationLabel": "UK",
+    "lat": 54.0,
+    "lng": -2.5,
     "remote": true,
+    "employmentType": "full_time",
     "salaryMin": null,
     "salaryMax": null,
     "postedDate": "2026-06-19",
-    "firstSeen": "2026-08-02T21:41:13.821106+00:00",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
     "description": "Role highlights: UK Geospatial Intelligence Advisor Location: United Kingdom (Hybrid) Department: Mission Sales Reports to: VP Missions UK Employment type: Permanent Workplace model: Hybrid, with highly frequent in-person engagement at customer user sites Employment is subject to applicable security screening Why this role matters: As a UK Geospatial Intelligence Advisor, you\u2019ll bridge the gap between ICEYE\u2019s world-leading SAR satellite capability and the people who use geospatial intelligence at the sharp end of UK defence and national security. You will open doors, build credibility, and ensure the UK\u2019s most important GEOINT users understand what makes ICEYE genuinely different. ICEYE is not the traditional defence prime. ICEYE is a different proposition entirely. We are Europe\u2019s fastest-growing space company, and we are only at the beginning of what we intend to build in the UK. In this role you will be given real autonomy from day one. You will be trusted to make decisions, act on your judgement, and move at pace. Impact here is measured in weeks and months, not years. You will not be waiting for sign-off on every step \u2014 you will be expected to take initiative, own your outcomes, and back yourself. What matters is that you build trust through results, and ICEYE will back you as you do. You will be a key enabler of ICEYE's success across both sovereign mission solutions and commercial data and geospatial intelligence services within the UK defence and intelligence market. Who We Are ICEYE is the world leader in sovereign intelligence from space. We deliver persistent monitoring capabilities to detect and respond to changes in any location on Earth. ICEYE owns the world's largest and most advanced SAR (synthetic aperture radar) satellite constellation. To our customers we provide intelligence with unmatched quality, latency and revisit times, in any weather, day or night. To governments who choose to operate their own constellation we provide this proven capability as a sovereign system. ICEYE-built constellations serve customers in defence and intelligence, environmental monitoring, insurance and emergency management. We enable fast decisions that contribute to a safer future. Founded and headquartered in Finland, ICEYE operates globally with over 1000 employees across Europe, North America, the Middle East, and Asia-Pacific. Your day-to-day responsibilities Build and maintain a trusted network of active and recently retired SAR and GEOINT practitioners across UK defence and intelligence, giving ICEYE direct insight into user needs, priorities, and procurement timelines. Act as ICEYE\u2019s credible voice at the working level \u2014 attending user engagements, demonstrations, and briefings to explain how ICEYE\u2019s SAR capability differs from legacy systems and competitors. Advise internal ICEYE teams (Missions & Data) on how UK military and intelligence users consume SAR imagery, what tradecraft matters, and how to frame ICEYE\u2019s products in language that resonates with analysts and collection managers. Identify and map key decision-influencers at the working and mid-senior level across relevant UK government and military organisations, and support the VP Missions UK and Director Data UK in shaping access and engagement strategies. Plan, host, and lead ICEYE engagements and events with the UK user community \u2014 from technical demonstrations to senior roundtables \u2014 ensuring every interaction builds trust and advances ICEYE\u2019s standing with key audiences. Participate in UK military exercises that incorporate ICEYE capability, representing ICEYE at the operational level and capturing lessons that feed back into product and service development. Identifying opportunities for ICEYE imagery and analytics services. Gather user requirements that shape Data products and analytics offerings. What we\u2019re looking for Must haves: Served at OF-4 or OF-5 level (Squadron Leader / Wing Commander, or Army equivalent such as Major / Lieutenant Colonel) in a UK military or intelligence role, with direct experience working with or as a GEOINT or SAR imagery analyst. Deep, current knowledge of how SAR imagery is collected, processed, and consumed within UK defence and intelligence \u2014 including familiarity with the analytical tradecraft, tasking workflows, and user communities. Holds current UK Security Check (SC) clearance with eligibility and willingness to obtain Developed Vetting (DV). An established personal network within the UK GEOINT and defence intelligence community at the working and mid-senior level \u2014 people who will take your call. The right character for this role: an individual who builds trust and rapport naturally, with the energy and presence to engage effectively across a demanding professional community. Naturally curious, you take the time to understand a customer's problem deeply before seeking to solve it. You are self-starting and comfortable operating without close direction. You bring intellectual honesty, tell it straight, and back it up with professional credibility. References will be taken and matter. Nice to haves: Currently serving as a reservist, or recently transitioned from active duty within the last two years. Familiarity with ICEYE\u2019s SAR satellite products, or experience working with commercial SAR providers. Experience in a business development, advisory, or liaison role interfacing between industry and government. Application Process CV and cover letter screening. Initial call with Talent Acquisition. Technical interview with a geospatial operator. Task presentation - candidates strategy towards UK user Interview with hiring manager. Final decision Working at ICEYE At ICEYE, you\u2019ll join a diverse and highly engaged team united by the ambition to make the impossible possible. As a global scale-up, we combine speed and ambition with the opportunity to take real ownership from day one. Your growth, wellbeing, and success are a priority, with continuous professional development, training opportunities, and a culture where collaboration is how we win. How We Work (Our Values) Make the impossible possible : We set ambitious goals and stay calm under pressure. We bring grit, optimism, and ownership when things get hard, and we keep moving until we find a way. Be curious : Go deep, ask questions, listen carefully, and think critically. Understand the \u201cwhy\u201d behind decisions. See the big picture: Stay close to what\u2019s happening across the company so you can make better decisions. Consider how your work affects others. Drive effective teamwork: Create psychological safety, invite different perspectives, and build inclusive teams. There are no bad questions. Act as one team: We win together. We match tasks to the right owner and stay agile as priorities shift. Have fun : What we do matters\u2014and it should be enjoyable. Celebrate progress, take pride in results, and share the wins. Benefits Our benefits are designed to support your health and wellbeing, at work and beyond. We keep improving them based on employee feedback, and offerings vary by location. Talent Acquisition will confirm what applies for this role and location during the process. We want ICEYE to be a place where people can be themselves and do great work. Different backgrounds and perspectives make us stronger, which is why we work to create an environment where people feel included, respected, and able to speak up. Whatever your background, we want you to bring your authentic self to the table. We\u2019re committed to fair, inclusive hiring and equal opportunity. Everyone is welcome to apply. If you need any adjustments or support during the recruitment process, tell us\u2014we\u2019ll do our best to help. Apply now to start your ICEYE journey, and help us continue to make the impossible possible together. Read more about ICEYE and working with us at iceye.com .",
     "trustScore": 83,
     "trustReasons": [
@@ -633,13 +954,19 @@
         "weight": 3
       }
     ],
-    "worthScore": 80,
+    "worthScore": 75,
     "worthReasons": [
       {
         "code": "remote",
         "label": "Remote (anywhere, including international)",
         "polarity": "pos",
         "weight": 14
+      },
+      {
+        "code": "intl_remote_check",
+        "label": "Non-US employer (GB) \u2014 verify US-remote eligibility",
+        "polarity": "neg",
+        "weight": -5
       },
       {
         "code": "trust_high",
@@ -668,7 +995,228 @@
     ],
     "applyStatus": "queued",
     "appliedAt": null,
-    "sprintDay": 3,
+    "notes": null
+  },
+  {
+    "id": "771021a7a404",
+    "title": "Machine Learning Engineer",
+    "employer": "ICEYE",
+    "category": "data_analytics",
+    "sourceUrl": "https://jobs.ashbyhq.com/iceye/8f7f141e-a48d-409e-96e4-f413afc738f0",
+    "canonicalUrl": "https://jobs.ashbyhq.com/iceye/8f7f141e-a48d-409e-96e4-f413afc738f0",
+    "sourceType": "ats",
+    "atsVendor": "ashby",
+    "city": null,
+    "state": null,
+    "country": "FI",
+    "locationLabel": "Espoo",
+    "lat": 60.2055,
+    "lng": 24.6559,
+    "remote": true,
+    "employmentType": "full_time",
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-07-02",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Role highlights: Machine Learning Engineer Location: Espoo, Finland. Relocation to Finland required Department: Product Engineering Reports to: Geospatial Machine Learning Team Lead Employment type: Permanent Workplace model: Hybrid Employment is subject to applicable security screening (incl. SUPO, where required) Why this role matters: As a Machine Learning Engineer, you\u2019ll turn Earth Observation data into intelligence that helps governments, insurers, and emergency responders make faster, better decisions. You'll build and deploy ML systems that sit at the core of ICEYE's products, with direct impact on what customers can see and act on at global scale. Working in a cross-functional team alongside domain experts, product managers, and software engineers, you'll contribute across the full ML lifecycle, from data pipelines and model development through to deployment and continuous improvement. Who We Are ICEYE is the world leader in sovereign intelligence from space. We deliver persistent monitoring capabilities to detect and respond to changes in any location on Earth. ICEYE owns the world's largest and most advanced SAR (synthetic aperture radar) satellite constellation. To our customers we provide intelligence with unmatched quality, latency and revisit times, in any weather, day or night. To governments who choose to operate their own constellation we provide this proven capability as a sovereign system. ICEYE-built constellations serve customers in defence and intelligence, environmental monitoring, insurance and emergency management. We enable fast decisions that contribute to a safer future. Founded and headquartered in Finland, ICEYE operates globally with over 1000 employees across Europe, North America, the Middle East, and Asia-Pacific. Your day-to-day responsibilities Design, develop, and deploy machine learning models and services for Earth Observation applications Contribute to the development, fine-tuning, evaluation, and operationalization of foundation models and large-scale representation learning approaches Build and maintain scalable ML pipelines for data preparation, training, validation, and inference Work with large-scale Earth Observation datasets, including SAR, optical, and multi-modal sources Collaborate with domain experts and product teams to translate business and customer needs into ML solutions Improve model performance, reliability, and operational efficiency through rigorous evaluation and monitoring Contribute to reusable ML infrastructure, tooling, and shared best practices within the team Support experimentation and rapid prototyping for new product Maintain existing production and deployed systems Contribute to platform and product development efforts, supporting the integration of ML systems into broader engineering and customer-facing products What we\u2019re looking for Must haves: MSc or PhD in Computer Science, Machine Learning, Remote Sensing, Data Science, or a related field, or equivalent practical experience Solid experience developing machine learning models using modern frameworks such as PyTorch or TensorFlow Experience with foundation models, self-supervised learning, representation learning, or large-scale deep learning systems Experience deploying and maintaining machine learning models in production environments Strong software engineering skills in Python and familiarity with modern software development practices Solid understanding of model evaluation, validation, reproducibility, and performance monitoring Experience building reliable data and ML pipelines Nice to haves: Experience with Earth Observation data (SAR, optical, or multi-modal) Familiarity with foundation models for Earth Observation or geospatial applications Experience with MLOps, CI/CD, model registries, and cloud-based ML platforms Knowledge of geospatial data formats and large-scale data processing frameworks Experience with distributed training and large-scale model optimization Experience with near real-time or operational monitoring systems Application Process Recruiter screening Hiring manager interview Technical task Technical panel interview Final interview Working at ICEYE At ICEYE, you\u2019ll join a diverse and highly engaged team united by the ambition to make the impossible possible. As a global scale-up, we combine speed and ambition with the opportunity to take real ownership from day one. Your growth, wellbeing, and success are a priority, with continuous professional development, training opportunities, and a culture where collaboration is how we win. How We Work (Our Values) Make the impossible possible : We set ambitious goals and stay calm under pressure. We bring grit, optimism, and ownership when things get hard, and we keep moving until we find a way. Be curious : Go deep, ask questions, listen carefully, and think critically. Understand the \u201cwhy\u201d behind decisions. See the big picture: Stay close to what\u2019s happening across the company so you can make better decisions. Consider how your work affects others. Drive effective teamwork: Create psychological safety, invite different perspectives, and build inclusive teams. There are no bad questions. Act as one team: We win together. We match tasks to the right owner and stay agile as priorities shift. Have fun : What we do matters\u2014and it should be enjoyable. Celebrate progress, take pride in results, and share the wins. Benefits Our benefits are designed to support your health and wellbeing, at work and beyond. We keep improving them based on employee feedback, and offerings vary by location. Talent Acquisition will confirm what applies for this role and location during the process. Our Commitment to Diversity, Equity, and Inclusion We want ICEYE to be a place where people can be themselves and do great work. Different backgrounds and perspectives make us stronger, which is why we work to create an environment where people feel included, respected, and able to speak up. Whatever your background, we want you to bring your authentic self to the table. We\u2019re committed to fair, inclusive hiring and equal opportunity. Everyone is welcome to apply. If you need any adjustments or support during the recruitment process, tell us\u2014we\u2019ll do our best to help. Apply now to start your ICEYE journey, and help us continue to make the impossible possible together. Read more about ICEYE and working with us at iceye.com .",
+    "trustScore": 83,
+    "trustReasons": [
+      {
+        "code": "verified_source",
+        "label": "Verified on employer site/ATS",
+        "polarity": "pos",
+        "weight": 30
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 67,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "intl_remote_check",
+        "label": "Non-US employer (FI) \u2014 verify US-remote eligibility",
+        "polarity": "neg",
+        "weight": -5
+      },
+      {
+        "code": "trust_high",
+        "label": "High trust (83)",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "data_lane",
+        "label": "Data analytics lane (active, R3)",
+        "polarity": "pos",
+        "weight": 5
+      },
+      {
+        "code": "verified",
+        "label": "Verified employer / ATS source",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "notes": null
+  },
+  {
+    "id": "6845006c727c",
+    "title": "Online Data Analyst Canada (French Language) (C)",
+    "employer": "TELUS Digital",
+    "category": "data_analytics",
+    "sourceUrl": "https://remotive.com/remote-jobs/all-others/online-data-analyst-canada-french-language-c-2091047",
+    "canonicalUrl": "https://remotive.com/remote-jobs/all-others/online-data-analyst-canada-french-language-c-2091047",
+    "sourceType": "board",
+    "atsVendor": null,
+    "city": null,
+    "state": null,
+    "country": "CA",
+    "locationLabel": "Canada",
+    "lat": 56.1,
+    "lng": -106.3,
+    "remote": true,
+    "employmentType": "part_time",
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-07-08",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Are you a detail-oriented individual with a passion for research and a good understanding of national and local geography? This freelance opportunity allows you to work at your own pace and from the comfort of your own home. A Day in the Life of an Online Data Analyst: In this role, you will be working on a project aimed at enhancing the content and quality of digital maps that are used by millions of people worldwide Completing research and evaluation tasks in a web-based environment such as verifying and comparing data, and determining the relevance and accuracy of information. Join us today and be part of a dynamic and innovative team that is making a difference in the world! TELUS Digital AI Community Our global AI Community is a vibrant network of 1 million+ contributors from diverse backgrounds who help our customers collect, enhance, train, translate, and localize content to build better AI models. Become part of our growing community and make an impact supporting the machine learning models of some of the world\u2019s largest brands. Qualification path No previous professional experience is required to apply to this role, however, working on this project will require you to pass the basic requirements and go through a standard assessment process. This is a part-time long-term project and your work will be subject to our standard quality assurance checks during the term of this agreement. Basic Requirements Full Professional Proficiency in French language Being a resident in Canada for the last 5 consecutive years and having familiarity with current and historical business, media, sport, news, social media, and cultural affairs in Canada. Ability to follow guidelines and conduct online research using search engines, online maps, and website information Flexibility to work across a diverse set of task types, including maps, news, audio tasks, and relevance Daily access to a broadband internet connection, computer, and relevant software Assessment In order to be hired into the program, you\u2019ll take an open book qualification exam that will determine your suitability for the position and complete ID verification. Our team will provide you with guidelines and learning materials before your qualification exam. You will be required to complete the exam in a specific timeframe but at your convenience. Equal Opportunity All qualified applicants will receive consideration for a contractual relationship without regard to race, color, religion, sex, sexual orientation, gender identity, national origin, disability, or protected veteran status. At TELUS Digital AI, we are proud to offer equal opportunities and are committed to creating a diverse and inclusive community. All aspects of selection are based on applicants\u2019 qualifications, merits, competence, and performance without regard to any characteristic related to diversity.",
+    "trustScore": 68,
+    "trustReasons": [
+      {
+        "code": "curated_board",
+        "label": "Listed on a curated job board",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 55,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "intl_remote_check",
+        "label": "Non-US employer (CA) \u2014 verify US-remote eligibility",
+        "polarity": "neg",
+        "weight": -5
+      },
+      {
+        "code": "trust_ok",
+        "label": "Acceptable trust (68)",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "data_lane",
+        "label": "Data analytics lane (active, R3)",
+        "polarity": "pos",
+        "weight": 5
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
+    "notes": null
+  },
+  {
+    "id": "953b62f8ec23",
+    "title": "Manager, Customer Success - Commercial Markets",
+    "employer": "Planet Labs Inc.",
+    "category": "remote_sensing",
+    "sourceUrl": "https://jobicy.com/jobs/150028-manager-customer-success-commercial-markets",
+    "canonicalUrl": "https://jobicy.com/jobs/150028-manager-customer-success-commercial-markets",
+    "sourceType": "board",
+    "atsVendor": null,
+    "city": null,
+    "state": null,
+    "country": "US",
+    "locationLabel": "USA",
+    "lat": null,
+    "lng": null,
+    "remote": true,
+    "employmentType": "full_time",
+    "salaryMin": null,
+    "salaryMax": null,
+    "postedDate": "2026-08-01",
+    "firstSeen": "2026-08-03T02:47:16.767430+00:00",
+    "description": "Welcome to Planet. We believe in using space to help life on Earth. Planet designs, builds, and operates the largest constellation of imaging satellites in history. This constellation delivers an unprecedented dataset of empirical information via a revolutionary cloud-based platform to authoritative figures in commercial, environmental, and humanitarian sectors. We are both a space company and data company all rolled into one. Customers and users across the globe use Planet's data to develop new technologies, drive revenue, power research, and solve our world\u2019s toughest obstacles. As we control every component of hardware design, manufacturing, data processing, and software engineering, our office is a truly inspiring mix of experts from a variety of domains. We have a people-centric approach toward culture and community and we strive to iterate in a way that puts our team members first and prepares our company for growth. Join Planet and be a part of our mission to change the way people see the world. Planet is a global company with employees working remotely world wide and joining us from offices in San Francisco, Washington DC, Germany, Austria, Slovenia, and The Netherlands. About the Role: The Manager for Customer Success - Commercial Markets leads a global team of high-touch Customer Success Managers (CSMs) dedicated to accelerating adoption, retention, and expansion across Planet\u2019s key commercial accounts (including agriculture, energy, insurance, finance and enterprise technologies). Reporting to the Global Director of Customer Success, this position oversees daily operations for the commercial portfolio and ensures the team has the strategy and resources needed to deliver measurable business value and ROI. This role serves as a leader and advocate for strategic enterprise customers, acting as a key escalation point for critical account health and commercial growth. You will work in lockstep with Regional Sales Directors, Account Executives, Pre-Sales, and Product leadership to execute a unified commercial strategy. By empowering global commercial enterprises to seamlessly integrate satellite imagery and geospatial analytics into their core business workflows, this role directly drives Planet\u2019s commercial growth and mission. This is a full-time, hybrid role which will require you to work from our San Francisco or Washington D.C. office 3 days per week. Impact You'll Own: Commercial Accountability: You are responsible for regional/segment performance metrics, including Gross Retention, Net Retention (NRR), Net Promoter Score (NPS), account expansion, and team hiring/retention targets. Team Leadership & Coaching: Recruit, mentor, and lead a high-performing team of CSMs (US and Europe based), establishing best practices for high-touch customer engagement and value delivery. Executive Escalation & Account Health: Serve as the senior escalation point for key commercial accounts, navigating complex stakeholder dynamics and turning around at-risk enterprise relationships. Sales Co-Pilot & Growth Partner: Partner closely with Sales Leadership and Account Executives to align account growth strategies, ensuring a unified front during renewals and expansion opportunities. Value Realization & QBRs: Co-lead executive business reviews (EBRs) and establishes clear ROI frameworks to help enterprise clients measure and articulate the business impact of Planet solutions. Data-Driven Success: Analyze customer usage data, product telemetry, and health scores to identify expansion opportunities, mitigate churn risk, and optimize account strategies. Cross-Functional Collaboration: Collaborate with Pre-Sales, Solutions Engineering, and Professional Services to ensure smooth transitions from post-sale implementation to long-term workflow integration. Voice of the Customer: Partner with Product Management to align commercial requirements, feature requests, and industry use cases with Planet\u2019s product roadmap. What You Bring: 4+ years of customer success, account management, or strategic customer-facing experience in enterprise B2B SaaS or technology, with 2+ years in a supervisory or team leadership role. Deep understanding of commercial business models (how enterprise customers generate revenue, measure ROI, and evaluate technology trade-offs). Track record of building and maintaining relationships with C-suite and VP-level stakeholders within complex enterprise organizations. Ability to align internal teams (Sales, Product, Professional Services, Legal) around customer outcomes. Proficiency in using Customer Relationship Management (CRM) and Customer Success (CS) tools (e.g., Salesforce, Gainsight, Zendesk) to manage workflows and report on team metrics. Exceptional verbal and written communication skills in English, with the ability to translate complex technical concepts into clear business value for executive audiences. What Makes You Stand Out: Experience in a field related to Earth Observation, Geographic Information Systems (GIS), or public policy. Familiarity with geospatial solutions, remote sensing, or GIS imagery and how commercial enterprise accounts integrate location intelligence into business processes. Ability to translate customer data into actionable insights. Experience leading organizational change management efforts within large, complex entities. Experience leveraging AI technologies to increase team efficiencies and guide customers to derive automated insights from geospatial data. Deep domain experience in key commercial verticals such as Agriculture, Energy, Insurance, Finance, or Supply Chain. Application Deadline: October 27, 2026 by 11:59p / 23:59 CET (Central European Time) Benefits While Working at Planet: These offerings are dependent on employment type and geographical location, based upon applicable law or company policy. Comprehensive Medical, Dental, and Vision plans Health Savings Account (HSA) with a company contribution Generous Paid Time Off in addition to holidays and company-wide days off 16 Weeks of Paid Parental Leave Wellness Program and Employee Assistance Program (EAP) Home Office Reimbursement Monthly Phone and Internet Reimbursement Tuition Reimbursement and access to LinkedIn Learning Equity Commuter Benefits (if local to an office) Volunteering Paid Time Off Compensation: The US base salary range for this full-time position at the commencement of employment is listed below. Additionally, this role might be eligible for discretionary short-term and long-term incentives (bonus and equity). The final salary range is determined by job related experience, skills and location. The range displays our typical hiring range for new hire salaries in US locations only. Your recruiter can share more about the specific salary range for your preferred location during the hiring process. San Francisco Salary Range $121,840\u2014$152,320 USD US National Salary Range $105,040\u2014$131,280 USD San Francisco Fair Chance Ordinance Pursuant to the San Francisco Fair Chance Ordinance, we will consider for employment qualified applicants with arrest and conviction records. Why we care so much about Belonging. We\u2019re dedicated to helping the whole Planet, and to do that we must strive to represent all of it within each of our offices and on all of our teams. That\u2019s why Planet is guided by an ultimate north star of Belonging\u2014dreaming big as we approach our ongoing work. If this job intrigues you, but you\u2019re thinking you might not have all the qualifications, please... do apply! At Planet, we are looking for well-rounded people from around the world who can contribute to more ways than just what is listed in this job description. We don\u2019t just fill positions, we aspire to fulfill people\u2019s careers, most excited about folks who are motivated by our underlying humanitarian efforts. We are a few orbits around the sun before we get to where we want to be, so we hope you\u2019re excited to come along for the ride. EEO statement: Planet is committed to building a community where everyone belongs and we invite people from all backgrounds to apply. Planet is an equal opportunity employer, and committed to providing employment opportunities regardless of race, religious creed, color, national origin, ancestry, physical disability, mental disability, medical condition, genetic information, marital status, sex, gender, gender identity, gender expression, pregnancy, childbirth and breastfeeding, age, sexual orientation, military or veteran status, or any other protected classification, in accordance with applicable federal, state, and local laws. Know Your Rights. Accommodations: Planet is an inclusive community and we know that everyone has their own needs. If you have a disability or special need that requires accommodation during the hiring process, please reach out to accommodations@planet.com or contact your recruiter with your request. Your message will be confidential and we will be happy to assist you. Privacy Policy : By clicking \"Apply Now\" at the top of this job posting, I acknowledge that I have read the Planet Data Privacy Notice for California Staff Members and Applicants , and hereby consent to the collection, processing, use, and storage of my personal information as described therein. Privacy Policy (European Applicants): By clicking \"Apply Now\" at the top of this job posting, I acknowledge that I have read the Candidate Privacy Notice GDPR Planet Labs Europe , and hereby consent to the collection, processing, use, and storage of my personal information as described therein. AI in Our Interviewing Process : Planet is committed to providing an exceptional interview experience for all candidates. We currently use Metaview to better focus on candidates and less on trying to capture notes. As such, with the candidate's consent, select interviews may be recorded and include a \"Planet AI Notetaker\" for transcription and summarization purposes. Should an interview involve use of AI interview technologies, the candidate will receive notification and have the ability to opt out both in advance and/or real-time. Opting out will not affect one's candidacy. Candidate AI Policy : Planet embraces Artificial Intelligence (AI) tools, and we encourage its responsible use. We understand that candidates may use various resources, including AI tools, to prepare for interviews and assessments. However, during any live interview stage or when actively completing assessments for this position, the use of AI tools\u2014e.g. Large Language Models (LLMs), deep fake technology, etc.\u2014is strictly prohibited unless explicitly prompted by an interviewer or assessment instructions . If you are unsure about acceptable use, please contact your recruiter for clarification. If an AI tool or similar technology is desired as an accommodation, please contact accommodations@planet.com with your request for assistance. Your message will be confidential, and we will be happy to assist you. Violation of this policy may result in disqualification of your application.",
+    "trustScore": 68,
+    "trustReasons": [
+      {
+        "code": "curated_board",
+        "label": "Listed on a curated job board",
+        "polarity": "pos",
+        "weight": 12
+      },
+      {
+        "code": "detailed",
+        "label": "Substantive job description",
+        "polarity": "pos",
+        "weight": 3
+      },
+      {
+        "code": "recent",
+        "label": "Posted within 30 days",
+        "polarity": "pos",
+        "weight": 3
+      }
+    ],
+    "worthScore": 69,
+    "worthReasons": [
+      {
+        "code": "remote",
+        "label": "Remote (anywhere, including international)",
+        "polarity": "pos",
+        "weight": 14
+      },
+      {
+        "code": "trust_ok",
+        "label": "Acceptable trust (68)",
+        "polarity": "pos",
+        "weight": 6
+      },
+      {
+        "code": "core_gis",
+        "label": "Core GIS category (remote_sensing)",
+        "polarity": "pos",
+        "weight": 8
+      },
+      {
+        "code": "fresh",
+        "label": "Posted within 21 days",
+        "polarity": "pos",
+        "weight": 6
+      }
+    ],
+    "applyStatus": "queued",
+    "appliedAt": null,
     "notes": null
   }
 ]

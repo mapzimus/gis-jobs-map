@@ -86,7 +86,17 @@ REMOTE_INTL_QUERIES: list[str] = [
 # 0150 Geography, 1370 Cartography, 1371 Cartographic Technician,
 # 1372 Geodesy/Geophysics, 1373 Land Surveying, plus the broadened lanes:
 # 0020 Community Planning, 1560 Data Science (docs/search-profile.md).
-USAJOBS_SERIES: list[str] = ["0150", "1370", "1371", "1372", "1373", "0020", "1560"]
+USAJOBS_SERIES: list[str] = [
+    "0150", "1370", "1371", "1372", "1373", "0020", "1560",
+    # 0089 Emergency Management — the federal home of the FEMA/ICS lane, and
+    # the series FEMA Region 1 (Boston) hires into.
+    "0089",
+    # 0301 Misc Administration & Program — where a lot of agency "GIS
+    # Coordinator" and analyst roles are actually classified.
+    "0301",
+    # 1301 General Physical Science — USGS/NOAA geospatial work lands here.
+    "1301",
+]
 
 # USAJOBS location names that map to New England (plus nationwide telework).
 USAJOBS_LOCATIONS: list[str] = [
@@ -124,10 +134,20 @@ ADZUNA_QUERIES: list[tuple[str, str, int]] = [
     ("urban planner GIS", "Boston, MA", 100),
     ("transportation planning GIS", "Boston, MA", 100),
     ("remote sensing", "Boston, MA", 120),
+    # Transferable lanes. GIS is the working tool in all of these, and the
+    # titles usually don't say so — which is exactly why a "GIS"-only search
+    # never surfaced them.
+    ("emergency management", "Boston, MA", 100),
+    ("emergency management", "Hartford, CT", 80),
+    ("utility GIS asset management", "Boston, MA", 100),
+    ("outage management distribution", "Boston, MA", 100),
+    ("data analyst", "Salem, MA", 60),
+    ("business analyst", "Salem, MA", 60),
+    ("operations analyst", "Boston, MA", 80),
 ]
 
 # Per-refresh ceiling so a run can't burn the free tier.
-ADZUNA_MAX_QUERIES = 12
+ADZUNA_MAX_QUERIES = 20
 ADZUNA_RESULTS_PER_PAGE = 50
 
 # --- ATS canonical-source detection ------------------------------------------

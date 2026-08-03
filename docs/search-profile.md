@@ -25,7 +25,10 @@ back to this file.**
 | Planning / environmental / transportation | Active-adjacent | New lane: `planning_environment`. Urban/transportation/environmental planner + analyst roles (WSP-planner-type roles, CTPS, MPO work). |
 | AI / full-stack / FDE | Sparse but real | Covered by `geo_dev` + `data_analytics` keywords (ML, engineer). |
 | Cleared GEOINT | **Constrained: MA-local only** | Do NOT chase national cleared roles. MITRE / MIT Lincoln Lab / Draper-type Lexington-area employers only. Intelligence-analyst titles classify under `data_analytics`. |
-| Insurance / risk analyst | **CLOSED** (4 full-interview rejections) | Excluded at the relevance gate: `risk analyst`, `catastrophe`, `underwriting`, `actuarial`. |
+| Emergency management | **Active — own lane** | `emergency_management` category. B.S. Homeland Security (Intelligence Analysis), 10 FEMA ICS certs, Red Cross disaster planning. Covers preparedness, damage assessment, hazard mitigation, continuity, resilience, NG911. Federal home is USAJOBS series **0089** (FEMA Region 1 is in Boston). Recommends variant R1. |
+| Utilities | **Active — own lane** | `utilities` category. Electric/gas/water/sewer/telecom run on spatial network data — outage management, asset management, distribution planning, vegetation management, fiber routing — and rarely say "GIS" in the title. Sector is open; **Eversource the employer is likely closed** (see below). |
+| Business / operations analytics | Active-adjacent | Folded into `data_analytics`: business analyst, operations analyst, reporting/BI, site selection, market/location analytics. Justified by 8 years hotel operations management (P&L, teams, stakeholders) plus current applied-stats work. |
+| Insurance / risk analyst | **CLOSED** (4 full-interview rejections) | Excluded at the relevance gate: `risk analyst`, `catastrophe`, `underwriting`, `actuarial`. Carve-out keeps environmental risk (`flood risk`, `climate risk`) in the planning lane. |
 | WSP (employer) | Effectively closed (4+ rejections) | Not registry-listed. |
 | Eversource (employer) | Likely closed | Not registry-listed. |
 

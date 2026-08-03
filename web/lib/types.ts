@@ -4,7 +4,8 @@
 export type Category =
   | "gis" | "remote_sensing" | "cartography"
   | "surveying" | "spatial_ds" | "geo_dev"
-  | "data_analytics" | "planning_environment" | "other";
+  | "data_analytics" | "planning_environment"
+  | "emergency_management" | "utilities" | "other";
 
 export type SourceType = "employer" | "ats" | "board" | "gov" | "aggregator";
 
@@ -109,6 +110,8 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   geo_dev: "Geo Dev",
   data_analytics: "Data & Analytics",
   planning_environment: "Planning & Env",
+  emergency_management: "Emergency Mgmt",
+  utilities: "Utilities",
   other: "Other",
 };
 

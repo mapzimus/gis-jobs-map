@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 
 from dotenv import load_dotenv
 
+from . import adzuna
 from . import apply as apply_mod
 from . import config
 from .classify import classify
@@ -108,6 +109,21 @@ def refresh(
     apply_mod.export_queue(jobs, queue_path)
     verified = sum(1 for j in jobs if j.canonical_url)
     print(f"[export]   {len(jobs)} jobs ({verified} verified) -> {jobs_path}")
+
+    ne = sum(1 for j in jobs if j.state in config.NEW_ENGLAND_STATES)
+    print(f"[export]   {ne} in New England, {len(jobs) - ne} remote/elsewhere")
+    if adzuna.credentials_rejected():
+        print(
+            "[WARN]     Adzuna REJECTED the credentials — check ADZUNA_APP_ID / "
+            "ADZUNA_APP_KEY for a typo.\n"
+            "[WARN]     That is the New England source, which is why the count "
+            "above is low. Run `gisjobs doctor`."
+        )
+    elif ne == 0 and not adzuna.enabled():
+        print(
+            "[WARN]     No New England jobs, and Adzuna is not configured — "
+            "it is the source that reaches them. Run `gisjobs doctor`."
+        )
     return jobs
 
 
@@ -160,6 +176,36 @@ def tailor_cmd(
     path = write_brief(job, out_dir=out_dir)
     print(f"[tailor] {job.title} @ {job.employer}")
     print(f"[tailor] brief -> {path}")
+
+
+def run_doctor() -> bool:
+    """Report which discovery sources are configured, and verify Adzuna.
+
+    Exists because a mistyped credential is otherwise indistinguishable from
+    "there are no New England jobs" — every query fails the same silent way.
+    Returns True when nothing is broken.
+    """
+    print("Discovery sources\n")
+    print("  ATS boards        always on (no key)")
+    print("  Remote boards     always on (no key)")
+
+    def _state(name: str, value: str, why: str) -> None:
+        print(f"  {name:18}{'configured' if value else 'NOT SET':<11} {why}")
+
+    _state("USAJOBS", config.USAJOBS_API_KEY, "federal postings")
+    _state("Firecrawl", config.FIRECRAWL_API_KEY, "open-web search (metered)")
+    _state("Anthropic", config.ANTHROPIC_API_KEY, "LLM scam classifier")
+
+    print()
+    ok, message = adzuna.preflight()
+    print(f"  {'OK ' if ok else '>> '}{message}")
+    if not ok:
+        print(
+            "\n  Adzuna is the only source that reaches New England's towns,\n"
+            "  state agencies and consultancies. Until it works, on-site New\n"
+            "  England results will stay near zero no matter the --limit."
+        )
+    return ok
 
 
 def show_status(
@@ -293,6 +339,7 @@ def main() -> None:
     p_tailor.add_argument("--out", default="data/tailor")
 
     sub.add_parser("status", help="Show apply-queue progress")
+    sub.add_parser("doctor", help="Check which discovery sources are configured")
 
     args = parser.parse_args()
 
@@ -304,6 +351,8 @@ def main() -> None:
         mark_job(args.job_id, args.status, notes=args.notes)
     elif args.command == "tailor":
         tailor_cmd(args.job_id, out_dir=args.out)
+    elif args.command == "doctor":
+        run_doctor()
     elif args.command == "status":
         show_status()
 

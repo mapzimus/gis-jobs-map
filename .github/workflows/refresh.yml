@@ -10,6 +10,8 @@ name: Refresh jobs data
 #
 # Optional secrets widen coverage beyond the board registry (set in repo
 # Settings -> Secrets and variables -> Actions). Each is skipped when absent:
+#   ADZUNA_APP_ID  \ the ONLY source reaching on-site New England employers
+#   ADZUNA_APP_KEY /  (towns, state agencies, consultancies). Free key.
 #   FIRECRAWL_API_KEY  — open-web search discovery + non-API extraction
 #   USAJOBS_API_KEY    — federal geospatial postings
 #   USAJOBS_EMAIL      — sent as the USAJOBS User-Agent header
@@ -41,6 +43,8 @@ jobs:
       - name: Run pipeline
         working-directory: pipeline
         env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
           USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}

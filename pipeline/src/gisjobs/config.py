@@ -23,6 +23,9 @@ FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY", "")
 USAJOBS_API_KEY = os.getenv("USAJOBS_API_KEY", "")
 USAJOBS_EMAIL = os.getenv("USAJOBS_EMAIL", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+# Adzuna — free key from https://developer.adzuna.com/ (app id + key).
+ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
+ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
 
 # --- Personal search scope: New England on-site + remote anywhere ------------
 NEW_ENGLAND_STATES: frozenset[str] = frozenset({"CT", "MA", "ME", "NH", "RI", "VT"})
@@ -90,6 +93,42 @@ USAJOBS_LOCATIONS: list[str] = [
     "Massachusetts", "Connecticut", "Maine", "New Hampshire",
     "Rhode Island", "Vermont", "Boston, Massachusetts",
 ]
+
+# --- Adzuna: the New England surface -----------------------------------------
+# Board enumeration cannot reach New England's actual GIS employers — towns,
+# state agencies, water authorities and engineering consultancies live on
+# NeoGov/iCIMS/ADP/in-house systems with no free public API. A probe of 57 such
+# employers across every vendor this pipeline speaks found 3 live boards and 1
+# geospatial role. Adzuna has already integrated those systems.
+ADZUNA_COUNTRY = "us"
+ADZUNA_MAX_DAYS_OLD = 45
+
+# (what, where, distance_km). Few, wide queries rather than many narrow ones —
+# the free tier is call-limited, and generous radii from five anchors blanket
+# New England without a query per town. 100km from Boston reaches Worcester,
+# Providence and southern NH; Hartford covers CT; the rest pick up northern NE.
+ADZUNA_QUERIES: list[tuple[str, str, int]] = [
+    # Core GIS, the whole region.
+    ("GIS", "Boston, MA", 100),
+    ("GIS", "Hartford, CT", 80),
+    ("GIS", "Portland, ME", 120),
+    ("GIS", "Burlington, VT", 120),
+    ("GIS", "Manchester, NH", 80),
+    # Geospatial phrasing that "GIS" alone misses.
+    ("geospatial", "Boston, MA", 100),
+    ("cartography surveying", "Boston, MA", 100),
+    # Adjacent lanes: the GIS work sits inside these titles at consultancies
+    # and planning agencies, which is where much of New England's spatial
+    # work actually happens.
+    ("environmental analyst GIS", "Boston, MA", 100),
+    ("urban planner GIS", "Boston, MA", 100),
+    ("transportation planning GIS", "Boston, MA", 100),
+    ("remote sensing", "Boston, MA", 120),
+]
+
+# Per-refresh ceiling so a run can't burn the free tier.
+ADZUNA_MAX_QUERIES = 12
+ADZUNA_RESULTS_PER_PAGE = 50
 
 # --- ATS canonical-source detection ------------------------------------------
 ATS_PATTERNS: dict[str, str] = {

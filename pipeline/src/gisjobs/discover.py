@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from . import atsboards, config, remoteboards
+from . import adzuna, atsboards, config, remoteboards
 from .classify import is_relevant
 from .geocode import normalize_location
 from .models import Candidate, SourceType
@@ -67,28 +67,40 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     # slowest single source, not the sum. Budgets overlap on purpose (the
     # ordered add() below dedupes and the final slice enforces ``limit``);
     # they only bound obvious overfetch.
-    has_keyed_sources = bool(config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY)
+    has_keyed_sources = bool(
+        config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY or adzuna.enabled()
+    )
     ats_budget = max(1, limit // 2) if has_keyed_sources else max(1, (2 * limit) // 3)
     boards_budget = max(10, limit // 4)
     usajobs_budget = max(10, limit // 2) if config.USAJOBS_API_KEY else 0
+    # Adzuna is the ONLY source that reaches New England's municipal, state and
+    # consultancy employers, and on-site New England is the whole point of this
+    # search — so it gets a real share of the budget, not leftovers.
+    adzuna_budget = max(20, limit // 2) if adzuna.enabled() else 0
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         fut_ats = pool.submit(_discover_ats, ats_budget, scope=scope)
         fut_boards = pool.submit(remoteboards.discover_remote_boards, boards_budget)
         fut_usajobs = (
             pool.submit(_discover_usajobs, usajobs_budget) if usajobs_budget else None
         )
+        fut_adzuna = (
+            pool.submit(_discover_adzuna, adzuna_budget) if adzuna_budget else None
+        )
 
     # Priority order: verified-by-construction ATS first, then curated remote
-    # boards, then government, then (below) metered search.
+    # boards, then government, then Adzuna, then (below) metered search.
     add(fut_ats.result())
     add(fut_boards.result())
     if fut_usajobs is not None:
         add(fut_usajobs.result())
+    if fut_adzuna is not None:
+        add(fut_adzuna.result())
 
-    if not has_keyed_sources:
+    if not (config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY):
         log.info(
-            "No USAJOBS/Firecrawl keys — ATS + remote boards only (%d candidates).",
+            "No USAJOBS/Firecrawl keys — ATS + remote boards%s only (%d candidates).",
+            " + Adzuna" if adzuna_budget else "",
             len(candidates),
         )
         return candidates[:limit]
@@ -110,6 +122,70 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
         ))
 
     return candidates[:limit]
+
+
+def _discover_adzuna(remaining: int) -> list[Candidate]:
+    """Search Adzuna across the New England anchors, then trace each hit home.
+
+    Two steps, because a raw Adzuna hit is an aggregator link and this project
+    links to real sources: search, then follow each redirect to the employer's
+    own posting so the normal ATS detection in :mod:`resolve` can classify it.
+
+    The full record travels on the Candidate ``payload`` — title, employer,
+    location, salary, description all arrive with the search result — so these
+    need no second fetch and never touch metered extraction.
+    """
+    if remaining <= 0 or not adzuna.enabled():
+        return []
+
+    seen: set[str] = set()
+    raws: list[dict] = []
+    for what, where, distance in config.ADZUNA_QUERIES[: config.ADZUNA_MAX_QUERIES]:
+        if len(raws) >= remaining:
+            break
+        for raw in adzuna.search(
+            what, where,
+            distance_km=distance,
+            per_page=config.ADZUNA_RESULTS_PER_PAGE,
+        ):
+            link = adzuna.url(raw)
+            if not link or link in seen:
+                continue
+            # Lenient (non-strict) on purpose: unlike a satellite company's
+            # board, a municipality or consultancy has no geospatial
+            # boilerplate to false-positive on, and its GIS work genuinely
+            # hides inside titles like "Environmental Scientist".
+            if not is_relevant(adzuna.title(raw), adzuna.description(raw)):
+                continue
+            seen.add(link)
+            raws.append(raw)
+
+    raws = raws[:remaining]
+    if not raws:
+        return []
+
+    # Resolve aggregator links to employer postings, concurrently.
+    finals = adzuna.resolve_many([adzuna.url(r) for r in raws])
+    resolved = sum(1 for v in finals.values() if v)
+    log.info("Adzuna: %d geospatial hits, %d traced to a real source",
+             len(raws), resolved)
+
+    out: list[Candidate] = []
+    for raw in raws:
+        link = adzuna.url(raw)
+        canonical = finals.get(link)
+        out.append(Candidate(
+            source_url=link,
+            # resolve() re-reads the canonical URL and upgrades this to ATS /
+            # GOV / EMPLOYER when the trace lands somewhere recognizable.
+            source_type=SourceType.AGGREGATOR,
+            canonical_url=canonical,
+            ats_vendor="adzuna",
+            raw_title=adzuna.title(raw),
+            raw_snippet=adzuna.employer(raw),
+            payload=raw,
+        ))
+    return out
 
 
 def _discover_ats(remaining: int, *, scope: bool = True) -> list[Candidate]:

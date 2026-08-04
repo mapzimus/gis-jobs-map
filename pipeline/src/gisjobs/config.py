@@ -276,17 +276,20 @@ GIS_BOARD_HOSTS: set[str] = {
 SITE_SCOPED_QUERIES: list[str] = [
     "site:indeed.com GIS Analyst Boston Massachusetts",
     "site:indeed.com GIS Specialist Massachusetts",
+    "site:indeed.com GIS Technician Boston OR Worcester OR Springfield",
     "site:indeed.com Data Analyst GIS Boston",
     "site:indeed.com Transportation Planner Boston",
+    "site:indeed.com Urban Planner Massachusetts GIS",
+    "site:indeed.com Environmental Analyst Massachusetts GIS",
     "site:linkedin.com/jobs GIS Boston Massachusetts",
     "site:linkedin.com/jobs GIS Analyst Massachusetts",
     "site:linkedin.com/jobs Urban Planner Boston",
     "site:governmentjobs.com GIS Massachusetts",
     "site:governmentjobs.com GIS Boston",
     "site:governmentjobs.com Planner Massachusetts",
-    "site:gisjobs.com Massachusetts",
-    "site:gisjobs.com Boston",
-    "site:gjc.org GIS",
+    "site:governmentjobs.com GIS Coordinator Massachusetts",
+    "site:gisjobs.com Massachusetts OR Boston",
+    "site:gjc.org GIS Massachusetts OR Boston OR remote",
     "site:earthworks-jobs.com GIS Massachusetts",
     "site:conservationjobboard.com GIS Massachusetts",
 ]
@@ -326,12 +329,18 @@ MIN_WORTH_FOR_QUEUE = 40
 # The free plan allows ~20 requests/min and a small monthly credit pool; a
 # refresh must never assume more. Queries are taken from the FRONT of the
 # query lists, so keep them ordered by value.
-FIRECRAWL_MAX_QUERIES = 16
-FIRECRAWL_MAX_INTL_QUERIES = 6
-FIRECRAWL_MAX_SITE_QUERIES = 10  # Indeed/LinkedIn/NeoGov/GIS-board site: searches
-FIRECRAWL_MAX_EXTRACTS = 24
+FIRECRAWL_MAX_QUERIES = 12
+FIRECRAWL_MAX_INTL_QUERIES = 4
+FIRECRAWL_MAX_SITE_QUERIES = 12  # Indeed/LinkedIn/NeoGov/GIS-board site: searches
+FIRECRAWL_MAX_EXTRACTS = 36
 # Free-plan rate-limit spacing between Firecrawl search calls (seconds).
 FIRECRAWL_SEARCH_PAUSE_S = 3.5
+
+# After scope, keep every New England on-site/hybrid job, but cap how many
+# remote-elsewhere postings can crowd the corpus. Without this the queue is
+# dominated by Redlands/EU EO remote roles and local jobs feel "missing"
+# even when a few exist.
+REMOTE_ELSEWHERE_CAP = 25
 
 # Output locations (the contract the web app reads). Relative to pipeline/.
 JOBS_JSON = "../web/public/data/jobs.json"

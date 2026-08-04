@@ -87,6 +87,40 @@ def test_usajobs_returns_gov_candidates():
         assert "usajobs.gov" in c.source_url
 
 
+def test_usajobs_drops_irrelevant_series_noise():
+    """Series sweeps pull federal admin — titles must still clear is_relevant."""
+    noisy = {
+        "SearchResult": {
+            "SearchResultItems": [
+                {
+                    "MatchedObjectDescriptor": {
+                        "PositionTitle": "Work and Family Life Coordinator",
+                        "OrganizationName": "Navy",
+                        "PositionURI": "https://www.usajobs.gov/job/1",
+                    }
+                },
+                {
+                    "MatchedObjectDescriptor": {
+                        "PositionTitle": "Green & Gold Congressional Aide",
+                        "OrganizationName": "House",
+                        "PositionURI": "https://www.usajobs.gov/job/2",
+                    }
+                },
+                {
+                    "MatchedObjectDescriptor": {
+                        "PositionTitle": "GIS Analyst",
+                        "OrganizationName": "USGS",
+                        "PositionURI": "https://www.usajobs.gov/job/3",
+                    }
+                },
+            ]
+        }
+    }
+    cands = _candidates_from_usajobs(noisy)
+    assert len(cands) == 1
+    assert cands[0].raw_title == "GIS Analyst"
+
+
 def test_usajobs_strips_empty_results():
     cands = _candidates_from_usajobs({"SearchResult": {"SearchResultItems": []}})
     assert cands == []

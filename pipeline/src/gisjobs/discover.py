@@ -443,7 +443,13 @@ def _fc_field(r, name: str):
 
 
 def _candidates_from_usajobs(data: dict) -> list[Candidate]:
-    """Parse a USAJOBS /api/search JSON response into Candidates."""
+    """Parse a USAJOBS /api/search JSON response into Candidates.
+
+    Series × location sweeps (esp. 0089 / 0301 / 1560) return a lot of
+    federal admin that has nothing to do with Max's lanes — "Work and Family
+    Life Coordinator", "Congressional Aide". Gate on title relevance so those
+    stop crowding out real GIS / planning / EM roles.
+    """
     try:
         items = data["SearchResult"]["SearchResultItems"]
     except (KeyError, TypeError):
@@ -455,17 +461,22 @@ def _candidates_from_usajobs(data: dict) -> list[Candidate]:
             url = desc.get("PositionURI") or desc.get("ApplyURI", [None])[0]
             if not url:
                 continue
+            title = desc.get("PositionTitle") or ""
+            summary = (
+                (desc.get("UserArea") or {})
+                .get("Details", {})
+                .get("JobSummary", "")
+            ) or ""
+            # Strict on the title: USAJOBS descriptions are long and often
+            # mention "data" / "analysis" incidentally.
+            if not is_relevant(title, summary, strict=True):
+                continue
             out.append(
                 Candidate(
                     source_url=url,
                     source_type=SourceType.GOV,
-                    raw_title=desc.get("PositionTitle"),
+                    raw_title=title,
                     raw_snippet=desc.get("OrganizationName"),
-                    # The search response IS the detail — carry it so extract
-                    # never re-queries. (A "detail" lookup by URL-tail control
-                    # number silently matches nothing and returns the API's
-                    # default first result — every job became the same
-                    # unrelated posting.)
                     payload=desc,
                 )
             )

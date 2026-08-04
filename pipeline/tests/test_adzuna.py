@@ -255,3 +255,72 @@ def test_new_england_municipal_job_survives_the_whole_pipeline(tmp_path):
     meta = json.loads((tmp_path / "meta.json").read_text())
     assert meta["newEnglandCount"] >= 1, "meta must report the New England hit"
     assert meta["byState"].get("MA") == 1
+
+
+# --- Credential diagnostics ---------------------------------------------------
+# A mistyped key otherwise looks exactly like "New England has no jobs".
+
+@pytest.fixture(autouse=True)
+def _reset_credential_latch():
+    adzuna.reset_credential_state()
+    yield
+    adzuna.reset_credential_state()
+
+
+@patch.object(adzuna.config, "ADZUNA_APP_ID", "id")
+@patch.object(adzuna.config, "ADZUNA_APP_KEY", "wrong")
+def test_rejected_credentials_are_flagged_not_swallowed():
+    r = MagicMock()
+    r.status_code = 401
+    with patch("gisjobs.adzuna.httpx.get", return_value=r):
+        assert adzuna.search("GIS", "Boston, MA", distance_km=100) == []
+    assert adzuna.credentials_rejected() is True
+
+
+@patch.object(adzuna.config, "ADZUNA_APP_ID", "id")
+@patch.object(adzuna.config, "ADZUNA_APP_KEY", "key")
+def test_a_normal_failure_is_not_reported_as_a_bad_credential():
+    with patch("gisjobs.adzuna.httpx.get", side_effect=httpx.HTTPError("timeout")):
+        adzuna.search("GIS", "Boston, MA", distance_km=100)
+    assert adzuna.credentials_rejected() is False
+
+
+def test_preflight_reports_missing_credentials():
+    with patch.object(adzuna.config, "ADZUNA_APP_ID", ""), \
+         patch.object(adzuna.config, "ADZUNA_APP_KEY", ""):
+        ok, msg = adzuna.preflight()
+    assert ok is False and "no credentials" in msg
+
+
+@patch.object(adzuna.config, "ADZUNA_APP_ID", "id")
+@patch.object(adzuna.config, "ADZUNA_APP_KEY", "typo")
+def test_preflight_names_a_typo_as_the_likely_cause():
+    r = MagicMock()
+    r.status_code = 403
+    with patch("gisjobs.adzuna.httpx.get", return_value=r):
+        ok, msg = adzuna.preflight()
+    assert ok is False
+    assert "REJECTED" in msg and "typo" in msg
+
+
+@patch.object(adzuna.config, "ADZUNA_APP_ID", "id")
+@patch.object(adzuna.config, "ADZUNA_APP_KEY", "key")
+def test_preflight_confirms_working_credentials():
+    r = MagicMock()
+    r.status_code = 200
+    r.json.return_value = {"count": 174, "results": []}
+    with patch("gisjobs.adzuna.httpx.get", return_value=r):
+        ok, msg = adzuna.preflight()
+    assert ok is True and "174" in msg
+
+
+@patch.object(adzuna.config, "ADZUNA_APP_ID", "id")
+@patch.object(adzuna.config, "ADZUNA_APP_KEY", "key")
+def test_doctor_returns_false_when_adzuna_is_broken(capsys):
+    import gisjobs.pipeline as pipeline
+    r = MagicMock()
+    r.status_code = 401
+    with patch("gisjobs.adzuna.httpx.get", return_value=r):
+        assert pipeline.run_doctor() is False
+    out = capsys.readouterr().out
+    assert "New England" in out, "doctor must explain what breaks"

@@ -43,6 +43,77 @@ def enabled() -> bool:
     return bool(config.ADZUNA_APP_ID and config.ADZUNA_APP_KEY)
 
 
+# Set once a credential rejection is reported, so a refresh complains loudly
+# exactly once rather than twenty identical times.
+_credentials_rejected = False
+
+
+def credentials_rejected() -> bool:
+    """True if Adzuna refused this run's credentials."""
+    return _credentials_rejected
+
+
+def reset_credential_state() -> None:
+    """Clear the rejection latch (used by tests and between runs)."""
+    global _credentials_rejected
+    _credentials_rejected = False
+
+
+def _report_bad_credentials(status: int) -> None:
+    global _credentials_rejected
+    if _credentials_rejected:
+        return
+    _credentials_rejected = True
+    log.error(
+        "Adzuna rejected the credentials (HTTP %s). ADZUNA_APP_ID / "
+        "ADZUNA_APP_KEY are set but wrong — check for a typo or swapped "
+        "pair at https://developer.adzuna.com/. New England coverage comes "
+        "from this source, so it will look empty until this is fixed.",
+        status,
+    )
+
+
+def preflight() -> tuple[bool, str]:
+    """Cheap credential check: are these keys actually accepted?
+
+    Returns ``(ok, human_message)``. Used by ``gisjobs doctor`` so a typo is
+    diagnosable in one command instead of inferred from an empty result set.
+    """
+    if not enabled():
+        return False, (
+            "Adzuna: no credentials set (ADZUNA_APP_ID / ADZUNA_APP_KEY). "
+            "Free key: https://developer.adzuna.com/"
+        )
+    try:
+        resp = httpx.get(
+            _ENDPOINT.format(country=config.ADZUNA_COUNTRY),
+            params={
+                "app_id": config.ADZUNA_APP_ID,
+                "app_key": config.ADZUNA_APP_KEY,
+                "what": "GIS",
+                "where": "Boston, MA",
+                "results_per_page": 1,
+            },
+            timeout=_TIMEOUT,
+            headers={"User-Agent": _USER_AGENT},
+        )
+    except httpx.HTTPError as exc:
+        return False, f"Adzuna: could not reach the API ({exc})"
+
+    if resp.status_code in (401, 403):
+        return False, (
+            f"Adzuna: credentials REJECTED (HTTP {resp.status_code}). The keys "
+            "are set but wrong — likely a typo, or app_id and app_key swapped."
+        )
+    if resp.status_code != 200:
+        return False, f"Adzuna: unexpected HTTP {resp.status_code}"
+    try:
+        count = resp.json().get("count")
+    except ValueError:
+        return False, "Adzuna: got a non-JSON response"
+    return True, f"Adzuna: credentials OK ({count} GIS jobs near Boston)"
+
+
 def search(what: str, where: str, *, distance_km: int, per_page: int = 50) -> list[dict]:
     """One Adzuna query. Returns raw result dicts, or ``[]`` on any failure.
 
@@ -65,6 +136,12 @@ def search(what: str, where: str, *, distance_km: int, per_page: int = 50) -> li
     try:
         resp = httpx.get(url, params=params, timeout=_TIMEOUT,
                          headers={"User-Agent": _USER_AGENT})
+        # A mistyped credential fails EVERY query identically, which otherwise
+        # reads as "New England just has no jobs" — the exact wrong conclusion.
+        # Say so once, loudly, instead of burying 20 identical warnings.
+        if resp.status_code in (401, 403):
+            _report_bad_credentials(resp.status_code)
+            return []
         resp.raise_for_status()
         payload = resp.json()
     except httpx.HTTPError as exc:

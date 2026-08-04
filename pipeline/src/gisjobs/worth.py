@@ -15,10 +15,11 @@ from .models import Category, Job, SourceType, WorthReason
 
 NEUTRAL_BASE = 35
 
-# Location fit
-NE_ONSITE = 18
-REMOTE_ANYWHERE = 14
-NE_REMOTE_HYBRID = 22  # remote + NE state listed
+# Location fit — New England on-site must beat generic remote EO so the
+# queue leads with Salem-commutable roles instead of Redlands/Helsinki.
+NE_ONSITE = 24
+REMOTE_ANYWHERE = 10
+NE_REMOTE_HYBRID = 26  # remote + NE state listed
 
 # Trust floor / ceiling contributions
 TRUST_HIGH = 12          # trust >= 70
@@ -35,14 +36,16 @@ CORE_GIS_CATS = {
 CORE_CATEGORY = 8
 PLANNING_CATEGORY = 6
 DATA_CATEGORY = 5
+EMERGENCY_CATEGORY = 7
+UTILITIES_CATEGORY = 6
 SURVEYING = 4
 OTHER_CAT = -8
 
 # Municipal / public-sector employers are the DEEPEST documented lane.
-MUNICIPAL = 7
+MUNICIPAL = 12
 
 # Salem-commutable tri-state beats the rest of New England.
-TRI_STATE = 4
+TRI_STATE = 6
 TRI_STATES = {"MA", "NH", "RI"}
 
 # $65K salary floor (flexible): only a listed ceiling clearly below it hurts.
@@ -111,6 +114,10 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
         reasons.append(_r("core_gis", f"Core GIS category ({job.category.value})", CORE_CATEGORY))
     elif job.category == Category.PLANNING_ENV:
         reasons.append(_r("planning_lane", "Planning / environmental lane (active)", PLANNING_CATEGORY))
+    elif job.category == Category.EMERGENCY_MGMT:
+        reasons.append(_r("emergency_lane", "Emergency management lane (active)", EMERGENCY_CATEGORY))
+    elif job.category == Category.UTILITIES:
+        reasons.append(_r("utilities_lane", "Utilities / network GIS lane (active)", UTILITIES_CATEGORY))
     elif job.category == Category.DATA_ANALYTICS:
         reasons.append(_r("data_lane", "Data analytics lane (active, R3)", DATA_CATEGORY))
     elif job.category == Category.SURVEYING:

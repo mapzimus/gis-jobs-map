@@ -55,8 +55,8 @@ def test_build_queue_filters_low_trust_and_worth(tmp_path):
     apps_path = str(tmp_path / "applications.json")
     jobs = [
         _job(1, worth=90),
-        _job(2, worth=40),           # below MIN_WORTH_FOR_QUEUE
-        _job(3, worth=90, trust=30),  # below MIN_TRUST_FOR_QUEUE
+        _job(2, worth=30),           # below MIN_WORTH_FOR_QUEUE (40)
+        _job(3, worth=90, trust=20),  # below MIN_TRUST_FOR_QUEUE (45)
     ]
     queued = build_queue(jobs, apps_path=apps_path)
     assert [j.id for j in queued] == ["job01"]

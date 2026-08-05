@@ -56,8 +56,10 @@ def credential_gap() -> str | None:
     if has_id and not has_key:
         return (
             "ADZUNA_APP_ID is set but ADZUNA_APP_KEY is blank — Adzuna needs "
-            "BOTH. Add the app key secret (Actions → Secrets), then re-run "
-            "Refresh. Free pair: https://developer.adzuna.com/"
+            "BOTH as GitHub Actions repository secrets (Settings → Secrets → "
+            "Actions), not only in pipeline/.env or Cursor. Add ADZUNA_APP_KEY "
+            "(alias ADZUNA_API_KEY also works), then re-run Refresh. Free pair: "
+            "https://developer.adzuna.com/"
         )
     if has_key and not has_id:
         return (

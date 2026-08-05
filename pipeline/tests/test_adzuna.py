@@ -309,7 +309,8 @@ def test_preflight_reports_missing_credentials():
     with patch.object(adzuna.config, "ADZUNA_APP_ID", ""), \
          patch.object(adzuna.config, "ADZUNA_APP_KEY", ""):
         ok, msg = adzuna.preflight()
-    assert ok is False and "no credentials" in msg
+    assert ok is False
+    assert "ADZUNA_APP_ID" in msg and "ADZUNA_APP_KEY" in msg
 
 
 @patch.object(adzuna.config, "ADZUNA_APP_ID", "id")

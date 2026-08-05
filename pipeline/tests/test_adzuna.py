@@ -58,6 +58,26 @@ def test_enabled_needs_both_halves():
         assert adzuna.enabled() is False
 
 
+def test_credential_gap_names_missing_half():
+    """The live failure mode: APP_ID set in Actions, APP_KEY left blank."""
+    with patch.object(adzuna.config, "ADZUNA_APP_ID", "id-only"), \
+         patch.object(adzuna.config, "ADZUNA_APP_KEY", ""):
+        gap = adzuna.credential_gap()
+        assert gap is not None
+        assert "ADZUNA_APP_KEY is blank" in gap
+        assert "BOTH" in gap
+
+    with patch.object(adzuna.config, "ADZUNA_APP_ID", ""), \
+         patch.object(adzuna.config, "ADZUNA_APP_KEY", "key-only"):
+        gap = adzuna.credential_gap()
+        assert gap is not None
+        assert "ADZUNA_APP_ID is blank" in gap
+
+    with patch.object(adzuna.config, "ADZUNA_APP_ID", "id"), \
+         patch.object(adzuna.config, "ADZUNA_APP_KEY", "key"):
+        assert adzuna.credential_gap() is None
+
+
 @patch.object(adzuna.config, "ADZUNA_APP_ID", "id")
 @patch.object(adzuna.config, "ADZUNA_APP_KEY", "key")
 def test_search_returns_results():

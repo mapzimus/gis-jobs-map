@@ -46,6 +46,10 @@ def extract(candidate: Candidate) -> Job | None:
     try:
         if vendor == "remoteboard":
             return _extract_remoteboard(candidate)
+        if vendor == "neogov":
+            return _extract_neogov(candidate)
+        if vendor == "seed":
+            return _extract_seed(candidate)
         if candidate.source_type == SourceType.GOV:
             return _extract_usajobs_detail(candidate)
         if vendor == "greenhouse":
@@ -432,6 +436,78 @@ def _extract_remoteboard(candidate: Candidate) -> Job | None:
 
 
 _ELIGIBILITY_US_RE = re.compile(r"\b(usa?|u\.s\.a?\.?|united states)\b", re.IGNORECASE)
+
+
+# ---------------------------------------------------------------------------
+# NeoGov (governmentjobs.com — discovery captured the JobPosting ld+json)
+# ---------------------------------------------------------------------------
+
+def _extract_neogov(candidate: Candidate) -> Job | None:
+    rec = candidate.payload or {}
+    title = rec.get("title") or candidate.raw_title or ""
+    if not title:
+        return None
+    # "10 Park Plaza Suite 2150 Boston, MA" — normalize_location reads the
+    # trailing "City, ST"; the region field breaks ties when it doesn't.
+    location_text = ", ".join(
+        p for p in (rec.get("locality"), rec.get("region")) if p
+    )
+    city, state, country, loc_remote = _parse_location(location_text)
+    return Job(
+        id="pending",
+        title=title,
+        employer=rec.get("org") or candidate.raw_snippet or "Public agency",
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=SourceType.GOV,
+        atsVendor="neogov",
+        city=city,
+        state=state,
+        country=country or "US",
+        locationLabel=location_text or None,
+        remote=bool(rec.get("remote")) or loc_remote,
+        employmentType=rec.get("employment_type"),
+        salaryMin=_safe_int(rec.get("salary_min")),
+        salaryMax=_safe_int(rec.get("salary_max")),
+        description=_strip_html(rec.get("description") or ""),
+        postedDate=_iso_date(rec.get("posted_date")),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Curated seeds (Indeed-MCP session sweeps, committed under pipeline/seeds/)
+# ---------------------------------------------------------------------------
+
+def _extract_seed(candidate: Candidate) -> Job | None:
+    rec = candidate.payload or {}
+    title = rec.get("title") or candidate.raw_title or ""
+    if not title:
+        return None
+    location_text = rec.get("location") or ""
+    city, state, country, loc_remote = _parse_location(location_text)
+    return Job(
+        id="pending",
+        title=title,
+        employer=rec.get("employer") or "Unknown",
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=SourceType.BOARD,
+        atsVendor=None,
+        city=city,
+        state=state,
+        country=country,
+        locationLabel=location_text or None,
+        remote=bool(rec.get("remote")) or loc_remote,
+        employmentType=rec.get("employment_type"),
+        salaryMin=_safe_int(rec.get("salary_min")),
+        salaryMax=_safe_int(rec.get("salary_max")),
+        description=rec.get("description") or "",
+        postedDate=_iso_date(rec.get("posted_date")),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
 
 
 # ---------------------------------------------------------------------------

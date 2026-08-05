@@ -1,0 +1,106 @@
+[
+  {
+    "title": "GIS Coordinator",
+    "employer": "Town of Sandwich",
+    "url": "https://to.indeed.com/aakjzzlx7gwq",
+    "location": "Sandwich, MA",
+    "salary_min": 68000,
+    "salary_max": 72000,
+    "employment_type": "full_time",
+    "posted_date": "2026-07-22",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp",
+    "notes": "Bullseye municipal lane"
+  },
+  {
+    "title": "Staff Consultant - Aviation Noise & Environmental",
+    "employer": "Harris Miller Miller & Hanson (HMMH)",
+    "url": "https://to.indeed.com/aa7wwwh7vthc",
+    "location": "Burlington, MA",
+    "salary_min": 65000,
+    "salary_max": 80000,
+    "posted_date": "2026-07-30",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp",
+    "notes": "HMMH was on the Sprint v4 target list"
+  },
+  {
+    "title": "Environmental Scientist/Planner 1",
+    "employer": "HDR",
+    "url": "https://to.indeed.com/aa682npltllj",
+    "location": "Boston, MA",
+    "salary_min": 46085,
+    "salary_max": 75240,
+    "employment_type": "full_time",
+    "posted_date": "2026-07-30",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp"
+  },
+  {
+    "title": "GIS Analyst / Modeler",
+    "employer": "Tetra Tech",
+    "url": "https://to.indeed.com/aazm9cclmrv7",
+    "location": "South Kingstown, RI",
+    "salary_min": 76788,
+    "salary_max": 106628,
+    "employment_type": "full_time",
+    "posted_date": "2026-07-21",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp",
+    "notes": "Also arrived via LinkedIn job alert — cross-validated"
+  },
+  {
+    "title": "Senior Transportation Planner",
+    "employer": "North Country Council",
+    "url": "https://to.indeed.com/aa9wvwhmwjks",
+    "location": "Littleton, NH",
+    "salary_min": 70000,
+    "employment_type": "full_time",
+    "posted_date": "2026-07-21",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp"
+  },
+  {
+    "title": "Senior Community Development Planner",
+    "employer": "North Country Council",
+    "url": "https://to.indeed.com/aafzvtnjkw22",
+    "location": "Littleton, NH",
+    "salary_min": 65000,
+    "employment_type": "full_time",
+    "posted_date": "2026-07-21",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp"
+  },
+  {
+    "title": "Professional Land Surveyor",
+    "employer": "Masis Staffing Solutions",
+    "url": "https://to.indeed.com/aabwpcjxq2dy",
+    "location": "Lunenburg, MA",
+    "salary_min": 85000,
+    "posted_date": "2026-07-09",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp"
+  },
+  {
+    "title": "Survey CAD Technician II",
+    "employer": "Bowman",
+    "url": "https://to.indeed.com/aamg2zprt4s6",
+    "location": "Etna, NH",
+    "salary_min": 45540,
+    "salary_max": 64818,
+    "employment_type": "full_time",
+    "posted_date": "2026-07-09",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp"
+  },
+  {
+    "title": "Research Hydrographer / Ocean Mapping Specialist",
+    "employer": "University System of New Hampshire",
+    "url": "https://to.indeed.com/aahtvk9b2bfp",
+    "location": "Durham, NH",
+    "employment_type": "part_time",
+    "posted_date": "2026-07-27",
+    "seeded_at": "2026-08-02",
+    "source": "indeed-mcp"
+  }
+]

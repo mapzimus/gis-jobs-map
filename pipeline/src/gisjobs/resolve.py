@@ -78,6 +78,18 @@ def resolve(candidates: list[Candidate]) -> list[Candidate]:
     out: list[Candidate] = []
     seen: set[str] = set()
     for cand in candidates:
+        # A candidate carrying its full record (remote boards, seeds, NeoGov,
+        # USAJOBS) was classified by the source that CAPTURED it. Re-deriving
+        # from the URL would demote e.g. a curated Indeed seed to a bare
+        # aggregator hit; only the URL-level dedupe below applies.
+        if cand.payload is not None and cand.canonical_url:
+            key = cand.canonical_url
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(cand)
+            continue
+
         updates: dict = {}
         vendor = detect_ats(cand.source_url)
         host = _host(cand.source_url)

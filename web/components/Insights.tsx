@@ -117,11 +117,11 @@ export default function Insights({ jobs, meta }: { jobs: Job[]; meta: Meta }) {
         </div>
 
         <p className="mt-6 text-xs leading-relaxed text-muted">
-          Sources: employer ATS boards (verified by construction) · USAJOBS ·
-          five remote job boards · capped Firecrawl web search. New England
-          municipal/consultancy postings mostly live on aggregators — the
-          Indeed sweep runs as a companion channel in Claude sessions, and
-          on-site counts will grow as the daily search accumulates.
+          Sources: employer ATS boards (verified by construction) ·
+          NeoGov/governmentjobs.com (NE municipal + MPO postings) · USAJOBS ·
+          curated Indeed-sweep seeds (refreshed in Claude sessions, aged out
+          after 30 days) · five remote job boards · capped Firecrawl web
+          search.
         </p>
       </div>
     </div>

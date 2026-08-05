@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from . import atsboards, config, remoteboards
+from . import atsboards, config, neogov, remoteboards, seeds
 from .classify import is_relevant
 from .geocode import normalize_location
 from .models import Candidate, SourceType
@@ -72,23 +72,30 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     boards_budget = max(10, limit // 4)
     usajobs_budget = max(10, limit // 2) if config.USAJOBS_API_KEY else 0
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    neogov_budget = max(15, limit // 4)
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
         fut_ats = pool.submit(_discover_ats, ats_budget, scope=scope)
+        fut_neogov = pool.submit(neogov.discover_neogov, neogov_budget)
+        fut_seeds = pool.submit(seeds.discover_seeds, limit)
         fut_boards = pool.submit(remoteboards.discover_remote_boards, boards_budget)
         fut_usajobs = (
             pool.submit(_discover_usajobs, usajobs_budget) if usajobs_budget else None
         )
 
-    # Priority order: verified-by-construction ATS first, then curated remote
-    # boards, then government, then (below) metered search.
+    # Priority order: verified-by-construction ATS first, then the NE
+    # municipal layer (NeoGov), curated seeds, remote boards, government,
+    # then (below) metered search.
     add(fut_ats.result())
+    add(fut_neogov.result())
+    add(fut_seeds.result())
     add(fut_boards.result())
     if fut_usajobs is not None:
         add(fut_usajobs.result())
 
     if not has_keyed_sources:
         log.info(
-            "No USAJOBS/Firecrawl keys — ATS + remote boards only (%d candidates).",
+            "No USAJOBS/Firecrawl keys — key-free sources only (%d candidates).",
             len(candidates),
         )
         return candidates[:limit]

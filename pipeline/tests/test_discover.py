@@ -153,12 +153,15 @@ def _mock_httpx_usajobs(*_, **__):
     return r
 
 
+@patch("gisjobs.seeds.discover_seeds", return_value=[])
+@patch("gisjobs.neogov.discover_neogov", return_value=[])
+@patch("gisjobs.remoteboards.discover_remote_boards", return_value=[])
 @patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "fc-test")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "test")
 @patch("gisjobs.discover.config.USAJOBS_EMAIL", "test@test.com")
 @patch("gisjobs.discover.FirecrawlApp")
 @patch("gisjobs.discover.httpx.get", side_effect=_mock_httpx_usajobs)
-def test_discover_dedupes_and_respects_limit(mock_http, mock_fc_cls):
+def test_discover_dedupes_and_respects_limit(mock_http, mock_fc_cls, _mock_rb, _mock_ng, _mock_seeds):
     mock_fc = MagicMock()
     mock_fc.search.return_value = _MOCK_FC_RESPONSE
     mock_fc_cls.return_value = mock_fc
@@ -174,10 +177,12 @@ def test_discover_dedupes_and_respects_limit(mock_http, mock_fc_cls):
 
 @patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "")
+@patch("gisjobs.seeds.discover_seeds", return_value=[])
+@patch("gisjobs.neogov.discover_neogov", return_value=[])
 @patch("gisjobs.remoteboards.discover_remote_boards", return_value=[])
 @patch("gisjobs.discover.config.USAJOBS_EMAIL", "")
 @patch("gisjobs.atsboards.fetch_board")
-def test_discover_without_keys_still_finds_ats_jobs(mock_board, _mock_rb):
+def test_discover_without_keys_still_finds_ats_jobs(mock_board, _mock_rb, _mock_ng, _mock_seeds):
     """No keys is not the same as no jobs.
 
     ATS boards are unauthenticated, so a bare checkout (and CI with no
@@ -195,11 +200,13 @@ def test_discover_without_keys_still_finds_ats_jobs(mock_board, _mock_rb):
     assert all(c.canonical_url for c in cands), "ATS hits are canonical by construction"
 
 
+@patch("gisjobs.seeds.discover_seeds", return_value=[])
+@patch("gisjobs.neogov.discover_neogov", return_value=[])
 @patch("gisjobs.remoteboards.discover_remote_boards", return_value=[])
 @patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "")
 @patch("gisjobs.atsboards.fetch_board", return_value=())
-def test_discover_graceful_when_every_source_is_empty(mock_board, _mock_rb):
+def test_discover_graceful_when_every_source_is_empty(mock_board, _mock_rb, _mock_ng, _mock_seeds):
     """Dead boards and absent keys degrade to an empty list, not a crash."""
     assert discover(limit=5) == []
 

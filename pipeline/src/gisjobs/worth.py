@@ -159,6 +159,7 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
 _MUNICIPAL_EMPLOYER_RE = re.compile(
     r"\b(town of|city of|county|commonwealth of|state of|regional planning|"
     r"planning commission|council of governments|metropolitan planning|"
+    r"\bmpo\b|\bctps\b|regional commission|"
     r"transit authority|water authority|public schools)\b",
     re.IGNORECASE,
 )

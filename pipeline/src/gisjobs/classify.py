@@ -47,9 +47,11 @@ _CARTOGRAPHY_TERMS: tuple[str, ...] = (
 )
 
 _SURVEYING_TERMS: tuple[str, ...] = (
-    r"land survey", r"survey technician", r"survey crew", r"survey party",
-    r"party chief", r"geodes", r"geodetic", r"\bgnss\b",
+    r"land survey", r"survey (?:\w+ )?technician", r"survey crew",
+    r"survey party", r"party chief", r"geodes", r"geodetic", r"\bgnss\b",
     r"\bsurveyor\b", r"total station",
+    # Hydrography is geomatics (ocean/lake mapping), not marketing "surveys".
+    r"hydrograph",
 )
 
 _SPATIAL_DS_TERMS: tuple[str, ...] = (
@@ -112,6 +114,9 @@ _PLANNING_TERMS: tuple[str, ...] = (
     r"transportation analyst", r"transit analyst",
     r"climate (?:analyst|resilien)", r"floodplain", r"flood risk",
     r"coastal resilien", r"hazard mitigation",
+    # HMMH's whole practice (sprint-list employer): aviation noise modeling
+    # is spatial environmental consulting even when the title hides it.
+    r"aviation noise", r"noise (?:&|and) environmental",
     # Red Cross disaster planning + 10 FEMA ICS certs make this lane real.
     r"emergency management",
 )
@@ -148,6 +153,7 @@ _STRONG_RE = _compile(
 # "planner" without a planning qualifier is usually events/finance.
 _TITLE_EXCLUDE_RE = re.compile(
     r"\b(recruiter|talent acquisition|account executive|sales development|"
+    r"sales representative|"
     r"customer success manager|office manager|executive assistant|"
     r"payroll|benefits administrator|facilities|janitor|barista|chef|"
     r"risk analyst|catastrophe|underwrit|actuari|claims adjust|"

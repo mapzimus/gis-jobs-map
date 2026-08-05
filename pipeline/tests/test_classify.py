@@ -214,3 +214,10 @@ def test_board_landmines_still_hold_for_is_relevant():
 def test_description_data_mentions_do_not_qualify():
     """Non-geo lanes are title-only: 'we value data analysis' isn't a data job."""
     assert is_relevant("Office Coordinator", "Strong data analysis skills a plus") is False
+
+
+def test_aviation_noise_consulting_is_planning_lane():
+    """HMMH-style titles (sprint-list employer) must survive the gate."""
+    title = "Staff Consultant - Aviation Noise & Environmental"
+    assert is_relevant(title) is True
+    assert classify(title) is Category.PLANNING_ENV

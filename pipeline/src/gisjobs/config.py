@@ -197,6 +197,23 @@ QUEUE_CAP = 30
 MIN_TRUST_FOR_QUEUE = 55
 MIN_WORTH_FOR_QUEUE = 50
 
+# --- NeoGov (governmentjobs.com) — key-free NE municipal layer ----------------
+# keyword × location searches; each is one HTML fetch, cards gated by title
+# before any detail fetch. Keep the matrix small — it runs every refresh.
+NEOGOV_SEARCHES: list[tuple[str, str]] = [
+    ("gis", "Massachusetts"),
+    ("planner", "Massachusetts"),
+    ("gis", "New Hampshire"),
+    ("planner", "New Hampshire"),
+    ("gis", "Rhode Island"),
+    ("analyst", "Boston, MA"),
+]
+NEOGOV_MAX_DETAILS = 20
+
+# --- Curated seeds (Indeed-MCP session sweeps -> pipeline/seeds/*.json) -------
+SEEDS_DIR = "seeds"
+SEED_MAX_AGE_DAYS = 30
+
 # --- Firecrawl budgets --------------------------------------------------------
 # The free plan allows ~20 requests/min and a small monthly credit pool; a
 # refresh must never assume more. Queries are taken from the FRONT of the

@@ -129,6 +129,7 @@ def refresh(
     verified = sum(1 for j in jobs if j.canonical_url)
     print(f"[export]   {len(jobs)} jobs ({verified} verified) -> {jobs_path}")
 
+    # main's guarded form: j.state may be None, and casing varies by source.
     ne = sum(
         1 for j in jobs
         if j.state and j.state.upper() in config.NEW_ENGLAND_STATES
@@ -138,8 +139,8 @@ def refresh(
         print(
             "[WARN]     Adzuna REJECTED the credentials — check ADZUNA_APP_ID / "
             "ADZUNA_APP_KEY for a typo.\n"
-            "[WARN]     That is the best New England municipal source. "
-            "Run `gisjobs doctor`."
+            "[WARN]     That is the best New England municipal source, which "
+            "is why the count above is low. Run `gisjobs doctor`."
         )
     elif ne == 0 and not adzuna.enabled():
         print(

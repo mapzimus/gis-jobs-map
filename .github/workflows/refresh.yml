@@ -10,9 +10,9 @@ name: Refresh jobs data
 #
 # Optional secrets widen coverage beyond the board registry (set in repo
 # Settings -> Secrets and variables -> Actions). Each is skipped when absent:
-#   ADZUNA_APP_ID  \ the ONLY source reaching on-site New England employers
+#   ADZUNA_APP_ID  \ strongest source for on-site New England employers
 #   ADZUNA_APP_KEY /  (towns, state agencies, consultancies). Free key.
-#   FIRECRAWL_API_KEY  — open-web search discovery + non-API extraction
+#   FIRECRAWL_API_KEY  — open-web + site: Indeed/LinkedIn/NeoGov discovery
 #   USAJOBS_API_KEY    — federal geospatial postings
 #   USAJOBS_EMAIL      — sent as the USAJOBS User-Agent header
 #   ANTHROPIC_API_KEY  — LLM scam classifier
@@ -23,7 +23,7 @@ on:
     inputs:
       limit:
         description: "Max postings to process"
-        default: "200"
+        default: "500"
         required: false
 
 jobs:
@@ -51,9 +51,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           uv sync
-          LIMIT="${{ github.event.inputs.limit || '200' }}"
+          LIMIT="${{ github.event.inputs.limit || '500' }}"
           uv run gisjobs refresh --limit "$LIMIT"
-          uv run gisjobs sprint --days 7 --per-day 5 || true
+          uv run gisjobs queue --cap 50 || true
 
       - name: Commit updated data files
         run: |

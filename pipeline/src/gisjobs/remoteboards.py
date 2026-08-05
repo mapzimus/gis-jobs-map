@@ -83,9 +83,9 @@ def _fetch_source(source: dict) -> list[Candidate]:
         title = rec.get("title") or ""
         desc = (rec.get("description") or "")[:4000]
         relevant = (
-            is_relevant(title, desc)
+            is_relevant(title, desc, strict=True)
             if gate == "relevant"
-            else is_geospatial(title, desc)
+            else is_geospatial(title, desc, strict=True)
         )
         if not relevant or not rec.get("url"):
             continue

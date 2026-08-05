@@ -192,10 +192,12 @@ _STRONG_RE = _compile(
 # "planner" without a planning qualifier is usually events/finance.
 _TITLE_EXCLUDE_RE = re.compile(
     r"\b(recruiter|talent acquisition|account executive|sales development|"
-    r"customer success manager|office manager|executive assistant|"
+    r"customer success(?:\s+manager)?|manager[,\s]+customer success|"
+    r"office manager|executive assistant|"
     r"payroll|benefits administrator|facilities|janitor|barista|chef|"
     r"risk analyst|catastrophe|underwrit|actuari|claims adjust|"
-    r"financial plann|event plann|meeting plann|wedding plann)\b",
+    r"financial plann|event plann|meeting plann|wedding plann|"
+    r"network plann|ads?\s+ml|ads?\s+engagement)\b",
     re.IGNORECASE,
 )
 

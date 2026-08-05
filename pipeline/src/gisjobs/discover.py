@@ -20,14 +20,16 @@ construction. The cost is coverage: we only see employers in the registry
 from __future__ import annotations
 
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from . import adzuna, atsboards, config, remoteboards
+from . import adzuna, atsboards, config, nicheboards, remoteboards
 from .classify import is_relevant
 from .geocode import normalize_location
 from .models import Candidate, SourceType
+from .config import AGGREGATOR_HOSTS, GIS_BOARD_HOSTS
 
 log = logging.getLogger(__name__)
 
@@ -61,26 +63,27 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
                 seen_urls.add(key)
                 candidates.append(c)
 
-    # Key-free sources (ATS boards, remote boards) always run; USAJOBS joins
-    # when its key is present. All three are independent HTTP surfaces, so
-    # they fetch CONCURRENTLY — the wall-clock cost of a refresh is the
-    # slowest single source, not the sum. Budgets overlap on purpose (the
-    # ordered add() below dedupes and the final slice enforces ``limit``);
-    # they only bound obvious overfetch.
+    # Key-free sources (ATS, remote boards, niche HTML boards) always run;
+    # USAJOBS / Adzuna / Firecrawl join when keys are present. Independent
+    # HTTP surfaces fetch CONCURRENTLY — wall-clock cost is the slowest
+    # source, not the sum. Budgets overlap on purpose (ordered add() dedupes;
+    # final slice enforces ``limit``); they only bound obvious overfetch.
     has_keyed_sources = bool(
         config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY or adzuna.enabled()
     )
     ats_budget = max(1, limit // 2) if has_keyed_sources else max(1, (2 * limit) // 3)
-    boards_budget = max(10, limit // 4)
-    usajobs_budget = max(10, limit // 2) if config.USAJOBS_API_KEY else 0
-    # Adzuna is the ONLY source that reaches New England's municipal, state and
-    # consultancy employers, and on-site New England is the whole point of this
-    # search — so it gets a real share of the budget, not leftovers.
+    # Remote boards are key-free and high-yield for the data-analytics lane.
+    boards_budget = max(40, limit // 2)
+    niche_budget = max(20, limit // 5)
+    usajobs_budget = max(25, limit // 2) if config.USAJOBS_API_KEY else 0
+    # Adzuna reaches New England municipal / state / consultancy employers
+    # that public ATS boards miss — give it a real share, not leftovers.
     adzuna_budget = max(20, limit // 2) if adzuna.enabled() else 0
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=5) as pool:
         fut_ats = pool.submit(_discover_ats, ats_budget, scope=scope)
         fut_boards = pool.submit(remoteboards.discover_remote_boards, boards_budget)
+        fut_niche = pool.submit(nicheboards.discover_niche_boards, niche_budget)
         fut_usajobs = (
             pool.submit(_discover_usajobs, usajobs_budget) if usajobs_budget else None
         )
@@ -88,25 +91,39 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
             pool.submit(_discover_adzuna, adzuna_budget) if adzuna_budget else None
         )
 
-    # Priority order: verified-by-construction ATS first, then curated remote
-    # boards, then government, then Adzuna, then (below) metered search.
+    # Priority: verified ATS → curated remote → niche local boards → gov →
+    # Adzuna → metered Firecrawl (site-scoped aggregators first, then open web).
     add(fut_ats.result())
     add(fut_boards.result())
+    add(fut_niche.result())
     if fut_usajobs is not None:
         add(fut_usajobs.result())
     if fut_adzuna is not None:
         add(fut_adzuna.result())
 
     if not (config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY):
+        extras = []
+        if niche_budget:
+            extras.append("niche")
+        if adzuna_budget:
+            extras.append("Adzuna")
+        extra_note = f" + {' + '.join(extras)}" if extras else ""
         log.info(
             "No USAJOBS/Firecrawl keys — ATS + remote boards%s only (%d candidates).",
-            " + Adzuna" if adzuna_budget else "",
+            extra_note,
             len(candidates),
         )
         return candidates[:limit]
 
-    # Firecrawl search runs LAST and only for the remaining budget — it is the
-    # one metered source, so free surfaces get first claim on the limit.
+    # Site-scoped Indeed / LinkedIn / NeoGov / GIS-board searches FIRST —
+    # that's where Boston municipal and consultancy ads actually show up.
+    if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
+        add(_discover_firecrawl(
+            config.SITE_SCOPED_QUERIES[: config.FIRECRAWL_MAX_SITE_QUERIES],
+            country="us",
+            remaining=limit - len(candidates),
+        ))
+
     if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
         add(_discover_firecrawl(
             config.SEARCH_QUERIES[: config.FIRECRAWL_MAX_QUERIES],
@@ -298,8 +315,30 @@ def _discover_usajobs(remaining: int) -> list[Candidate]:
         for series in config.USAJOBS_SERIES
         for location in config.USAJOBS_LOCATIONS
     ]
-    keywords = ["GIS", "geospatial", "cartograph", "remote sensing", "geodesy"]
-    searches += [{"Keyword": kw, "RemoteIndicator": "True"} for kw in keywords]
+    # Remote federal GIS (nationwide telework).
+    remote_keywords = [
+        "GIS", "geospatial", "cartograph", "remote sensing", "geodesy",
+    ]
+    searches += [
+        {"Keyword": kw, "RemoteIndicator": "True"} for kw in remote_keywords
+    ]
+    # Adjacent lanes × New England — these are the Boston/MA planner, data
+    # analyst, and emergency-management roles series codes alone miss
+    # (docs/search-profile.md). Keep the location set small so the matrix
+    # stays within a refresh's USAJOBS budget.
+    adjacent_keywords = [
+        "GIS", "geospatial", "data analyst", "data scientist",
+        "transportation planner", "urban planner", "community planner",
+        "environmental analyst", "emergency management",
+        "intelligence analyst", "cartograph",
+    ]
+    ne_focus = ["Massachusetts", "Boston, Massachusetts", "New Hampshire",
+                "Rhode Island"]
+    searches += [
+        {"Keyword": kw, "LocationName": loc}
+        for kw in adjacent_keywords
+        for loc in ne_focus
+    ]
 
     with ThreadPoolExecutor(max_workers=_USAJOBS_WORKERS) as pool:
         batches = list(pool.map(_usajobs_search, searches))
@@ -353,9 +392,14 @@ def _discover_firecrawl(
         return []
     fc = FirecrawlApp(api_key=config.FIRECRAWL_API_KEY)
     out: list[Candidate] = []
-    for query in queries:
+    # Free plan ≈ 10–20 req/min. Spacing keeps the Boston/NE adjacent queries
+    # (front of SEARCH_QUERIES) from burning the whole window on the first few.
+    pause_s = config.FIRECRAWL_SEARCH_PAUSE_S
+    for i, query in enumerate(queries):
         if len(out) >= remaining:
             break
+        if i and pause_s > 0:
+            time.sleep(pause_s)
         try:
             # firecrawl-py v4: kwargs directly (no params dict); web results
             # land on ``.web`` as objects with .url/.title/.description.
@@ -399,7 +443,13 @@ def _fc_field(r, name: str):
 
 
 def _candidates_from_usajobs(data: dict) -> list[Candidate]:
-    """Parse a USAJOBS /api/search JSON response into Candidates."""
+    """Parse a USAJOBS /api/search JSON response into Candidates.
+
+    Series × location sweeps (esp. 0089 / 0301 / 1560) return a lot of
+    federal admin that has nothing to do with Max's lanes — "Work and Family
+    Life Coordinator", "Congressional Aide". Gate on title relevance so those
+    stop crowding out real GIS / planning / EM roles.
+    """
     try:
         items = data["SearchResult"]["SearchResultItems"]
     except (KeyError, TypeError):
@@ -411,17 +461,22 @@ def _candidates_from_usajobs(data: dict) -> list[Candidate]:
             url = desc.get("PositionURI") or desc.get("ApplyURI", [None])[0]
             if not url:
                 continue
+            title = desc.get("PositionTitle") or ""
+            summary = (
+                (desc.get("UserArea") or {})
+                .get("Details", {})
+                .get("JobSummary", "")
+            ) or ""
+            # Strict on the title: USAJOBS descriptions are long and often
+            # mention "data" / "analysis" incidentally.
+            if not is_relevant(title, summary, strict=True):
+                continue
             out.append(
                 Candidate(
                     source_url=url,
                     source_type=SourceType.GOV,
-                    raw_title=desc.get("PositionTitle"),
+                    raw_title=title,
                     raw_snippet=desc.get("OrganizationName"),
-                    # The search response IS the detail — carry it so extract
-                    # never re-queries. (A "detail" lookup by URL-tail control
-                    # number silently matches nothing and returns the API's
-                    # default first result — every job became the same
-                    # unrelated posting.)
                     payload=desc,
                 )
             )
@@ -431,18 +486,39 @@ def _candidates_from_usajobs(data: dict) -> list[Candidate]:
 
 
 def _candidates_from_firecrawl_results(results: list[dict]) -> list[Candidate]:
-    """Convert Firecrawl search result dicts into Candidates."""
+    """Convert Firecrawl search result dicts into Candidates.
+
+    Host decides source_type: GIS / municipal boards are ``board``, Indeed /
+    LinkedIn / ZipRecruiter are ``aggregator``, everything else starts as
+    aggregator until resolve upgrades an ATS URL.
+    """
     out = []
     for r in results:
         url = r.get("url")
         if not url:
             continue
+        host = _url_host(url)
+        if _host_matches(host, GIS_BOARD_HOSTS):
+            source_type = SourceType.BOARD
+        elif _host_matches(host, AGGREGATOR_HOSTS):
+            source_type = SourceType.AGGREGATOR
+        else:
+            source_type = SourceType.AGGREGATOR
         out.append(
             Candidate(
                 source_url=url,
-                source_type=SourceType.AGGREGATOR,
+                source_type=source_type,
                 raw_title=r.get("title"),
                 raw_snippet=r.get("description"),
             )
         )
     return out
+
+
+def _url_host(url: str) -> str:
+    from urllib.parse import urlparse
+    return (urlparse(url).hostname or "").lower().removeprefix("www.")
+
+
+def _host_matches(host: str, hosts: set[str]) -> bool:
+    return any(host == h or host.endswith("." + h) for h in hosts)

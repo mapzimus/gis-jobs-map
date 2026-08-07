@@ -69,7 +69,7 @@ def refresh(
     if not config.JSEARCH_API_KEY:
         print(
             "[WARN]     JSEARCH_API_KEY is NOT set in this environment.\n"
-            "[WARN]     That is the #1 free source for Google/LinkedIn jobs.\n"
+            "[WARN]     That is the #1 free source for Google/LinkedIn + intl jobs.\n"
             "[WARN]     Add repo secret JSEARCH_API_KEY (RapidAPI key) and re-run.\n"
             "[WARN]     Alias RAPIDAPI_KEY also works."
         )
@@ -155,7 +155,7 @@ def refresh(
     print(f"[export]   {ne} in New England, {len(jobs) - ne} remote/elsewhere")
     if not config.JSEARCH_API_KEY:
         print(
-            "[WARN]     Count stayed flat without JSearch — add JSEARCH_API_KEY."
+            "[WARN]     Count stays flat without JSearch — add JSEARCH_API_KEY."
         )
     if adzuna.credentials_rejected():
         print(

@@ -111,9 +111,16 @@ JSEARCH_QUERIES: list[str] = [
 JSEARCH_MAX_QUERIES = 12
 
 # Non-US Google-for-Jobs countries (ISO 3166-1 alpha-2). Remote-only sweeps
-# here find EU/UK/CA/AU employers that hire worldwide — Max's intl-remote lane.
+# find employers that hire worldwide — Max's intl-remote lane (Europe + Asia +
+# other English-speaking markets).
 JSEARCH_INTL_COUNTRIES: list[str] = [
-    "gb", "ca", "de", "nl", "au", "fr", "ie", "pt", "fi", "se",
+    # Europe
+    "gb", "de", "nl", "fr", "ie", "pt", "fi", "se", "es", "it",
+    "be", "ch", "at", "dk", "no", "pl", "cz", "ee",
+    # Americas / ANZ
+    "ca", "au", "nz",
+    # Asia / Middle East (remote-friendly tech hubs)
+    "in", "sg", "jp", "kr", "hk", "tw", "ph", "my", "id", "ae",
 ]
 JSEARCH_INTL_QUERIES: list[str] = [
     "GIS Analyst remote",
@@ -121,11 +128,13 @@ JSEARCH_INTL_QUERIES: list[str] = [
     "GIS Developer remote",
     "Cartographer remote",
     "Remote Sensing Analyst",
+    "PostGIS remote",
+    "Mapbox remote",
     "LLM Engineer remote",
     "AI Engineer remote",
     "Machine Learning Engineer remote",
 ]
-JSEARCH_INTL_MAX_QUERIES = 6
+JSEARCH_INTL_MAX_QUERIES = 8
 
 JOOBLE_QUERIES: list[str] = [
     "GIS Analyst",
@@ -152,10 +161,26 @@ JOOBLE_LOCATIONS: list[str] = [
     "Remote",
     "Europe",
     "United Kingdom",
-    "Canada",
     "Germany",
     "Netherlands",
+    "France",
+    "Spain",
+    "Italy",
+    "Poland",
+    "Switzerland",
+    "Portugal",
+    "Finland",
+    "Sweden",
+    "Canada",
     "Australia",
+    "Asia",
+    "India",
+    "Singapore",
+    "Japan",
+    "South Korea",
+    "Philippines",
+    "United Arab Emirates",
+    "Worldwide",
 ]
 
 FINDWORK_QUERIES: list[str] = [
@@ -415,9 +440,15 @@ ADZUNA_RESULTS_PER_PAGE = 50
 # International Adzuna countries — remote-keyword queries only. On-site abroad
 # is out of scope (docs/search-profile.md); we still gate at discovery so the
 # free-tier budget is not spent on London office roles Max cannot take.
-# Country codes match Adzuna's path segment (gb, ca, de, …).
+# Country codes match Adzuna's path segment. Asia coverage is thinner on
+# Adzuna (in/sg); JSearch + Jooble carry JP/KR/PH/etc.
 ADZUNA_INTL_COUNTRIES: list[str] = [
-    "gb", "ca", "de", "nl", "au", "fr", "at", "pl", "za", "in",
+    # Europe
+    "gb", "de", "nl", "fr", "at", "pl", "it", "es", "be", "ch",
+    # Americas / ANZ / Africa
+    "ca", "au", "nz", "za", "br",
+    # Asia
+    "in", "sg",
 ]
 ADZUNA_INTL_QUERIES: list[str] = [
     "GIS remote",
@@ -425,12 +456,13 @@ ADZUNA_INTL_QUERIES: list[str] = [
     "cartographer remote",
     "remote sensing",
     "GIS developer remote",
+    "PostGIS remote",
     "LLM engineer remote",
     "AI engineer remote",
     "machine learning engineer remote",
 ]
-ADZUNA_INTL_MAX_QUERIES = 5
-ADZUNA_INTL_MAX_PER_COUNTRY = 15
+ADZUNA_INTL_MAX_QUERIES = 6
+ADZUNA_INTL_MAX_PER_COUNTRY = 20
 
 # --- ATS canonical-source detection ------------------------------------------
 ATS_PATTERNS: dict[str, str] = {
@@ -740,8 +772,8 @@ FIRECRAWL_SEARCH_PAUSE_S = 3.5
 # After scope, keep every New England on-site/hybrid job, but cap how many
 # remote-elsewhere postings can crowd the corpus. Raised 25 → 100 → 250:
 # Jooble alone returns 500+ gated remotes; a cap of 100 forced ~230-job
-# corpora even when discovery found more (see Actions refresh funnel:
-# scope 252 → balance 230 under the old cap of 100).
+# corpora even when discovery found more (Actions funnel: scope 252 →
+# balance 230 under the old cap of 100).
 REMOTE_ELSEWHERE_CAP = 250
 
 # Output locations (the contract the web app reads). Relative to pipeline/.

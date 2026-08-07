@@ -26,13 +26,18 @@ After adding secrets: **Actions → Refresh jobs data → Run workflow**.
 
 ## International remote
 
-- **JSearch** — fans out `country=gb|ca|de|nl|au|…` with `remote_jobs_only`
-- **Adzuna** — same country codes with remote-keyword queries (on-site abroad dropped)
-- **Jooble** — Remote / Europe / UK / Canada / Germany / Netherlands / Australia locations
+- **JSearch** — fans out `country=` across Europe (`gb|de|nl|fr|…`), Asia
+  (`in|sg|jp|kr|hk|tw|ph|my|id|ae`), plus CA/AU/NZ, with `remote_jobs_only`
+- **Adzuna** — EU/CA/AU/IN/SG country endpoints with remote-keyword queries
+- **Jooble** — Remote / Europe / Asia / India / Singapore / Japan / Korea / …
 - **Remotive** — also `postgis`, `mapbox`, `geoint`, `lidar`, `qgis`, etc.
 
+**Requires `JSEARCH_API_KEY` in Actions** (or alias `RAPIDAPI_KEY`). Without it,
+Europe/Asia volume barely moves — Jooble alone overlaps the existing corpus and
+the old remote cap of 100 discarded leftovers.
+
 LinkedIn has **no free API**. Firecrawl `site:linkedin.com/jobs … remote` (needs
-`FIRECRAWL_API_KEY`) or pick LinkedIn up indirectly via JSearch / Google Jobs.
+`FIRECRAWL_API_KEY` with credits) or pick LinkedIn up via JSearch / Google Jobs.
 
 ## What we skipped (and why)
 

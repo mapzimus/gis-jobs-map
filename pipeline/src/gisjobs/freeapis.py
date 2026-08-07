@@ -344,10 +344,16 @@ def _discover_jooble() -> list[Candidate]:
                     # Intl location passes: keep remote-ish rows; US NE passes keep all gated.
                     intl_pass = location.lower() in {
                         "remote", "europe", "united kingdom", "canada",
-                        "germany", "netherlands", "australia",
+                        "germany", "netherlands", "australia", "france",
+                        "spain", "italy", "poland", "switzerland", "portugal",
+                        "finland", "sweden", "asia", "india", "singapore",
+                        "japan", "south korea", "philippines",
+                        "united arab emirates", "worldwide",
                     }
                     remote = _is_remote_text(loc, row.get("type"), row.get("snippet"), location)
-                    if intl_pass and not remote and location.lower() != "remote":
+                    if intl_pass and not remote and location.lower() not in {
+                        "remote", "worldwide", "europe", "asia",
+                    }:
                         # Still keep if title/snippet say remote; else skip on-site abroad.
                         if not _is_remote_text(title, row.get("snippet")):
                             continue

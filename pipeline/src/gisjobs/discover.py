@@ -81,7 +81,7 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     # Remote boards are key-free and high-yield for the data-analytics lane.
     boards_budget = max(40, limit // 2)
     niche_budget = max(20, limit // 5)
-    freeapi_budget = max(40, limit // 2)
+    freeapi_budget = max(80, limit)  # Jooble alone can return 500+; don't starve it
     usajobs_budget = max(25, limit // 2) if config.USAJOBS_API_KEY else 0
     # Adzuna reaches New England municipal / state / consultancy employers
     # that public ATS boards miss — give it a real share, not leftovers.
@@ -268,7 +268,7 @@ def _discover_adzuna(remaining: int) -> list[Candidate]:
 def _adzuna_looks_remote(title: str, desc: str, loc: str, raw: dict) -> bool:
     """True when an intl Adzuna hit is remote / WFH / worldwide-eligible."""
     blob = f"{title} {desc} {loc} {raw.get('contract_type') or ''}".lower()
-    return any(
+    if any(
         token in blob
         for token in (
             "remote",
@@ -281,8 +281,22 @@ def _adzuna_looks_remote(title: str, desc: str, loc: str, raw: dict) -> bool:
             "distributed",
             "worldwide",
             "work from anywhere",
+            "home based",
+            "home-based",
+            "hybrid remote",
         )
-    )
+    ):
+        return True
+    # Country-only / empty location on a "… remote" query — treat as eligible;
+    # pure "London, UK" office rows stay out.
+    loc_stripped = (loc or "").strip().lower()
+    if not loc_stripped or loc_stripped in {
+        "uk", "united kingdom", "england", "scotland", "wales",
+        "germany", "france", "netherlands", "canada", "australia",
+        "india", "singapore", "europe", "worldwide", "anywhere",
+    }:
+        return True
+    return False
 
 
 def _discover_ats(remaining: int, *, scope: bool = True) -> list[Candidate]:

@@ -62,11 +62,11 @@ jobs:
           HAS_FIRECRAWL: ${{ secrets.FIRECRAWL_API_KEY != '' }}
           HAS_USAJOBS_KEY: ${{ secrets.USAJOBS_API_KEY != '' }}
           HAS_USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL != '' }}
-          HAS_JSEARCH: ${{ secrets.JSEARCH_API_KEY != '' || secrets.RAPIDAPI_KEY != '' }}
+          HAS_JSEARCH: ${{ secrets.JSEARCH_API_KEY != '' || secrets.RAPIDAPI_KEY != '' || secrets.X_RAPIDAPI_KEY != '' }}
           HAS_JOOBLE: ${{ secrets.JOOBLE_API_KEY != '' }}
           HAS_FINDWORK: ${{ secrets.FINDWORK_API_KEY != '' }}
-          HAS_CAREERONESTOP_USER: ${{ secrets.CAREERONESTOP_USER_ID != '' }}
-          HAS_CAREERONESTOP_KEY: ${{ secrets.CAREERONESTOP_API_KEY != '' }}
+          HAS_CAREERONESTOP_USER: ${{ secrets.CAREERONESTOP_USER_ID != '' || secrets.CAREERONESTOP_USERID != '' }}
+          HAS_CAREERONESTOP_KEY: ${{ secrets.CAREERONESTOP_API_KEY != '' || secrets.CAREERONESTOP_TOKEN != '' }}
           # Resolved values for the pipeline (same precedence as Run pipeline).
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID || secrets.ADZUNA_APPID || vars.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_API_KEY || secrets.ADZUNA_KEY || vars.ADZUNA_APP_KEY || vars.ADZUNA_API_KEY }}
@@ -103,9 +103,15 @@ jobs:
 
           if not flag("HAS_JSEARCH"):
               print()
+<<<<<<< HEAD
               print("!!! JSEARCH_API_KEY is missing — Europe/Asia volume will stay thin.")
               print("    Add Actions secret named exactly: JSEARCH_API_KEY")
               print("    (value = RapidAPI key from the JSearch playground).")
+=======
+              print("!!! JSEARCH_API_KEY is missing — job count will stay flat.")
+              print("    Add Actions secret named exactly: JSEARCH_API_KEY")
+              print("    (value = your RapidAPI key from the JSearch playground).")
+>>>>>>> origin/main
               print("    Or name it RAPIDAPI_KEY — the workflow accepts that alias.")
 
           aid_raw = os.environ.get("ADZUNA_APP_ID", "").strip()

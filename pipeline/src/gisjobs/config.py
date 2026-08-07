@@ -772,8 +772,13 @@ FIRECRAWL_SEARCH_PAUSE_S = 3.5
 # After scope, keep every New England on-site/hybrid job, but cap how many
 # remote-elsewhere postings can crowd the corpus. Raised 25 → 100 → 250:
 # Jooble alone returns 500+ gated remotes; a cap of 100 forced ~230-job
+<<<<<<< HEAD
 # corpora even when discovery found more (Actions funnel: scope 252 →
 # balance 230 under the old cap of 100).
+=======
+# corpora even when discovery found more (see Actions refresh funnel:
+# scope 252 → balance 230 under the old cap of 100).
+>>>>>>> origin/main
 REMOTE_ELSEWHERE_CAP = 250
 
 # Output locations (the contract the web app reads). Relative to pipeline/.

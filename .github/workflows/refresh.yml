@@ -101,6 +101,13 @@ jobs:
           ):
               print(f"  {name}: {flag(name)}")
 
+          if not flag("HAS_JSEARCH"):
+              print()
+              print("!!! JSEARCH_API_KEY is missing — Europe/Asia volume will stay thin.")
+              print("    Add Actions secret named exactly: JSEARCH_API_KEY")
+              print("    (value = RapidAPI key from the JSearch playground).")
+              print("    Or name it RAPIDAPI_KEY — the workflow accepts that alias.")
+
           aid_raw = os.environ.get("ADZUNA_APP_ID", "").strip()
           akey_raw = os.environ.get("ADZUNA_APP_KEY", "").strip()
           combined = (":" in aid_raw or "|" in aid_raw) and not akey_raw

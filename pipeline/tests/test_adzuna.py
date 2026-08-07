@@ -64,9 +64,8 @@ def test_credential_gap_names_missing_half():
          patch.object(adzuna.config, "ADZUNA_APP_KEY", ""):
         gap = adzuna.credential_gap()
         assert gap is not None
-        assert "ADZUNA_APP_KEY is blank" in gap
-        assert "BOTH" in gap
-        assert "Actions" in gap
+        assert "app key is missing" in gap
+        assert "your_app_id:your_app_key" in gap
 
     with patch.object(adzuna.config, "ADZUNA_APP_ID", ""), \
          patch.object(adzuna.config, "ADZUNA_APP_KEY", "key-only"):

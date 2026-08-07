@@ -24,19 +24,40 @@ USAJOBS_API_KEY = os.getenv("USAJOBS_API_KEY", "")
 USAJOBS_EMAIL = os.getenv("USAJOBS_EMAIL", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 # Adzuna — free key from https://developer.adzuna.com/ (app id + key).
-# Both halves are required. Accept common mis-names so a secret typed as
-# ADZUNA_API_KEY still works (Actions + local .env).
-ADZUNA_APP_ID = (
-    os.getenv("ADZUNA_APP_ID")
-    or os.getenv("ADZUNA_APPID")
-    or ""
-)
-ADZUNA_APP_KEY = (
-    os.getenv("ADZUNA_APP_KEY")
-    or os.getenv("ADZUNA_API_KEY")
-    or os.getenv("ADZUNA_KEY")
-    or ""
-)
+# Both halves are required. Prefer ONE GitHub Actions secret to avoid the
+# half-configured failure mode: set ADZUNA_APP_ID to ``app_id:app_key``
+# (colon or pipe). Separate ADZUNA_APP_KEY / ADZUNA_API_KEY still work.
+
+
+def _parse_adzuna_pair(raw: str) -> tuple[str, str] | None:
+    """Split ``id:key`` / ``id|key``; return None if it is not a pair."""
+    text = (raw or "").strip()
+    for sep in (":", "|"):
+        if sep in text:
+            left, right = text.split(sep, 1)
+            left, right = left.strip(), right.strip()
+            if left and right:
+                return left, right
+    return None
+
+
+def _load_adzuna_credentials() -> tuple[str, str]:
+    """Resolve Adzuna id + key from env (combined or separate)."""
+    for name in ("ADZUNA_CREDENTIALS", "ADZUNA_APP_ID", "ADZUNA_APPID"):
+        paired = _parse_adzuna_pair(os.getenv(name, "") or "")
+        if paired:
+            return paired
+    app_id = (os.getenv("ADZUNA_APP_ID") or os.getenv("ADZUNA_APPID") or "").strip()
+    app_key = (
+        os.getenv("ADZUNA_APP_KEY")
+        or os.getenv("ADZUNA_API_KEY")
+        or os.getenv("ADZUNA_KEY")
+        or ""
+    ).strip()
+    return app_id, app_key
+
+
+ADZUNA_APP_ID, ADZUNA_APP_KEY = _load_adzuna_credentials()
 
 # --- Personal search scope: New England on-site + remote anywhere ------------
 NEW_ENGLAND_STATES: frozenset[str] = frozenset({"CT", "MA", "ME", "NH", "RI", "VT"})

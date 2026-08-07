@@ -11,10 +11,11 @@ name: Refresh jobs data
 # Optional secrets widen coverage (repo Settings → Secrets and variables →
 # Actions → Repository secrets — NOT Dependabot, NOT Environment secrets,
 # NOT Cursor cloud secrets, NOT a local pipeline/.env alone):
-#   ADZUNA_APP_ID  \ strongest source for on-site New England employers
-#   ADZUNA_APP_KEY /  (towns, state agencies, consultancies). Free pair at
-#                     https://developer.adzuna.com/ — BOTH required.
-#                     Alias accepted: ADZUNA_API_KEY → APP_KEY.
+#   ADZUNA_APP_ID      — strongest NE municipal/consultancy source.
+#                        EASIEST: put BOTH halves in this one secret as
+#                        `app_id:app_key` (colon). Separate ADZUNA_APP_KEY
+#                        still works if you prefer two secrets.
+#   ADZUNA_APP_KEY     — optional if ADZUNA_APP_ID already holds id:key
 #   FIRECRAWL_API_KEY  — open-web + site: Indeed/LinkedIn/NeoGov discovery
 #   USAJOBS_API_KEY    — federal geospatial postings
 #   USAJOBS_EMAIL      — sent as the USAJOBS User-Agent header
@@ -81,17 +82,23 @@ jobs:
           for name in ("HAS_FIRECRAWL", "HAS_USAJOBS_KEY", "HAS_USAJOBS_EMAIL"):
               print(f"  {name}: {flag(name)}")
 
-          aid = bool(os.environ.get("ADZUNA_APP_ID", "").strip())
-          akey = bool(os.environ.get("ADZUNA_APP_KEY", "").strip())
+          aid_raw = os.environ.get("ADZUNA_APP_ID", "").strip()
+          akey_raw = os.environ.get("ADZUNA_APP_KEY", "").strip()
+          combined = (":" in aid_raw or "|" in aid_raw) and not akey_raw
+          # Config parses id:key out of ADZUNA_APP_ID when APP_KEY is blank.
+          aid = bool(aid_raw.split(":" if ":" in aid_raw else "|", 1)[0].strip()) if combined else bool(aid_raw)
+          akey = bool(akey_raw) or combined
           print()
           print(f"Resolved ADZUNA_APP_ID: {'set' if aid else 'MISSING'}")
-          print(f"Resolved ADZUNA_APP_KEY: {'set' if akey else 'MISSING'}")
+          print(f"Resolved ADZUNA_APP_KEY: {'set' if akey else 'MISSING'}"
+                + (" (from id:key in ADZUNA_APP_ID)" if combined else ""))
           if aid and not akey:
               print()
               print("!!! APP_ID reached Actions but APP_KEY did not.")
-              print("    Add a Repository secret named exactly ADZUNA_APP_KEY")
-              print("    at Settings → Secrets and variables → Actions.")
-              print("    (Not Dependabot, not Environments, not Variables-only.)")
+              print("    EASIEST FIX: edit the existing ADZUNA_APP_ID secret")
+              print("    to:  your_app_id:your_app_key")
+              print("    (one secret, colon between id and key).")
+              print("    Or add a second secret named ADZUNA_APP_KEY.")
           elif not aid and not akey:
               print()
               print("(Adzuna optional but recommended for New England towns.)")

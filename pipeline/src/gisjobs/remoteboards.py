@@ -117,7 +117,7 @@ def _normalize(provider: str, payload) -> list[dict]:
             # First element is the API's legal notice, not a job.
             items = payload if isinstance(payload, list) else []
             return [_from_remoteok(j) for j in items if isinstance(j, dict) and j.get("position")]
-    except (AttributeError, TypeError) as exc:
+    except (AttributeError, TypeError, KeyError, IndexError) as exc:
         log.warning("Remote board %s payload shape changed: %s", provider, exc)
     return []
 
@@ -175,6 +175,14 @@ def _from_himalayas(j: dict) -> dict:
 
 def _from_arbeitnow(j: dict) -> dict:
     types = j.get("job_types") or []
+    # Live API sometimes returns a dict/mapping instead of a list — indexing
+    # with [0] then raises KeyError and used to abort the whole refresh.
+    if isinstance(types, list):
+        first_type = types[0] if types else None
+    elif isinstance(types, dict):
+        first_type = next(iter(types.values()), None) if types else None
+    else:
+        first_type = types
     return {
         "provider": "arbeitnow",
         "title": j.get("title"),
@@ -185,7 +193,7 @@ def _from_arbeitnow(j: dict) -> dict:
         "location": ("Remote - " if j.get("remote") else "") + (j.get("location") or ""),
         "description": j.get("description") or "",
         "posted_date": _epoch_date(j.get("created_at")),
-        "employment_type": _norm_type(types[0] if types else None),
+        "employment_type": _norm_type(first_type),
     }
 
 

@@ -43,6 +43,36 @@ def enabled() -> bool:
     return bool(config.ADZUNA_APP_ID and config.ADZUNA_APP_KEY)
 
 
+def credential_gap() -> str | None:
+    """Human reason Adzuna is disabled, or ``None`` when both halves are set.
+
+    Distinguishes the common failure mode — ``ADZUNA_APP_ID`` set in Actions
+    but ``ADZUNA_APP_KEY`` left blank — from "nothing configured at all".
+    """
+    has_id = bool(config.ADZUNA_APP_ID)
+    has_key = bool(config.ADZUNA_APP_KEY)
+    if has_id and has_key:
+        return None
+    if has_id and not has_key:
+        return (
+            "ADZUNA_APP_ID is set but ADZUNA_APP_KEY is blank — Adzuna needs "
+            "BOTH as GitHub Actions repository secrets (Settings → Secrets → "
+            "Actions), not only in pipeline/.env or Cursor. Add ADZUNA_APP_KEY "
+            "(alias ADZUNA_API_KEY also works), then re-run Refresh. Free pair: "
+            "https://developer.adzuna.com/"
+        )
+    if has_key and not has_id:
+        return (
+            "ADZUNA_APP_KEY is set but ADZUNA_APP_ID is blank — Adzuna needs "
+            "BOTH. Add the app id secret, then re-run Refresh."
+        )
+    return (
+        "Adzuna credentials not set (ADZUNA_APP_ID / ADZUNA_APP_KEY). "
+        "Those are the jobs you see on Google/Indeed/LinkedIn for Boston "
+        "towns and consultancies. Free key: https://developer.adzuna.com/"
+    )
+
+
 # Set once a credential rejection is reported, so a refresh complains loudly
 # exactly once rather than twenty identical times.
 _credentials_rejected = False
@@ -80,7 +110,7 @@ def preflight() -> tuple[bool, str]:
     diagnosable in one command instead of inferred from an empty result set.
     """
     if not enabled():
-        return False, (
+        return False, credential_gap() or (
             "Adzuna: no credentials set (ADZUNA_APP_ID / ADZUNA_APP_KEY). "
             "Free key: https://developer.adzuna.com/"
         )

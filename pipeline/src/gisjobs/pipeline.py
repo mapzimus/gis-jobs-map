@@ -52,12 +52,8 @@ def refresh(
 ) -> list[Job]:
     """Run the full pipeline and write the data files. Returns the jobs."""
     if not adzuna.enabled():
-        print(
-            "[WARN]     Adzuna is NOT configured (ADZUNA_APP_ID / ADZUNA_APP_KEY).\n"
-            "[WARN]     Without it, on-site New England towns/consultancies barely\n"
-            "[WARN]     appear — ATS boards are mostly remote EO. Free key:\n"
-            "[WARN]     https://developer.adzuna.com/  then `gisjobs doctor`."
-        )
+        gap = adzuna.credential_gap() or "Adzuna is not configured."
+        print(f"[WARN]     {gap}")
 
     print(f"[discover] up to {limit} candidates ...")
     candidates = discover(limit=limit, scope=scope)

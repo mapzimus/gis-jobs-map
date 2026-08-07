@@ -117,6 +117,20 @@ def test_remoteok_skips_the_legal_notice_element():
     assert recs[0]["employment_type"] == "contract"  # from tags
 
 
+def test_arbeitnow_survives_dict_job_types():
+    """Regression: live Arbeitnow returned job_types as a dict → KeyError 0
+    aborted the whole GitHub Actions refresh (2026-08-05 / 08-06)."""
+    job = {
+        **ARBEITNOW_IRRELEVANT,
+        "title": "GIS Analyst",
+        "description": "QGIS and PostGIS mapping for a remote team.",
+        "job_types": {"0": "full_time"},
+    }
+    [rec] = _normalize("arbeitnow", {"data": [job]})
+    assert rec["title"] == "GIS Analyst"
+    assert rec["employment_type"] == "full_time"
+
+
 # --- Gating -------------------------------------------------------------------
 
 def _sources(*sources):

@@ -8,10 +8,13 @@ name: Refresh jobs data
 # boards (config.ATS_BOARDS), which are unauthenticated — so this workflow
 # produces real, canonical jobs on a fresh fork with nothing configured.
 #
-# Optional secrets widen coverage beyond the board registry (set in repo
-# Settings -> Secrets and variables -> Actions). Each is skipped when absent:
+# Optional secrets widen coverage (repo Settings → Secrets and variables →
+# Actions → Repository secrets — NOT Dependabot, NOT Environment secrets,
+# NOT Cursor cloud secrets, NOT a local pipeline/.env alone):
 #   ADZUNA_APP_ID  \ strongest source for on-site New England employers
-#   ADZUNA_APP_KEY /  (towns, state agencies, consultancies). Free key.
+#   ADZUNA_APP_KEY /  (towns, state agencies, consultancies). Free pair at
+#                     https://developer.adzuna.com/ — BOTH required.
+#                     Alias accepted: ADZUNA_API_KEY → APP_KEY.
 #   FIRECRAWL_API_KEY  — open-web + site: Indeed/LinkedIn/NeoGov discovery
 #   USAJOBS_API_KEY    — federal geospatial postings
 #   USAJOBS_EMAIL      — sent as the USAJOBS User-Agent header
@@ -40,11 +43,48 @@ jobs:
         with:
           version: "latest"
 
+      - name: Check discovery secrets
+        env:
+          # secrets first; vars.* covers the common "I put it in Variables" miss.
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID || secrets.ADZUNA_APPID || vars.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_API_KEY || secrets.ADZUNA_KEY || vars.ADZUNA_APP_KEY || vars.ADZUNA_API_KEY }}
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+        run: |
+          python3 - <<'PY'
+          import os
+          print("Discovery secret presence (values never printed):")
+          for name in (
+              "ADZUNA_APP_ID",
+              "ADZUNA_APP_KEY",
+              "FIRECRAWL_API_KEY",
+              "USAJOBS_API_KEY",
+              "USAJOBS_EMAIL",
+          ):
+              present = bool(os.environ.get(name, "").strip())
+              print(f"  {name}: {'set' if present else 'MISSING'}")
+          aid = bool(os.environ.get("ADZUNA_APP_ID", "").strip())
+          akey = bool(os.environ.get("ADZUNA_APP_KEY", "").strip())
+          if aid and not akey:
+              print()
+              print("!!! ADZUNA_APP_ID is set but ADZUNA_APP_KEY is MISSING.")
+              print("    Adzuna will be skipped until BOTH repository Actions")
+              print("    secrets exist. Add ADZUNA_APP_KEY (or ADZUNA_API_KEY)")
+              print("    at Settings → Secrets and variables → Actions.")
+          elif akey and not aid:
+              print()
+              print("!!! ADZUNA_APP_KEY is set but ADZUNA_APP_ID is MISSING.")
+          elif not aid and not akey:
+              print()
+              print("(Adzuna optional but recommended for New England towns.)")
+          PY
+
       - name: Run pipeline
         working-directory: pipeline
         env:
-          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
-          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID || secrets.ADZUNA_APPID || vars.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_API_KEY || secrets.ADZUNA_KEY || vars.ADZUNA_APP_KEY || vars.ADZUNA_API_KEY }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
           USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}

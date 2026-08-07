@@ -24,8 +24,19 @@ USAJOBS_API_KEY = os.getenv("USAJOBS_API_KEY", "")
 USAJOBS_EMAIL = os.getenv("USAJOBS_EMAIL", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 # Adzuna — free key from https://developer.adzuna.com/ (app id + key).
-ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
-ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
+# Both halves are required. Accept common mis-names so a secret typed as
+# ADZUNA_API_KEY still works (Actions + local .env).
+ADZUNA_APP_ID = (
+    os.getenv("ADZUNA_APP_ID")
+    or os.getenv("ADZUNA_APPID")
+    or ""
+)
+ADZUNA_APP_KEY = (
+    os.getenv("ADZUNA_APP_KEY")
+    or os.getenv("ADZUNA_API_KEY")
+    or os.getenv("ADZUNA_KEY")
+    or ""
+)
 
 # --- Personal search scope: New England on-site + remote anywhere ------------
 NEW_ENGLAND_STATES: frozenset[str] = frozenset({"CT", "MA", "ME", "NH", "RI", "VT"})

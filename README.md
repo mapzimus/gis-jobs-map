@@ -39,6 +39,24 @@ registry. Two limits worth knowing:
   posts ~170 geospatial roles, but its offices are Redlands, Charlotte,
   St. Louis and Denver — nearly all fall outside a New England + remote scope.
 
+### Secrets that actually feed the live refresh
+
+The daily **Actions → Refresh jobs data** job only reads **GitHub repository
+Actions secrets** — not Cursor secrets, not Dependabot secrets, not a local
+`pipeline/.env`.
+
+For New England towns/consultancies you need **both**:
+
+| Secret name | From Adzuna dashboard |
+|---|---|
+| `ADZUNA_APP_ID` | Application ID |
+| `ADZUNA_APP_KEY` | API Key (`app_key`) |
+
+If you only set the ID, Adzuna is skipped (that is the current failure mode).
+`ADZUNA_API_KEY` is accepted as an alias for the key. After saving, re-run
+**Refresh jobs data** and check the “Check discovery secrets” step — both
+must say `set`.
+
 Set `FIRECRAWL_API_KEY` / `USAJOBS_API_KEY` to widen past the registry. To add
 an employer, verify the slug is live and append it to `ATS_BOARDS`:
 

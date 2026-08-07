@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 
 from . import adzuna, atsboards, config, nicheboards, remoteboards
-from .classify import is_relevant
+from .classify import is_relevant, data_title_lacks_geo
 from .geocode import normalize_location
 from .models import Candidate, SourceType
 from .config import AGGREGATOR_HOSTS, GIS_BOARD_HOSTS
@@ -91,15 +91,38 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
             pool.submit(_discover_adzuna, adzuna_budget) if adzuna_budget else None
         )
 
-    # Priority: verified ATS → curated remote → niche local boards → gov →
-    # Adzuna → metered Firecrawl (site-scoped aggregators first, then open web).
+    # Priority: verified ATS → curated remote → niche local boards →
+    # Adzuna (NE municipal) → Firecrawl site: Indeed/LinkedIn/NeoGov →
+    # USAJOBS (after site: so federal admin cannot starve the budget) →
+    # open-web Firecrawl.
     add(fut_ats.result())
     add(fut_boards.result())
     add(fut_niche.result())
-    if fut_usajobs is not None:
-        add(fut_usajobs.result())
     if fut_adzuna is not None:
         add(fut_adzuna.result())
+
+    # Site-scoped Indeed / LinkedIn / NeoGov ALWAYS get a reserved slice —
+    # previously they only ran when ``len(candidates) < limit``, and ATS +
+    # USAJOBS + Adzuna routinely filled the bucket first (0 Indeed hits).
+    if config.FIRECRAWL_API_KEY and FirecrawlApp is not None:
+        floor = config.FIRECRAWL_SITE_CANDIDATE_FLOOR
+        reserve = config.FIRECRAWL_SITE_CANDIDATE_RESERVE
+        if len(candidates) > max(0, limit - floor):
+            keep = max(0, limit - floor)
+            candidates[:] = candidates[:keep]
+            seen_urls.clear()
+            for c in candidates:
+                seen_urls.add(c.source_url.rstrip("/").split("?")[0])
+        site_remaining = min(reserve, max(0, limit - len(candidates)))
+        if site_remaining > 0:
+            add(_discover_firecrawl(
+                config.SITE_SCOPED_QUERIES[: config.FIRECRAWL_MAX_SITE_QUERIES],
+                country="us",
+                remaining=site_remaining,
+            ))
+
+    if fut_usajobs is not None:
+        add(fut_usajobs.result())
 
     if not (config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY):
         extras = []
@@ -114,15 +137,6 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
             len(candidates),
         )
         return candidates[:limit]
-
-    # Site-scoped Indeed / LinkedIn / NeoGov / GIS-board searches FIRST —
-    # that's where Boston municipal and consultancy ads actually show up.
-    if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
-        add(_discover_firecrawl(
-            config.SITE_SCOPED_QUERIES[: config.FIRECRAWL_MAX_SITE_QUERIES],
-            country="us",
-            remaining=limit - len(candidates),
-        ))
 
     if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
         add(_discover_firecrawl(
@@ -173,6 +187,8 @@ def _discover_adzuna(remaining: int) -> list[Candidate]:
             # boilerplate to false-positive on, and its GIS work genuinely
             # hides inside titles like "Environmental Scientist".
             if not is_relevant(adzuna.title(raw), adzuna.description(raw)):
+                continue
+            if data_title_lacks_geo(adzuna.title(raw), adzuna.description(raw)):
                 continue
             seen.add(link)
             raws.append(raw)
@@ -422,10 +438,37 @@ def _discover_firecrawl(
         except Exception as exc:  # noqa: BLE001 — Firecrawl SDK raises generic exceptions
             log.warning("Firecrawl search for %r failed: %s", query, exc)
             if "rate limit" in str(exc).lower():
-                # The window is closed — every further query this minute would
-                # burn the same error. Stop and let the next refresh continue.
-                log.warning("Firecrawl rate limit hit — stopping search sweep early")
-                break
+                # Free plan window — wait once and retry this query before
+                # giving up on the rest of the Indeed/LinkedIn sweep.
+                wait_s = max(pause_s * 4, 20.0)
+                log.warning(
+                    "Firecrawl rate limit — sleeping %.0fs then retrying once", wait_s
+                )
+                time.sleep(wait_s)
+                try:
+                    result = fc.search(f"{query} jobs", limit=10)
+                    raw = (
+                        getattr(result, "web", None)
+                        or getattr(result, "data", None)
+                        or (result if isinstance(result, list) else [])
+                    )
+                    out.extend(_candidates_from_firecrawl_results(
+                        [
+                            {
+                                "url": _fc_field(r, "url"),
+                                "title": _fc_field(r, "title"),
+                                "description": _fc_field(r, "description"),
+                            }
+                            for r in raw
+                        ]
+                    ))
+                    continue
+                except Exception as retry_exc:  # noqa: BLE001
+                    log.warning(
+                        "Firecrawl retry for %r failed: %s — stopping sweep",
+                        query, retry_exc,
+                    )
+                    break
     return out[:remaining]
 
 
@@ -470,6 +513,11 @@ def _candidates_from_usajobs(data: dict) -> list[Candidate]:
             # Strict on the title: USAJOBS descriptions are long and often
             # mention "data" / "analysis" incidentally.
             if not is_relevant(title, summary, strict=True):
+                continue
+            # Bare federal data titles (clinical Data Scientist, admin analyst)
+            # clear is_relevant via the data lane but aren't the GIS hunt —
+            # demand a geospatial corroboration in title or description.
+            if data_title_lacks_geo(title, summary):
                 continue
             out.append(
                 Candidate(

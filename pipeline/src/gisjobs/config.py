@@ -365,6 +365,9 @@ FIRECRAWL_MAX_QUERIES = 12
 FIRECRAWL_MAX_INTL_QUERIES = 4
 FIRECRAWL_MAX_SITE_QUERIES = 12  # Indeed/LinkedIn/NeoGov/GIS-board site: searches
 FIRECRAWL_MAX_EXTRACTS = 36
+# Dedicated candidate slots for site: sweeps so ATS/USAJOBS cannot starve them.
+FIRECRAWL_SITE_CANDIDATE_RESERVE = 80
+FIRECRAWL_SITE_CANDIDATE_FLOOR = 40
 # Free-plan rate-limit spacing between Firecrawl search calls (seconds).
 FIRECRAWL_SEARCH_PAUSE_S = 3.5
 

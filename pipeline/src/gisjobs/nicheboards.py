@@ -10,8 +10,10 @@ What *can* be fetched key-free with plain HTTP:
   category. Listing URLs embed title + location in the slug, so we can gate
   relevance and geography without a detail fetch.
 
-Municipal NeoGov (governmentjobs.com) and classic GIS boards (gisjobs.com,
-gjc.org, earthworks-jobs.com) have no stable public JSON — they ride the
+Municipal NeoGov (governmentjobs.com) listing *pages* have no public JSON —
+Firecrawl ``site:`` queries still help — but Raven's Roles publishes a
+curated NeoGov/agency dump at ``/api/jobs`` (see :mod:`ravensroles`).
+Classic GIS boards (gisjobs.com, gjc.org, earthworks-jobs.com) stay on
 Firecrawl ``site:`` queries in ``config.SITE_SCOPED_QUERIES``.
 """
 

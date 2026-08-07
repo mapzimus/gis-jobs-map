@@ -261,6 +261,7 @@ def run_doctor() -> bool:
     print("Discovery sources\n")
     print("  ATS boards        always on (no key)")
     print("  Remote boards     always on (no key)")
+    print("  Raven's Roles     always on (no key) — GIS/env NeoGov dump")
 
     def _state(name: str, value: str | bool, why: str) -> None:
         configured = bool(value) if not isinstance(value, bool) else value

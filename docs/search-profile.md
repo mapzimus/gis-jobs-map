@@ -108,6 +108,7 @@ they are **discovery hints**, not sources of truth (PLAN.md):
 | Indeed | Firecrawl `site:indeed.com … Boston` | Direct fetch returns **403**; no public search API |
 | LinkedIn | Firecrawl `site:linkedin.com/jobs …` | JS / login wall; no public search API |
 | governmentjobs.com (NeoGov) | Firecrawl `site:governmentjobs.com GIS MA` | No public JSON API; hosts most MA town/city GIS roles |
+| **Raven's Roles** | Key-free `GET /api/jobs` → apply URLs + lat/lng | Curated GIS/env/NR NeoGov dump; no Firecrawl |
 | GISjobs.com / GJC / Earthworks | Firecrawl `site:` queries | Fragile HTML, no stable API |
 | Conservation Job Board | Key-free HTML parse of NE state + GIS pages | Works without Firecrawl |
 

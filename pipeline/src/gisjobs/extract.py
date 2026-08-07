@@ -526,6 +526,9 @@ def _extract_freeapi(candidate: Candidate) -> Job | None:
     if sal_min is None and sal_max is None and rec.get("salary_text"):
         sal_min, sal_max = _parse_salary_text(str(rec.get("salary_text") or ""))
 
+    lat = _safe_float(rec.get("lat"))
+    lng = _safe_float(rec.get("lng"))
+
     return Job(
         id="pending",
         title=_strip_html(title),
@@ -542,6 +545,8 @@ def _extract_freeapi(candidate: Candidate) -> Job | None:
         employmentType=normalize_employment_type(rec.get("employment_type")),
         salaryMin=sal_min,
         salaryMax=sal_max,
+        lat=lat,
+        lng=lng,
         description=_strip_html(str(rec.get("description") or "")),
         postedDate=_iso_date(rec.get("posted") if isinstance(rec.get("posted"), str) else None),
         firstSeen=_FIRST_SEEN,
@@ -692,7 +697,15 @@ def _iso_date(value: str | None) -> str | None:
         return None
     # Accept "2026-06-01", "2026-06-01T..." or similar
     m = re.match(r"(\d{4}-\d{2}-\d{2})", value)
-    return m.group(1) if m else None
+    if m:
+        return m.group(1)
+    # Raven's Roles / NeoGov style: "08/07/2026"
+    m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", value.strip())
+    if m:
+        month, day, year = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= month <= 12 and 1 <= day <= 31:
+            return f"{year:04d}-{month:02d}-{day:02d}"
+    return None
 
 
 def _parse_location(text: str) -> tuple[str | None, str | None, str | None, bool]:
@@ -735,6 +748,18 @@ def _safe_int(value) -> int | None:
         return int(value)
     except (TypeError, ValueError):
         return None
+
+
+def _safe_float(value) -> float | None:
+    if value is None or value == "":
+        return None
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return None
+    if num != num:  # NaN
+        return None
+    return num
 
 
 def _employer_from_url(url: str) -> str:

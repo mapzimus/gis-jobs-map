@@ -62,11 +62,27 @@ ADZUNA_APP_ID, ADZUNA_APP_KEY = _load_adzuna_credentials()
 # --- Free / freemium job APIs (optional; skip when unset) --------------------
 # JSearch wraps Google for Jobs via RapidAPI — closest thing to a "Google jobs
 # API". Free RapidAPI tier is enough for a daily refresh if queries stay tight.
-JSEARCH_API_KEY = os.getenv("JSEARCH_API_KEY", "").strip()
-JOOBLE_API_KEY = os.getenv("JOOBLE_API_KEY", "").strip()
-FINDWORK_API_KEY = os.getenv("FINDWORK_API_KEY", "").strip()
-CAREERONESTOP_USER_ID = os.getenv("CAREERONESTOP_USER_ID", "").strip()
-CAREERONESTOP_API_KEY = os.getenv("CAREERONESTOP_API_KEY", "").strip()
+JSEARCH_API_KEY = (
+    os.getenv("JSEARCH_API_KEY")
+    or os.getenv("RAPIDAPI_KEY")
+    or os.getenv("X_RAPIDAPI_KEY")
+    or ""
+).strip().strip('"').strip("'")
+JOOBLE_API_KEY = os.getenv("JOOBLE_API_KEY", "").strip().strip('"').strip("'")
+FINDWORK_API_KEY = os.getenv("FINDWORK_API_KEY", "").strip().strip('"').strip("'")
+CAREERONESTOP_USER_ID = (
+    os.getenv("CAREERONESTOP_USER_ID") or os.getenv("CAREERONESTOP_USERID") or ""
+).strip().strip('"').strip("'")
+CAREERONESTOP_API_KEY = (
+    os.getenv("CAREERONESTOP_API_KEY")
+    or os.getenv("CAREERONESTOP_TOKEN")
+    or ""
+).strip().strip('"').strip("'")
+# If the Bearer token was pasted as "Bearer xxx", keep only xxx.
+if CAREERONESTOP_API_KEY.lower().startswith("bearer "):
+    CAREERONESTOP_API_KEY = CAREERONESTOP_API_KEY[7:].strip()
+if JSEARCH_API_KEY.lower().startswith("bearer "):
+    JSEARCH_API_KEY = JSEARCH_API_KEY[7:].strip()
 
 JSEARCH_BASE_URL = "https://jsearch.p.rapidapi.com/search"
 JOOBLE_BASE_URL = "https://jooble.org/api"

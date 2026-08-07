@@ -618,13 +618,14 @@ def is_state_or_country_centroid(lat: float, lng: float) -> bool:
 def spread_colocated_pins(
     jobs: list,
     *,
-    radius_deg: float = 0.045,
+    radius_deg: float = 0.22,
 ) -> list:
     """Nudge jobs that share an exact lat/lng so stacked pins fan out.
 
     Same-city postings (many \"Boston, MA\" Adzuna hits) otherwise render as one
-    overlapping marker. Deterministic spiral from job id — stable across
-    refreshes, tiny on the globe, visible when zoomed into New England.
+    overlapping marker — and MapLibre clustering makes that look like a single
+    standardized blob on the globe. Radius ~0.22° (~15–20 km near Boston) is
+    large enough to separate when zoomed into New England, still local.
     """
     groups: dict[tuple[float, float], list] = defaultdict(list)
     for job in jobs:

@@ -612,6 +612,7 @@ AGGREGATOR_HOSTS: set[str] = {
 GIS_BOARD_HOSTS: set[str] = {
     "gisjobs.com", "gjc.org", "geosearch.com", "earthworks-jobs.com",
     "conservationjobboard.com", "governmentjobs.com", "clearancejobs.com",
+    "ravensroles.com", "www.ravensroles.com",
 }
 
 # Indeed / LinkedIn / NeoGov / classic GIS boards — discovered via Firecrawl
@@ -722,6 +723,10 @@ SITE_SCOPED_QUERIES: list[str] = [
     "site:conservationjobboard.com Planner Massachusetts",
     "site:clearancejobs.com GIS Massachusetts OR Boston",
 ]
+
+# Raven's Roles — public GIS / env / natural-resources dump (no key).
+# https://www.ravensroles.com/api/jobs — NeoGov + agency listings with lat/lng.
+RAVENS_ROLES_API_URL = "https://www.ravensroles.com/api/jobs"
 
 # Key-free HTML niche boards (parsed in nicheboards.py — no Firecrawl).
 NICHE_BOARD_PAGES: list[dict] = [

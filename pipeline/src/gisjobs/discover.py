@@ -25,7 +25,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from . import adzuna, atsboards, config, freeapis, nicheboards, remoteboards
+from . import (
+    adzuna,
+    atsboards,
+    config,
+    freeapis,
+    nicheboards,
+    ravensroles,
+    remoteboards,
+)
 from .classify import is_relevant, data_title_lacks_geo
 from .geocode import normalize_location
 from .models import Candidate, SourceType
@@ -63,11 +71,12 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
                 seen_urls.add(key)
                 candidates.append(c)
 
-    # Key-free sources (ATS, remote boards, niche HTML boards, The Muse) always
-    # run; USAJOBS / Adzuna / Firecrawl / keyed free APIs join when keys are
-    # present. Independent HTTP surfaces fetch CONCURRENTLY — wall-clock cost
-    # is the slowest source, not the sum. Budgets overlap on purpose (ordered
-    # add() dedupes; final slice enforces ``limit``); they only bound overfetch.
+    # Key-free sources (ATS, remote boards, niche HTML boards, Raven's Roles,
+    # The Muse) always run; USAJOBS / Adzuna / Firecrawl / keyed free APIs join
+    # when keys are present. Independent HTTP surfaces fetch CONCURRENTLY —
+    # wall-clock cost is the slowest source, not the sum. Budgets overlap on
+    # purpose (ordered add() dedupes; final slice enforces ``limit``); they
+    # only bound overfetch.
     has_keyed_sources = bool(
         config.USAJOBS_API_KEY
         or config.FIRECRAWL_API_KEY
@@ -81,16 +90,19 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     # Remote boards are key-free and high-yield for the data-analytics lane.
     boards_budget = max(40, limit // 2)
     niche_budget = max(20, limit // 5)
+    # Raven's Roles is one JSON dump (~1k rows); NE/remote gate keeps it small.
+    ravens_budget = max(40, limit // 3)
     freeapi_budget = max(80, limit)  # Jooble alone can return 500+; don't starve it
     usajobs_budget = max(25, limit // 2) if config.USAJOBS_API_KEY else 0
     # Adzuna reaches New England municipal / state / consultancy employers
     # that public ATS boards miss — give it a real share, not leftovers.
     adzuna_budget = max(20, limit // 2) if adzuna.enabled() else 0
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=7) as pool:
         fut_ats = pool.submit(_discover_ats, ats_budget, scope=scope)
         fut_boards = pool.submit(remoteboards.discover_remote_boards, boards_budget)
         fut_niche = pool.submit(nicheboards.discover_niche_boards, niche_budget)
+        fut_ravens = pool.submit(ravensroles.discover_ravens_roles, ravens_budget)
         fut_free = pool.submit(freeapis.discover_free_apis, freeapi_budget)
         fut_usajobs = (
             pool.submit(_discover_usajobs, usajobs_budget) if usajobs_budget else None
@@ -100,11 +112,13 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
         )
 
     # Priority: verified ATS → curated remote → niche local boards →
-    # free APIs (JSearch/Jooble/Muse/…) → Adzuna (NE municipal) →
-    # Firecrawl site: Indeed/LinkedIn/NeoGov → USAJOBS → open-web Firecrawl.
+    # Raven's Roles (NeoGov/agency GIS+env) → free APIs (JSearch/Jooble/Muse/…)
+    # → Adzuna (NE municipal) → Firecrawl site: Indeed/LinkedIn/NeoGov →
+    # USAJOBS → open-web Firecrawl.
     add(fut_ats.result())
     add(fut_boards.result())
     add(fut_niche.result())
+    add(fut_ravens.result())
     add(fut_free.result())
     if fut_adzuna is not None:
         add(fut_adzuna.result())
@@ -136,6 +150,8 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
         extras = []
         if niche_budget:
             extras.append("niche")
+        if ravens_budget:
+            extras.append("Raven's Roles")
         if adzuna_budget:
             extras.append("Adzuna")
         extra_note = f" + {' + '.join(extras)}" if extras else ""

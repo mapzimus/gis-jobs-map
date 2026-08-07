@@ -39,6 +39,13 @@ the old remote cap of 100 discarded leftovers.
 LinkedIn has **no free API**. Firecrawl `site:linkedin.com/jobs … remote` (needs
 `FIRECRAWL_API_KEY` with credits) or pick LinkedIn up via JSearch / Google Jobs.
 
+## Key-free niche boards (not secret-gated)
+
+| Source | How | Notes |
+|---|---|---|
+| **[Raven's Roles](https://www.ravensroles.com/)** | `GET https://www.ravensroles.com/api/jobs` | ~1k GIS / env / natural-resources rows with apply links + coordinates. Always on; NE + remote gated in `ravensroles.py`. |
+| Conservation Job Board | HTML parse of NE / GIS pages | See `nicheboards.py` |
+
 ## What we skipped (and why)
 
 | Source | Reason |

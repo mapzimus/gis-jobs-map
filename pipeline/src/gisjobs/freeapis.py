@@ -35,8 +35,9 @@ USER_AGENT = "gis-jobs-atlas/0.1 (+https://github.com/mapzimus/gis-jobs-map)"
 _TIMEOUT = 45.0
 
 # Vendors whose discovery payload is enough to build a Job (no Firecrawl).
+# ``ravensroles`` lives in ravensroles.py but shares the same payload contract.
 INLINE_VENDORS = frozenset(
-    {"jsearch", "jooble", "findwork", "careeronestop", "themuse"}
+    {"jsearch", "jooble", "findwork", "careeronestop", "themuse", "ravensroles"}
 )
 
 

@@ -97,9 +97,12 @@ export default function MapView({
         type: "geojson",
         // starts empty; the sync effect below fills it once mapLoaded flips
         data: { type: "FeatureCollection", features: [] },
+        // Light clustering only — NE posts are dense around Boston; a large
+        // clusterRadius merges dozens of distinct city pins into one teal blob
+        // that looks "standardized". Uncluster by zoom ~5 (state view).
         cluster: true,
-        clusterMaxZoom: 10,
-        clusterRadius: 45,
+        clusterMaxZoom: 5,
+        clusterRadius: 28,
       });
 
       map.addLayer({
@@ -147,9 +150,10 @@ export default function MapView({
             70,
             TRUST_COLORS.high,
           ],
-          "circle-radius": 7,
+          "circle-radius": 8,
           "circle-stroke-width": 1.5,
           "circle-stroke-color": "#0b1120",
+          "circle-opacity": 0.92,
         },
       });
 

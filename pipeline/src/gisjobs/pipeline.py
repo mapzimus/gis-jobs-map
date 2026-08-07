@@ -262,6 +262,18 @@ def run_doctor() -> bool:
     print("  Free job APIs")
     for name, configured, why in freeapis.status_lines():
         _state(name, configured, why)
+    if not config.JSEARCH_API_KEY:
+        print(
+            "\n  !! JSearch is the biggest free lift for Google/LinkedIn jobs.\n"
+            "     Add Actions secret JSEARCH_API_KEY (RapidAPI key), or alias\n"
+            "     RAPIDAPI_KEY. Then re-run Refresh."
+        )
+    if config.CAREERONESTOP_USER_ID and config.CAREERONESTOP_API_KEY:
+        print(
+            "\n  CareerOneStop keys are set — if refresh logs 401, the token is\n"
+            "  wrong or swapped with USER_ID. Paste the API Token (not the\n"
+            "  UserID) into CAREERONESTOP_API_KEY; strip any leading 'Bearer '."
+        )
 
     print()
     ok, message = adzuna.preflight()
@@ -349,13 +361,20 @@ def _enrich(job: Job, first_seen: str) -> Job:
         if centroid:
             lat, lng = centroid
 
-    # Remote / vague (state-or-country centroid) → prefer known employer HQ
-    # so Esri remote lands in Redlands and ICEYE remote in Espoo, not mid-ocean.
+    # Remote with no usable pin, or vague US-only centroid → prefer known
+    # employer HQ (Esri→Redlands). Never override a real city pin or a
+    # non-US country pin (Portugal ICEYE must stay in PT, not Espoo HQ).
     remote = job.remote or loc["remote"]
-    vague = lat is None or (
-        lat is not None and lng is not None and is_state_or_country_centroid(lat, lng)
-    )
-    if remote or vague:
+    if lat is None:
+        hq = lookup_employer_hq(job.employer)
+        if hq:
+            lat, lng = hq
+    elif (
+        remote
+        and country in (None, "US")
+        and lng is not None
+        and is_state_or_country_centroid(lat, lng)
+    ):
         hq = lookup_employer_hq(job.employer)
         if hq:
             lat, lng = hq

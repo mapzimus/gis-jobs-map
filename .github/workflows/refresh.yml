@@ -62,7 +62,7 @@ jobs:
           HAS_FIRECRAWL: ${{ secrets.FIRECRAWL_API_KEY != '' }}
           HAS_USAJOBS_KEY: ${{ secrets.USAJOBS_API_KEY != '' }}
           HAS_USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL != '' }}
-          HAS_JSEARCH: ${{ secrets.JSEARCH_API_KEY != '' }}
+          HAS_JSEARCH: ${{ secrets.JSEARCH_API_KEY != '' || secrets.RAPIDAPI_KEY != '' }}
           HAS_JOOBLE: ${{ secrets.JOOBLE_API_KEY != '' }}
           HAS_FINDWORK: ${{ secrets.FINDWORK_API_KEY != '' }}
           HAS_CAREERONESTOP_USER: ${{ secrets.CAREERONESTOP_USER_ID != '' }}
@@ -128,11 +128,11 @@ jobs:
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID || secrets.ADZUNA_APPID || vars.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_API_KEY || secrets.ADZUNA_KEY || vars.ADZUNA_APP_KEY || vars.ADZUNA_API_KEY }}
-          JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY }}
+          JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY || secrets.RAPIDAPI_KEY || secrets.X_RAPIDAPI_KEY }}
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
           FINDWORK_API_KEY: ${{ secrets.FINDWORK_API_KEY }}
-          CAREERONESTOP_USER_ID: ${{ secrets.CAREERONESTOP_USER_ID }}
-          CAREERONESTOP_API_KEY: ${{ secrets.CAREERONESTOP_API_KEY }}
+          CAREERONESTOP_USER_ID: ${{ secrets.CAREERONESTOP_USER_ID || secrets.CAREERONESTOP_USERID }}
+          CAREERONESTOP_API_KEY: ${{ secrets.CAREERONESTOP_API_KEY || secrets.CAREERONESTOP_TOKEN }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
           USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}

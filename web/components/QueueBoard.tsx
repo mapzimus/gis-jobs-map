@@ -67,14 +67,15 @@ export default function QueueBoard({
                 } ${done ? "opacity-55" : ""}`}
                 style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
               >
-                <div className="flex items-stretch gap-4 p-4">
-                  <div className="flex w-10 shrink-0 flex-col items-center justify-center font-mono">
+                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-stretch sm:gap-4">
+                  <div className="flex w-auto shrink-0 flex-row items-baseline gap-2 font-mono sm:w-10 sm:flex-col sm:items-center sm:justify-center">
                     <span className="text-lg text-brass-300">{job.worthScore}</span>
                     <span className="text-[9px] uppercase tracking-wider text-muted">
                       worth
                     </span>
                   </div>
                   <button
+                    type="button"
                     onClick={() => onSelect(job.id)}
                     className="min-w-0 flex-1 cursor-pointer text-left"
                   >
@@ -120,26 +121,28 @@ export default function QueueBoard({
                       )}
                     </div>
                   </button>
-                  <div className="flex shrink-0 flex-col items-end justify-between gap-2">
+                  <div className="flex shrink-0 flex-row items-center justify-end gap-2 sm:flex-col sm:items-end sm:justify-between">
                     <a
                       href={job.canonicalUrl ?? job.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded border border-brass-500/60 px-2.5 py-1 font-mono text-[11px] text-brass-300 hover:bg-brass-400 hover:text-ink-950"
+                      className="inline-flex min-h-10 items-center rounded border border-brass-500/60 px-3 py-2 font-mono text-[11px] text-brass-300 hover:bg-brass-400 hover:text-ink-950"
                     >
                       apply ↗
                     </a>
                     {!done && (
                       <div className="flex gap-1 font-mono text-[10px]">
                         <button
+                          type="button"
                           onClick={() => onStatus(job.id, "applied")}
-                          className="rounded border border-ink-600 px-1.5 py-0.5 text-signal-green hover:bg-ink-700"
+                          className="min-h-10 rounded border border-ink-600 px-2.5 py-2 text-signal-green hover:bg-ink-700"
                         >
                           ✓ applied
                         </button>
                         <button
+                          type="button"
                           onClick={() => onStatus(job.id, "skipped")}
-                          className="rounded border border-ink-600 px-1.5 py-0.5 text-muted hover:bg-ink-700"
+                          className="min-h-10 rounded border border-ink-600 px-2.5 py-2 text-muted hover:bg-ink-700"
                         >
                           skip
                         </button>

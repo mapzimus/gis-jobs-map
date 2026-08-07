@@ -24,14 +24,23 @@ Local: copy `pipeline/.env.example` → `pipeline/.env` and fill the same names.
 
 After adding secrets: **Actions → Refresh jobs data → Run workflow**.
 
+## International remote
+
+- **JSearch** — fans out `country=gb|ca|de|nl|au|…` with `remote_jobs_only`
+- **Adzuna** — same country codes with remote-keyword queries (on-site abroad dropped)
+- **Jooble** — Remote / Europe / UK / Canada / Germany / Netherlands / Australia locations
+- **Remotive** — also `postgis`, `mapbox`, `geoint`, `lidar`, `qgis`, etc.
+
+LinkedIn has **no free API**. Firecrawl `site:linkedin.com/jobs … remote` (needs
+`FIRECRAWL_API_KEY`) or pick LinkedIn up indirectly via JSearch / Google Jobs.
+
 ## What we skipped (and why)
 
 | Source | Reason |
 |---|---|
-| Indeed / LinkedIn official APIs | Partner-only / paid; we already use Firecrawl `site:` |
+| Indeed / LinkedIn official APIs | Partner-only / paid; we use Firecrawl `site:` + JSearch |
 | Google Custom Search JSON | Paid after free quota; JSearch covers Jobs better |
 | ZipRecruiter / Glassdoor | No worthwhile free public API |
-| Reed / Adzuna non-US | Out of profile (US + remote worldwide) |
 
 ## Gmail job-alert emails
 

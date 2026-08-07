@@ -20,11 +20,11 @@ function BarRows({
       <h3 className="font-display text-lg text-paper">{title}</h3>
       <div className="mt-4 space-y-2.5">
         {data.map((d) => (
-          <div key={d.label} className="grid grid-cols-[9rem_1fr_2.5rem] items-center gap-3">
-            <span className="truncate text-right font-mono text-[11px] text-paper-dim">
+          <div key={d.label} className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-2 sm:grid-cols-[9rem_1fr_2.5rem] sm:gap-3">
+            <span className="truncate font-mono text-[11px] text-paper-dim sm:text-right order-1 sm:order-none col-span-2 sm:col-span-1">
               {d.label}
             </span>
-            <div className="meter" title={`${d.label}: ${d.value}`}>
+            <div className="meter order-2 sm:order-none" title={`${d.label}: ${d.value}`}>
               <div
                 style={{
                   width: `${(d.value / max) * 100}%`,
@@ -32,7 +32,7 @@ function BarRows({
                 }}
               />
             </div>
-            <span className="font-mono text-[11px] text-paper">{d.value}</span>
+            <span className="order-3 font-mono text-[11px] text-paper sm:order-none">{d.value}</span>
           </div>
         ))}
         {data.length === 0 && (

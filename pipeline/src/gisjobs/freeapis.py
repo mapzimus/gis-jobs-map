@@ -204,80 +204,104 @@ def _discover_jsearch() -> list[Candidate]:
         "Accept": "application/json",
         "User-Agent": USER_AGENT,
     }
-    queries = list(config.JSEARCH_QUERIES[: config.JSEARCH_MAX_QUERIES])
-    # Location-anchored NE passes on the highest-value queries.
+
+    # US: base queries + NE location anchors.
+    us_queries = list(config.JSEARCH_QUERIES[: config.JSEARCH_MAX_QUERIES])
     for loc in ("Massachusetts", "Boston, MA", "New Hampshire"):
         for q in config.JSEARCH_QUERIES[:6]:
-            queries.append(f"{q} in {loc}")
+            us_queries.append(f"{q} in {loc}")
 
     with _client() as client:
-        for query in queries:
+        for query in us_queries:
             for remote_only in (False, True):
-                params: dict[str, Any] = {
-                    "query": query,
-                    "page": "1",
-                    "num_pages": "1",
-                    "country": "us",
-                    "date_posted": "month",
-                }
-                if remote_only:
-                    params["remote_jobs_only"] = "true"
-                try:
-                    resp = client.get(
-                        config.JSEARCH_BASE_URL, headers=headers, params=params
-                    )
-                    resp.raise_for_status()
-                    rows = resp.json().get("data") or []
-                except Exception as exc:  # noqa: BLE001
-                    log.warning("JSearch failed (%s): %s", query[:50], exc)
-                    continue
-                if not isinstance(rows, list):
-                    continue
-                for row in rows:
-                    if not isinstance(row, dict):
-                        continue
-                    title = _clean(row.get("job_title"))
-                    url = (
-                        _clean(row.get("job_apply_link"))
-                        or _clean(row.get("job_google_link"))
-                        or _clean(row.get("job_offer_link"))
-                    )
-                    if not title or not url or url in seen:
-                        continue
-                    loc_parts = [
-                        _clean(row.get("job_city")),
-                        _clean(row.get("job_state")),
-                        _clean(row.get("job_country")),
-                    ]
-                    loc = ", ".join(p for p in loc_parts if p) or _clean(
-                        row.get("job_location")
-                    )
-                    remote = bool(row.get("job_is_remote")) or remote_only
-                    sal_min = row.get("job_min_salary")
-                    sal_max = row.get("job_max_salary")
-                    try:
-                        sal_min_f = float(sal_min) if sal_min is not None else None
-                        sal_max_f = float(sal_max) if sal_max is not None else None
-                    except (TypeError, ValueError):
-                        sal_min_f = sal_max_f = None
-                    cand = _candidate(
-                        vendor="jsearch",
-                        url=url,
-                        title=title,
-                        employer=_clean(row.get("employer_name")),
-                        location=loc,
-                        description=_clean(row.get("job_description")),
-                        salary_min=sal_min_f,
-                        salary_max=sal_max_f,
-                        posted=_clean(row.get("job_posted_at_datetime_utc")),
-                        remote=remote,
-                        employment_type=_clean(row.get("job_employment_type")),
-                    )
-                    if cand:
-                        seen.add(url)
-                        out.append(cand)
+                _jsearch_collect(
+                    client, headers, seen, out,
+                    query=query, country="us", remote_only=remote_only,
+                )
+
+        # International remote — same RapidAPI key, other Google-for-Jobs
+        # countries. Remote-only so we don't pull London on-site office roles.
+        intl_queries = config.JSEARCH_INTL_QUERIES[: config.JSEARCH_INTL_MAX_QUERIES]
+        for country in config.JSEARCH_INTL_COUNTRIES:
+            for query in intl_queries:
+                _jsearch_collect(
+                    client, headers, seen, out,
+                    query=query, country=country, remote_only=True,
+                )
+
     log.info("JSearch: %d gated hits", len(out))
     return out
+
+
+def _jsearch_collect(
+    client: httpx.Client,
+    headers: dict[str, str],
+    seen: set[str],
+    out: list[Candidate],
+    *,
+    query: str,
+    country: str,
+    remote_only: bool,
+) -> None:
+    params: dict[str, Any] = {
+        "query": query,
+        "page": "1",
+        "num_pages": "1",
+        "country": country,
+        "date_posted": "month",
+    }
+    if remote_only:
+        params["remote_jobs_only"] = "true"
+    try:
+        resp = client.get(config.JSEARCH_BASE_URL, headers=headers, params=params)
+        resp.raise_for_status()
+        rows = resp.json().get("data") or []
+    except Exception as exc:  # noqa: BLE001
+        log.warning("JSearch failed (%s / %s): %s", country, query[:40], exc)
+        return
+    if not isinstance(rows, list):
+        return
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        title = _clean(row.get("job_title"))
+        url = (
+            _clean(row.get("job_apply_link"))
+            or _clean(row.get("job_google_link"))
+            or _clean(row.get("job_offer_link"))
+        )
+        if not title or not url or url in seen:
+            continue
+        loc_parts = [
+            _clean(row.get("job_city")),
+            _clean(row.get("job_state")),
+            _clean(row.get("job_country")),
+        ]
+        loc = ", ".join(p for p in loc_parts if p) or _clean(row.get("job_location"))
+        remote = bool(row.get("job_is_remote")) or remote_only
+        sal_min = row.get("job_min_salary")
+        sal_max = row.get("job_max_salary")
+        try:
+            sal_min_f = float(sal_min) if sal_min is not None else None
+            sal_max_f = float(sal_max) if sal_max is not None else None
+        except (TypeError, ValueError):
+            sal_min_f = sal_max_f = None
+        cand = _candidate(
+            vendor="jsearch",
+            url=url,
+            title=title,
+            employer=_clean(row.get("employer_name")),
+            location=loc,
+            description=_clean(row.get("job_description")),
+            salary_min=sal_min_f,
+            salary_max=sal_max_f,
+            posted=_clean(row.get("job_posted_at_datetime_utc")),
+            remote=remote,
+            employment_type=_clean(row.get("job_employment_type")),
+        )
+        if cand:
+            seen.add(url)
+            out.append(cand)
 
 
 # ---------------------------------------------------------------------------
@@ -289,7 +313,7 @@ def _discover_jooble() -> list[Candidate]:
     out: list[Candidate] = []
     seen: set[str] = set()
     endpoint = f"{config.JOOBLE_BASE_URL.rstrip('/')}/{config.JOOBLE_API_KEY}"
-    locations = ["", "Massachusetts", "Boston, MA", "New Hampshire"]
+    locations = list(config.JOOBLE_LOCATIONS)
 
     with _client() as client:
         for keywords in config.JOOBLE_QUERIES[: config.JOOBLE_MAX_QUERIES]:
@@ -317,6 +341,16 @@ def _discover_jooble() -> list[Candidate]:
                     if not title or not url or url in seen:
                         continue
                     loc = _clean(row.get("location"))
+                    # Intl location passes: keep remote-ish rows; US NE passes keep all gated.
+                    intl_pass = location.lower() in {
+                        "remote", "europe", "united kingdom", "canada",
+                        "germany", "netherlands", "australia",
+                    }
+                    remote = _is_remote_text(loc, row.get("type"), row.get("snippet"), location)
+                    if intl_pass and not remote and location.lower() != "remote":
+                        # Still keep if title/snippet say remote; else skip on-site abroad.
+                        if not _is_remote_text(title, row.get("snippet")):
+                            continue
                     cand = _candidate(
                         vendor="jooble",
                         url=url,
@@ -326,7 +360,7 @@ def _discover_jooble() -> list[Candidate]:
                         description=_clean(row.get("snippet")),
                         salary_text=_clean(row.get("salary")),
                         posted=_clean(row.get("updated")),
-                        remote=_is_remote_text(loc, row.get("type"), row.get("snippet")),
+                        remote=remote or location.lower() == "remote",
                         employment_type=_clean(row.get("type")),
                     )
                     if cand:

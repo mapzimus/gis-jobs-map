@@ -146,3 +146,55 @@ def test_hybrid_phrasing():
     assert loc["state"] == "OR"
     # precise Portland coords, not the Oregon centroid
     assert 45 < loc["lat"] < 46
+
+
+def test_ne_town_pins_not_state_centroid():
+    from gisjobs.geocode import STATE_CENTROIDS, normalize_location
+
+    loc = normalize_location("Concord, NH")
+    assert loc["state"] == "NH"
+    assert loc["lat"] != STATE_CENTROIDS["NH"][0]
+    assert 43.1 < loc["lat"] < 43.3
+
+    loc = normalize_location("Lexington, Massachusetts")
+    assert loc["state"] == "MA"
+    assert abs(loc["lat"] - 42.4473) < 0.01
+
+
+def test_neighborhood_alias_harvard_square():
+    loc = normalize_location("Harvard Square, Massachusetts")
+    assert loc["state"] == "MA"
+    # Cambridge, not MA centroid
+    assert 42.35 < loc["lat"] < 42.40
+    assert -71.15 < loc["lng"] < -71.08
+
+
+def test_employer_hq_lookup():
+    from gisjobs.geocode import lookup_employer_hq
+
+    assert lookup_employer_hq("Esri") == (34.0556, -117.1825)
+    assert lookup_employer_hq("ICEYE Oy")[0] > 60.0
+    assert lookup_employer_hq("Random Corp") is None
+
+
+def test_spread_colocated_pins_fans_out():
+    from gisjobs.geocode import spread_colocated_pins
+    from gisjobs.models import Job, SourceType
+
+    def _job(i: int) -> Job:
+        return Job(
+            id=f"job-{i}",
+            title=f"GIS Analyst {i}",
+            employer="Acme",
+            sourceUrl=f"https://example.com/{i}",
+            sourceType=SourceType.AGGREGATOR,
+            lat=42.3601,
+            lng=-71.0589,
+            firstSeen="2026-08-07T00:00:00Z",
+            trustScore=50,
+            worthScore=50,
+        )
+
+    spread = spread_colocated_pins([_job(0), _job(1), _job(2)])
+    coords = {(round(j.lat, 5), round(j.lng, 5)) for j in spread}
+    assert len(coords) == 3

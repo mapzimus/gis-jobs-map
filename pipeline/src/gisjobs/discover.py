@@ -164,21 +164,21 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
 
 
 def _discover_adzuna(remaining: int) -> list[Candidate]:
-    """Search Adzuna across the New England anchors, then trace each hit home.
+    """Search Adzuna across New England anchors + intl remote countries.
 
-    Two steps, because a raw Adzuna hit is an aggregator link and this project
-    links to real sources: search, then follow each redirect to the employer's
+    Two steps for US hits: search, then follow each redirect to the employer's
     own posting so the normal ATS detection in :mod:`resolve` can classify it.
 
-    The full record travels on the Candidate ``payload`` — title, employer,
-    location, salary, description all arrive with the search result — so these
-    need no second fetch and never touch metered extraction.
+    International country endpoints run remote-keyword queries only; on-site
+    abroad is out of scope, so those rows are dropped before they spend budget.
     """
     if remaining <= 0 or not adzuna.enabled():
         return []
 
     seen: set[str] = set()
     raws: list[dict] = []
+
+    # --- US / New England ----------------------------------------------------
     for what, where, distance in config.ADZUNA_QUERIES[: config.ADZUNA_MAX_QUERIES]:
         if len(raws) >= remaining:
             break
@@ -186,20 +186,56 @@ def _discover_adzuna(remaining: int) -> list[Candidate]:
             what, where,
             distance_km=distance,
             per_page=config.ADZUNA_RESULTS_PER_PAGE,
+            country="us",
         ):
             link = adzuna.url(raw)
             if not link or link in seen:
                 continue
-            # Lenient (non-strict) on purpose: unlike a satellite company's
-            # board, a municipality or consultancy has no geospatial
-            # boilerplate to false-positive on, and its GIS work genuinely
-            # hides inside titles like "Environmental Scientist".
             if not is_relevant(adzuna.title(raw), adzuna.description(raw)):
                 continue
             if data_title_lacks_geo(adzuna.title(raw), adzuna.description(raw)):
                 continue
             seen.add(link)
             raws.append(raw)
+
+    # --- International remote ------------------------------------------------
+    intl_budget = max(0, remaining - len(raws))
+    intl_hits = 0
+    if intl_budget > 0:
+        queries = config.ADZUNA_INTL_QUERIES[: config.ADZUNA_INTL_MAX_QUERIES]
+        for country in config.ADZUNA_INTL_COUNTRIES:
+            if intl_hits >= intl_budget:
+                break
+            per_country = 0
+            for what in queries:
+                if intl_hits >= intl_budget or per_country >= config.ADZUNA_INTL_MAX_PER_COUNTRY:
+                    break
+                for raw in adzuna.search(
+                    what, "",
+                    distance_km=0,
+                    per_page=min(25, config.ADZUNA_RESULTS_PER_PAGE),
+                    country=country,
+                ):
+                    link = adzuna.url(raw)
+                    if not link or link in seen:
+                        continue
+                    title = adzuna.title(raw)
+                    desc = adzuna.description(raw)
+                    loc = adzuna.location_text(raw)
+                    # Keep remote / WFH / worldwide; drop pure on-site abroad.
+                    remoteish = _adzuna_looks_remote(title, desc, loc, raw)
+                    if not remoteish:
+                        continue
+                    if not is_relevant(title, desc):
+                        continue
+                    if data_title_lacks_geo(title, desc):
+                        continue
+                    seen.add(link)
+                    raws.append(raw)
+                    intl_hits += 1
+                    per_country += 1
+                    if intl_hits >= intl_budget:
+                        break
 
     raws = raws[:remaining]
     if not raws:
@@ -208,8 +244,10 @@ def _discover_adzuna(remaining: int) -> list[Candidate]:
     # Resolve aggregator links to employer postings, concurrently.
     finals = adzuna.resolve_many([adzuna.url(r) for r in raws])
     resolved = sum(1 for v in finals.values() if v)
-    log.info("Adzuna: %d geospatial hits, %d traced to a real source",
-             len(raws), resolved)
+    log.info(
+        "Adzuna: %d geospatial hits (%d intl remote), %d traced to a real source",
+        len(raws), intl_hits, resolved,
+    )
 
     out: list[Candidate] = []
     for raw in raws:
@@ -217,8 +255,6 @@ def _discover_adzuna(remaining: int) -> list[Candidate]:
         canonical = finals.get(link)
         out.append(Candidate(
             source_url=link,
-            # resolve() re-reads the canonical URL and upgrades this to ATS /
-            # GOV / EMPLOYER when the trace lands somewhere recognizable.
             source_type=SourceType.AGGREGATOR,
             canonical_url=canonical,
             ats_vendor="adzuna",
@@ -227,6 +263,26 @@ def _discover_adzuna(remaining: int) -> list[Candidate]:
             payload=raw,
         ))
     return out
+
+
+def _adzuna_looks_remote(title: str, desc: str, loc: str, raw: dict) -> bool:
+    """True when an intl Adzuna hit is remote / WFH / worldwide-eligible."""
+    blob = f"{title} {desc} {loc} {raw.get('contract_type') or ''}".lower()
+    return any(
+        token in blob
+        for token in (
+            "remote",
+            "work from home",
+            "work-from-home",
+            "wfh",
+            "telework",
+            "telecommute",
+            "anywhere",
+            "distributed",
+            "worldwide",
+            "work from anywhere",
+        )
+    )
 
 
 def _discover_ats(remaining: int, *, scope: bool = True) -> list[Candidate]:

@@ -30,7 +30,14 @@ from .classify import classify
 from .discover import discover
 from .export import export
 from .extract import extract
-from .geocode import COUNTRY_CENTROIDS, STATE_CENTROIDS, normalize_location
+from .geocode import (
+    COUNTRY_CENTROIDS,
+    STATE_CENTROIDS,
+    is_state_or_country_centroid,
+    lookup_employer_hq,
+    normalize_location,
+    spread_colocated_pins,
+)
 from .models import ApplyStatus, Job, SourceType, make_job_id
 from .resolve import dedupe_jobs, resolve
 from .scope import filter_scope
@@ -124,6 +131,9 @@ def refresh(
 
     apps = apply_mod.load_applications(apps_path)
     jobs = apply_mod.merge_applications(jobs, apps)
+
+    # Fan out co-located city pins so 40× "Boston, MA" isn't one marker.
+    jobs = spread_colocated_pins(jobs)
 
     export(jobs, jobs_path, meta_path)
     apply_mod.export_queue(jobs, queue_path)
@@ -339,6 +349,17 @@ def _enrich(job: Job, first_seen: str) -> Job:
         if centroid:
             lat, lng = centroid
 
+    # Remote / vague (state-or-country centroid) → prefer known employer HQ
+    # so Esri remote lands in Redlands and ICEYE remote in Espoo, not mid-ocean.
+    remote = job.remote or loc["remote"]
+    vague = lat is None or (
+        lat is not None and lng is not None and is_state_or_country_centroid(lat, lng)
+    )
+    if remote or vague:
+        hq = lookup_employer_hq(job.employer)
+        if hq:
+            lat, lng = hq
+
     signals = {"redflags": detect_redflags(job.description)}
     trust_score, trust_reasons = score_job(job, signals)
 
@@ -351,7 +372,7 @@ def _enrich(job: Job, first_seen: str) -> Job:
         "country": country,
         "lat": lat,
         "lng": lng,
-        "remote": job.remote or loc["remote"],
+        "remote": remote,
         "first_seen": job.first_seen or first_seen,
         "trust_score": trust_score,
         "trust_reasons": trust_reasons,

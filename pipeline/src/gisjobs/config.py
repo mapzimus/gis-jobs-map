@@ -73,37 +73,103 @@ NEW_ENGLAND_CITIES: list[str] = [
 # Boston/NE adjacent lanes (data, planning, municipal) are interleaved UP FRONT
 # with core GIS. Putting them after remote EO queries meant the free-plan rate
 # limit killed the sweep before Max's deepest lanes ever ran.
+#
+# Taxonomy mirrors docs/search-profile.md (GEO CAREERS + Max's Indeed titles).
+# Keep this list LARGE — unused tails are free; the budget just takes the front.
 SEARCH_QUERIES: list[str] = [
-    # --- First budget window: Salem-commutable adjacent + core GIS ----------
+    # --- Budget window 1: Salem-commutable core GIS + municipal --------------
     "GIS Analyst Massachusetts",
     "GIS Specialist Boston",
-    "Data Analyst Boston Massachusetts",
+    "GIS Technician Massachusetts",
+    "GIS Coordinator New England",
+    "municipal GIS Massachusetts",
+    "GIS Analyst Boston OR Worcester OR Springfield",
+    "GIS Specialist Massachusetts OR New Hampshire OR Rhode Island",
+    "Geospatial Analyst Boston Massachusetts",
+    "GIS Developer Massachusetts",
+    "Mapping Analyst Massachusetts",
+    "GIS Manager Massachusetts",
+    "GIS Intern Massachusetts",
+    "Cartographer New England",
+    "Geospatial Intelligence Analyst Massachusetts",
+    # --- Budget window 1b: planning / environmental / transportation --------
     "Transportation Planner Boston",
     "Urban Planner Massachusetts",
     "Environmental Analyst Massachusetts",
-    "municipal GIS Massachusetts",
-    "Community Development Analyst Boston",
-    "GIS Coordinator New England",
-    "Intelligence Analyst Massachusetts",
-    "Emergency Management Specialist Massachusetts",
-    "Business Intelligence Analyst Boston",
-    "Data Scientist Massachusetts",
-    "GIS Technician Massachusetts",
     "Regional Planner Massachusetts",
-    "Cartographer New England",
-    # --- Spillover (runs when Firecrawl budget / rate limit allows) ---------
+    "Community Development Analyst Boston",
+    "Environmental Planner Massachusetts",
+    "Land Use Planner Massachusetts",
+    "Transit Planner Boston",
+    "Transportation Analyst Massachusetts",
+    "Environmental Scientist GIS Massachusetts",
+    "Floodplain Manager Massachusetts",
+    "Climate Resilience Analyst Boston",
+    "Coastal Planner Massachusetts",
+    "MPO planner Massachusetts",
+    "Community Planner Massachusetts GIS",
+    # --- Budget window 1c: data / BI / intel (geo-flavored when possible) ---
+    "Data Analyst Boston Massachusetts GIS",
+    "Data Analyst geospatial Massachusetts",
+    "Business Intelligence Analyst Boston",
+    "Spatial Data Scientist Massachusetts",
+    "Intelligence Analyst Massachusetts",
+    "Crime Analyst Massachusetts GIS",
+    "Operations Analyst Boston Massachusetts",
+    "Business Analyst GIS Massachusetts",
+    "Location Analytics Massachusetts",
+    "Site Selection Analyst Boston",
+    "Data Scientist geospatial Massachusetts",
+    "SQL Analyst GIS Boston",
+    # --- Budget window 1d: emergency management + utilities -----------------
+    "Emergency Management Specialist Massachusetts",
+    "Emergency Preparedness Coordinator Massachusetts",
+    "Hazard Mitigation Planner Massachusetts",
+    "Emergency Management GIS Massachusetts",
+    "Disaster Recovery Specialist Massachusetts",
+    "NG911 GIS Massachusetts",
+    "Public Safety GIS Analyst Massachusetts",
+    "Utility GIS Analyst Massachusetts",
+    "Asset Management Analyst GIS Massachusetts",
+    "Outage Management Analyst Massachusetts",
+    "Distribution Planner GIS Massachusetts",
+    "Water GIS Technician Massachusetts",
+    "Fiber Network Planner Massachusetts",
+    "Vegetation Management GIS Massachusetts",
+    # --- Budget window 1e: consulting / civil / EO employers in NE ----------
+    "GIS Consultant Massachusetts",
+    "municipal GIS consultant Massachusetts",
+    "Geospatial Consultant Boston",
+    "Civil GIS Analyst Massachusetts",
+    "Environmental GIS Specialist New England",
+    "CAD GIS Technician Massachusetts",
+    "BIM GIS Massachusetts",
+    "Survey Technician GIS Massachusetts",
+    "Geomatics Massachusetts",
+    "Photogrammetrist New England",
+    "LiDAR Analyst Massachusetts",
+    "Remote Sensing Analyst Massachusetts",
+    # --- Spillover: remote / contract (runs when rate limit allows) ---------
     "GIS Analyst remote",
     "Geospatial Analyst remote",
     "Geospatial Developer remote",
     "Geospatial Data Engineer remote",
     "Spatial Data Scientist remote",
-    "GIS Developer Massachusetts",
     "Remote Sensing Analyst remote",
     "LiDAR Analyst remote",
     "Photogrammetrist remote",
+    "Cartographer remote",
+    "GIS Developer remote",
     "GIS contract remote",
     "freelance GIS specialist remote",
-    "municipal GIS consultant Massachusetts",
+    "Emergency Management remote GIS",
+    "Utility GIS remote",
+    "Transportation Planner remote",
+    "Data Analyst geospatial remote",
+    "GEOINT Analyst remote Massachusetts",
+    "ArcGIS Online Administrator remote",
+    "PostGIS Developer remote",
+    "Mapbox Engineer remote",
 ]
 
 # International remote — Firecrawl searches without a US country bias.
@@ -116,6 +182,14 @@ REMOTE_INTL_QUERIES: list[str] = [
     "remote Sensing Analyst",
     "remote Data Analyst geospatial",
     "work from home GIS",
+    "remote GIS Developer",
+    "remote LiDAR Analyst",
+    "remote Photogrammetrist",
+    "remote Geospatial Data Engineer",
+    "remote Emergency Management GIS",
+    "remote Utility GIS Analyst",
+    "remote ArcGIS Developer",
+    "worldwide remote GIS",
 ]
 
 # --- USAJOBS occupational series for geospatial + adjacent-lane roles --------
@@ -303,27 +377,80 @@ GIS_BOARD_HOSTS: set[str] = {
 # Indeed / LinkedIn / NeoGov / classic GIS boards — discovered via Firecrawl
 # ``site:`` search (NOT scraped as listing pages). Direct Indeed fetches 403;
 # LinkedIn is JS-walled; governmentjobs.com (NeoGov) has no public JSON API.
-# These queries burn Firecrawl credits, so they run in their OWN small budget
+# These queries burn Firecrawl credits, so they run in their OWN reserved budget
 # BEFORE the generic SEARCH_QUERIES sweep (Boston municipal lives here).
+# Ordered by value; FIRECRAWL_MAX_SITE_QUERIES takes from the front.
 SITE_SCOPED_QUERIES: list[str] = [
+    # --- Indeed: core GIS + municipal (highest yield for NE towns) ----------
     "site:indeed.com GIS Analyst Boston Massachusetts",
     "site:indeed.com GIS Specialist Massachusetts",
     "site:indeed.com GIS Technician Boston OR Worcester OR Springfield",
-    "site:indeed.com Data Analyst GIS Boston",
+    "site:indeed.com GIS Coordinator Massachusetts",
+    "site:indeed.com GIS Analyst New Hampshire OR Rhode Island",
+    "site:indeed.com municipal GIS Massachusetts",
+    "site:indeed.com Geospatial Analyst Boston",
+    "site:indeed.com GIS Developer Massachusetts",
+    "site:indeed.com Cartographer Massachusetts",
+    "site:indeed.com Mapping Technician Massachusetts",
+    # --- Indeed: planning / environment / transportation --------------------
     "site:indeed.com Transportation Planner Boston",
     "site:indeed.com Urban Planner Massachusetts GIS",
     "site:indeed.com Environmental Analyst Massachusetts GIS",
+    "site:indeed.com Environmental Planner Massachusetts",
+    "site:indeed.com Regional Planner Massachusetts",
+    "site:indeed.com Community Development Massachusetts GIS",
+    "site:indeed.com Transit Planner Boston",
+    "site:indeed.com Land Use Planner Massachusetts",
+    # --- Indeed: data + EM + utilities (geo-anchored) -----------------------
+    "site:indeed.com Data Analyst GIS Boston",
+    "site:indeed.com Spatial Data Scientist Massachusetts",
+    "site:indeed.com Intelligence Analyst Massachusetts GIS",
+    "site:indeed.com Emergency Management Massachusetts GIS",
+    "site:indeed.com Emergency Preparedness Massachusetts",
+    "site:indeed.com Hazard Mitigation Massachusetts",
+    "site:indeed.com Utility GIS Massachusetts",
+    "site:indeed.com Asset Management GIS Massachusetts",
+    "site:indeed.com Outage Management Massachusetts",
+    "site:indeed.com Water GIS Massachusetts",
+    "site:indeed.com LiDAR Massachusetts",
+    "site:indeed.com Remote Sensing Massachusetts",
+    "site:indeed.com Photogrammetr Massachusetts",
+    "site:indeed.com Survey GIS Massachusetts",
+    # --- LinkedIn -----------------------------------------------------------
     "site:linkedin.com/jobs GIS Boston Massachusetts",
     "site:linkedin.com/jobs GIS Analyst Massachusetts",
     "site:linkedin.com/jobs Urban Planner Boston",
+    "site:linkedin.com/jobs Geospatial Analyst Massachusetts",
+    "site:linkedin.com/jobs Transportation Planner Boston",
+    "site:linkedin.com/jobs Environmental Planner Massachusetts",
+    "site:linkedin.com/jobs GIS Coordinator Massachusetts",
+    "site:linkedin.com/jobs Emergency Management Massachusetts",
+    "site:linkedin.com/jobs Utility GIS Massachusetts",
+    "site:linkedin.com/jobs Data Analyst GIS Boston",
+    "site:linkedin.com/jobs Remote Sensing Massachusetts",
+    "site:linkedin.com/jobs Cartographer Massachusetts",
+    # --- NeoGov / governmentjobs (MA town & state GIS) ----------------------
     "site:governmentjobs.com GIS Massachusetts",
     "site:governmentjobs.com GIS Boston",
     "site:governmentjobs.com Planner Massachusetts",
     "site:governmentjobs.com GIS Coordinator Massachusetts",
+    "site:governmentjobs.com GIS Technician Massachusetts",
+    "site:governmentjobs.com GIS Analyst Massachusetts",
+    "site:governmentjobs.com Emergency Management Massachusetts",
+    "site:governmentjobs.com Community Development Massachusetts",
+    "site:governmentjobs.com GIS New Hampshire",
+    "site:governmentjobs.com GIS Rhode Island",
+    "site:governmentjobs.com GIS Connecticut",
+    "site:governmentjobs.com GIS Maine OR Vermont",
+    # --- Niche GIS / conservation boards ------------------------------------
     "site:gisjobs.com Massachusetts OR Boston",
+    "site:gisjobs.com GIS remote OR Massachusetts",
     "site:gjc.org GIS Massachusetts OR Boston OR remote",
     "site:earthworks-jobs.com GIS Massachusetts",
+    "site:earthworks-jobs.com GIS remote",
     "site:conservationjobboard.com GIS Massachusetts",
+    "site:conservationjobboard.com Planner Massachusetts",
+    "site:clearancejobs.com GIS Massachusetts OR Boston",
 ]
 
 # Key-free HTML niche boards (parsed in nicheboards.py — no Firecrawl).
@@ -360,14 +487,15 @@ MIN_WORTH_FOR_QUEUE = 40
 # --- Firecrawl budgets --------------------------------------------------------
 # The free plan allows ~20 requests/min and a small monthly credit pool; a
 # refresh must never assume more. Queries are taken from the FRONT of the
-# query lists, so keep them ordered by value.
-FIRECRAWL_MAX_QUERIES = 12
-FIRECRAWL_MAX_INTL_QUERIES = 4
-FIRECRAWL_MAX_SITE_QUERIES = 12  # Indeed/LinkedIn/NeoGov/GIS-board site: searches
-FIRECRAWL_MAX_EXTRACTS = 36
+# query lists, so keep them ordered by value. Caps are below list length on
+# purpose — tails wait for a later refresh or a higher cap.
+FIRECRAWL_MAX_QUERIES = 24
+FIRECRAWL_MAX_INTL_QUERIES = 6
+FIRECRAWL_MAX_SITE_QUERIES = 28  # Indeed/LinkedIn/NeoGov/GIS-board site: searches
+FIRECRAWL_MAX_EXTRACTS = 40
 # Dedicated candidate slots for site: sweeps so ATS/USAJOBS cannot starve them.
-FIRECRAWL_SITE_CANDIDATE_RESERVE = 80
-FIRECRAWL_SITE_CANDIDATE_FLOOR = 40
+FIRECRAWL_SITE_CANDIDATE_RESERVE = 100
+FIRECRAWL_SITE_CANDIDATE_FLOOR = 50
 # Free-plan rate-limit spacing between Firecrawl search calls (seconds).
 FIRECRAWL_SEARCH_PAUSE_S = 3.5
 

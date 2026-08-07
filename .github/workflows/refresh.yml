@@ -45,36 +45,53 @@ jobs:
 
       - name: Check discovery secrets
         env:
-          # secrets first; vars.* covers the common "I put it in Variables" miss.
+          # Presence flags only (true/false) — never print secret values.
+          HAS_SECRET_ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID != '' }}
+          HAS_SECRET_ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY != '' }}
+          HAS_SECRET_ADZUNA_API_KEY: ${{ secrets.ADZUNA_API_KEY != '' }}
+          HAS_SECRET_ADZUNA_KEY: ${{ secrets.ADZUNA_KEY != '' }}
+          HAS_VAR_ADZUNA_APP_ID: ${{ vars.ADZUNA_APP_ID != '' }}
+          HAS_VAR_ADZUNA_APP_KEY: ${{ vars.ADZUNA_APP_KEY != '' }}
+          HAS_VAR_ADZUNA_API_KEY: ${{ vars.ADZUNA_API_KEY != '' }}
+          HAS_FIRECRAWL: ${{ secrets.FIRECRAWL_API_KEY != '' }}
+          HAS_USAJOBS_KEY: ${{ secrets.USAJOBS_API_KEY != '' }}
+          HAS_USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL != '' }}
+          # Resolved values for the pipeline (same precedence as Run pipeline).
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID || secrets.ADZUNA_APPID || vars.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_API_KEY || secrets.ADZUNA_KEY || vars.ADZUNA_APP_KEY || vars.ADZUNA_API_KEY }}
-          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
-          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
-          USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
         run: |
           python3 - <<'PY'
           import os
-          print("Discovery secret presence (values never printed):")
+          def flag(name: str) -> bool:
+              return os.environ.get(name, "").lower() == "true"
+
+          print("Adzuna slot presence (true/false, values never printed):")
           for name in (
-              "ADZUNA_APP_ID",
-              "ADZUNA_APP_KEY",
-              "FIRECRAWL_API_KEY",
-              "USAJOBS_API_KEY",
-              "USAJOBS_EMAIL",
+              "HAS_SECRET_ADZUNA_APP_ID",
+              "HAS_SECRET_ADZUNA_APP_KEY",
+              "HAS_SECRET_ADZUNA_API_KEY",
+              "HAS_SECRET_ADZUNA_KEY",
+              "HAS_VAR_ADZUNA_APP_ID",
+              "HAS_VAR_ADZUNA_APP_KEY",
+              "HAS_VAR_ADZUNA_API_KEY",
           ):
-              present = bool(os.environ.get(name, "").strip())
-              print(f"  {name}: {'set' if present else 'MISSING'}")
+              print(f"  {name}: {flag(name)}")
+
+          print("Other discovery secrets:")
+          for name in ("HAS_FIRECRAWL", "HAS_USAJOBS_KEY", "HAS_USAJOBS_EMAIL"):
+              print(f"  {name}: {flag(name)}")
+
           aid = bool(os.environ.get("ADZUNA_APP_ID", "").strip())
           akey = bool(os.environ.get("ADZUNA_APP_KEY", "").strip())
+          print()
+          print(f"Resolved ADZUNA_APP_ID: {'set' if aid else 'MISSING'}")
+          print(f"Resolved ADZUNA_APP_KEY: {'set' if akey else 'MISSING'}")
           if aid and not akey:
               print()
-              print("!!! ADZUNA_APP_ID is set but ADZUNA_APP_KEY is MISSING.")
-              print("    Adzuna will be skipped until BOTH repository Actions")
-              print("    secrets exist. Add ADZUNA_APP_KEY (or ADZUNA_API_KEY)")
+              print("!!! APP_ID reached Actions but APP_KEY did not.")
+              print("    Add a Repository secret named exactly ADZUNA_APP_KEY")
               print("    at Settings → Secrets and variables → Actions.")
-          elif akey and not aid:
-              print()
-              print("!!! ADZUNA_APP_KEY is set but ADZUNA_APP_ID is MISSING.")
+              print("    (Not Dependabot, not Environments, not Variables-only.)")
           elif not aid and not akey:
               print()
               print("(Adzuna optional but recommended for New England towns.)")
@@ -101,9 +118,18 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if git diff --quiet web/public/data/; then
             echo "No data changes — skipping commit."
-          else
-            git add web/public/data/jobs.json web/public/data/meta.json web/public/data/queue.json
-            COUNT=$(python3 -c "import json; print(len(json.load(open('web/public/data/jobs.json'))))")
-            git commit -m "chore: refresh jobs data ($COUNT jobs)"
-            git push
+            exit 0
           fi
+          git add web/public/data/jobs.json web/public/data/meta.json web/public/data/queue.json
+          COUNT=$(python3 -c "import json; print(len(json.load(open('web/public/data/jobs.json'))))")
+          git commit -m "chore: refresh jobs data ($COUNT jobs)"
+          # main may have moved (e.g. a PR merge) while the pipeline ran.
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt) — rebase onto origin/main and retry."
+            git pull --rebase origin main
+          done
+          echo "Failed to push data commit after 3 attempts."
+          exit 1

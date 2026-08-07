@@ -1,18 +1,28 @@
 {
-  "lastRefresh": "2026-08-07T17:26:28.031126+00:00",
-  "total": 200,
-  "verifiedPct": 16.5,
-  "remoteCount": 33,
-  "newEnglandCount": 167,
+  "lastRefresh": "2026-08-07T17:28:19.240008+00:00",
+  "total": 236,
+  "verifiedPct": 62.7,
+  "remoteCount": 76,
+  "newEnglandCount": 160,
   "intlRemoteCount": 15,
   "contractCount": 6,
   "byState": {
-    "CT": 7,
-    "MA": 107,
+    "CA": 6,
+    "CT": 8,
+    "FL": 2,
+    "MA": 116,
+    "MD": 3,
     "ME": 2,
+    "MO": 1,
     "NH": 26,
-    "RI": 24,
-    "VT": 1
+    "NY": 2,
+    "OH": 1,
+    "RI": 13,
+    "TX": 4,
+    "UT": 1,
+    "VA": 1,
+    "VT": 1,
+    "WA": 1
   },
   "byCountry": {
     "CA": 2,
@@ -22,24 +32,25 @@
     "IL": 1,
     "NL": 1,
     "PT": 3,
-    "US": 173
+    "US": 198
   },
   "byCategory": {
-    "ai_software": 149,
-    "data_analytics": 9,
+    "ai_software": 136,
+    "cartography": 1,
+    "data_analytics": 11,
     "emergency_management": 5,
-    "geo_dev": 4,
-    "gis": 18,
-    "planning_environment": 3,
-    "remote_sensing": 7,
+    "geo_dev": 10,
+    "gis": 34,
+    "planning_environment": 15,
+    "remote_sensing": 18,
     "spatial_ds": 1,
-    "surveying": 1,
+    "surveying": 2,
     "utilities": 3
   },
   "byApplyStatus": {
-    "new": 167,
-    "queued": 33
+    "new": 186,
+    "queued": 50
   },
-  "avgWorth": 68.2,
+  "avgWorth": 72.9,
   "scope": "new_england_plus_remote_worldwide"
 }

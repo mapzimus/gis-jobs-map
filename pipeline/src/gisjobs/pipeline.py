@@ -25,6 +25,7 @@ from dotenv import load_dotenv
 from . import adzuna
 from . import apply as apply_mod
 from . import config
+from . import freeapis
 from .classify import classify
 from .discover import discover
 from .export import export
@@ -39,7 +40,11 @@ from .worth import score_worth
 
 # Vendors whose extraction is a free API/JSON call. Everything else falls back
 # to metered Firecrawl extraction and must be budgeted.
-_API_VENDORS = {"greenhouse", "lever", "ashby", "bamboo", "workday", "remoteboard"}
+_API_VENDORS = {
+    "greenhouse", "lever", "ashby", "bamboo", "workday", "remoteboard",
+    "adzuna",  # inline payload
+    *freeapis.INLINE_VENDORS,
+}
 
 
 def refresh(
@@ -236,12 +241,17 @@ def run_doctor() -> bool:
     print("  ATS boards        always on (no key)")
     print("  Remote boards     always on (no key)")
 
-    def _state(name: str, value: str, why: str) -> None:
-        print(f"  {name:18}{'configured' if value else 'NOT SET':<11} {why}")
+    def _state(name: str, value: str | bool, why: str) -> None:
+        configured = bool(value) if not isinstance(value, bool) else value
+        print(f"  {name:18}{'configured' if configured else 'NOT SET':<11} {why}")
 
     _state("USAJOBS", config.USAJOBS_API_KEY, "federal postings")
     _state("Firecrawl", config.FIRECRAWL_API_KEY, "open-web search (metered)")
     _state("Anthropic", config.ANTHROPIC_API_KEY, "LLM scam classifier")
+    print()
+    print("  Free job APIs")
+    for name, configured, why in freeapis.status_lines():
+        _state(name, configured, why)
 
     print()
     ok, message = adzuna.preflight()
@@ -249,10 +259,11 @@ def run_doctor() -> bool:
     if not ok:
         print(
             "\n  Adzuna is the strongest source for New England towns, state\n"
-            "  agencies and consultancies (NeoGov/iCIMS). Firecrawl site:\n"
-            "  Indeed/governmentjobs helps a little, but until Adzuna works,\n"
-            "  on-site New England results stay thin. Free key:\n"
-            "  https://developer.adzuna.com/"
+            "  agencies and consultancies (NeoGov/iCIMS). Free keyed APIs\n"
+            "  (JSearch / Jooble / Findwork / CareerOneStop) and The Muse\n"
+            "  widen coverage; Firecrawl site: Indeed/governmentjobs helps\n"
+            "  a little. Until Adzuna works, on-site NE stays thinner.\n"
+            "  Free Adzuna key: https://developer.adzuna.com/"
         )
     return ok
 

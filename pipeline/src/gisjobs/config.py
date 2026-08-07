@@ -59,6 +59,79 @@ def _load_adzuna_credentials() -> tuple[str, str]:
 
 ADZUNA_APP_ID, ADZUNA_APP_KEY = _load_adzuna_credentials()
 
+# --- Free / freemium job APIs (optional; skip when unset) --------------------
+# JSearch wraps Google for Jobs via RapidAPI — closest thing to a "Google jobs
+# API". Free RapidAPI tier is enough for a daily refresh if queries stay tight.
+JSEARCH_API_KEY = os.getenv("JSEARCH_API_KEY", "").strip()
+JOOBLE_API_KEY = os.getenv("JOOBLE_API_KEY", "").strip()
+FINDWORK_API_KEY = os.getenv("FINDWORK_API_KEY", "").strip()
+CAREERONESTOP_USER_ID = os.getenv("CAREERONESTOP_USER_ID", "").strip()
+CAREERONESTOP_API_KEY = os.getenv("CAREERONESTOP_API_KEY", "").strip()
+
+JSEARCH_BASE_URL = "https://jsearch.p.rapidapi.com/search"
+JOOBLE_BASE_URL = "https://jooble.org/api"
+FINDWORK_BASE_URL = "https://findwork.dev/api/jobs/"
+CAREERONESTOP_BASE_URL = "https://api.careeronestop.org/v1/jobsearch"
+THEMUSE_BASE_URL = "https://www.themuse.com/api/public/jobs"
+
+# Short, high-value query lists — free tiers are call-limited.
+JSEARCH_QUERIES: list[str] = [
+    "GIS Analyst",
+    "GIS Specialist",
+    "Geospatial Analyst",
+    "GIS Technician",
+    "Cartographer",
+    "Remote Sensing Analyst",
+    "GIS Developer",
+    "Urban Planner GIS",
+    "Transportation Planner",
+    "Emergency Management GIS",
+    "LLM Engineer",
+    "AI Engineer",
+    "Machine Learning Engineer",
+    "Full Stack Engineer SaaS",
+    "Generative AI Engineer",
+]
+JSEARCH_MAX_QUERIES = 12
+
+JOOBLE_QUERIES: list[str] = [
+    "GIS Analyst",
+    "GIS Specialist",
+    "geospatial",
+    "cartographer",
+    "remote sensing",
+    "urban planner",
+    "transportation planner",
+    "LLM engineer",
+    "AI engineer",
+    "machine learning engineer",
+    "full stack SaaS",
+]
+JOOBLE_MAX_QUERIES = 10
+
+FINDWORK_QUERIES: list[str] = [
+    "GIS",
+    "geospatial",
+    "cartograph",
+    "remote sensing",
+    "LLM",
+    "machine learning",
+    "full stack",
+]
+FINDWORK_MAX_QUERIES = 7
+
+CAREERONESTOP_QUERIES: list[str] = [
+    "GIS Analyst",
+    "GIS Specialist",
+    "GIS Technician",
+    "Cartographer",
+    "Geospatial",
+    "Urban Planner",
+    "Transportation Planner",
+    "Emergency Management",
+]
+CAREERONESTOP_MAX_QUERIES = 8
+
 # --- Personal search scope: New England on-site + remote anywhere ------------
 NEW_ENGLAND_STATES: frozenset[str] = frozenset({"CT", "MA", "ME", "NH", "RI", "VT"})
 
@@ -374,10 +447,27 @@ REMOTE_BOARD_SOURCES: list[dict] = [
      "url": "https://remotive.com/api/remote-jobs?search=arcgis"},
     {"provider": "remotive", "gate": "relevant",
      "url": "https://remotive.com/api/remote-jobs?search=planner"},
+    # AI / LLM / SaaS lane (R4) — Remotive search is free and uncapped by us.
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=llm"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=machine%20learning"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=artificial%20intelligence"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=full%20stack"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=saas"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=generative%20ai"},
     {"provider": "jobicy", "gate": "relevant",
      "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=gis"},
     {"provider": "jobicy", "gate": "relevant",
      "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=geospatial"},
+    {"provider": "jobicy", "gate": "relevant",
+     "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=ai"},
+    {"provider": "jobicy", "gate": "relevant",
+     "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=machine-learning"},
     # Broad tags → geo gate (title must carry a geospatial signal).
     {"provider": "jobicy", "gate": "geo",
      "url": "https://jobicy.com/api/v2/remote-jobs?count=100&tag=data"},
@@ -397,6 +487,8 @@ AGGREGATOR_HOSTS: set[str] = {
     "indeed.com", "linkedin.com", "ziprecruiter.com", "glassdoor.com",
     "simplyhired.com", "monster.com", "careerbuilder.com", "adzuna.com",
     "jooble.org", "talent.com", "jobrapido.com", "lensa.com",
+    "themuse.com", "www.themuse.com", "findwork.dev",
+    "careeronestop.org", "www.careeronestop.org",
 }
 
 GIS_BOARD_HOSTS: set[str] = {
@@ -548,8 +640,9 @@ FIRECRAWL_SEARCH_PAUSE_S = 3.5
 # After scope, keep every New England on-site/hybrid job, but cap how many
 # remote-elsewhere postings can crowd the corpus. Without this the queue is
 # dominated by Redlands/EU EO remote roles and local jobs feel "missing"
-# even when a few exist.
-REMOTE_ELSEWHERE_CAP = 25
+# even when a few exist. Raised from 25 → 100 so free-API + Remotive volume
+# is not thrown away after discovery (the old cap forced ~28-job corpora).
+REMOTE_ELSEWHERE_CAP = 100
 
 # Output locations (the contract the web app reads). Relative to pipeline/.
 JOBS_JSON = "../web/public/data/jobs.json"

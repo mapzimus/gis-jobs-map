@@ -16,10 +16,15 @@ name: Refresh jobs data
 #                        `app_id:app_key` (colon). Separate ADZUNA_APP_KEY
 #                        still works if you prefer two secrets.
 #   ADZUNA_APP_KEY     — optional if ADZUNA_APP_ID already holds id:key
+#   JSEARCH_API_KEY    — Google for Jobs (RapidAPI free tier)
+#   JOOBLE_API_KEY     — Jooble free key
+#   FINDWORK_API_KEY   — Findwork free tier (500/mo)
+#   CAREERONESTOP_USER_ID + CAREERONESTOP_API_KEY — USDOL job bank
 #   FIRECRAWL_API_KEY  — open-web + site: Indeed/LinkedIn/NeoGov discovery
 #   USAJOBS_API_KEY    — federal geospatial postings
 #   USAJOBS_EMAIL      — sent as the USAJOBS User-Agent header
 #   ANTHROPIC_API_KEY  — LLM scam classifier
+# The Muse always runs (no key). See docs/free-job-apis.md.
 on:
   schedule:
     - cron: "0 7 * * *"
@@ -57,6 +62,11 @@ jobs:
           HAS_FIRECRAWL: ${{ secrets.FIRECRAWL_API_KEY != '' }}
           HAS_USAJOBS_KEY: ${{ secrets.USAJOBS_API_KEY != '' }}
           HAS_USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL != '' }}
+          HAS_JSEARCH: ${{ secrets.JSEARCH_API_KEY != '' }}
+          HAS_JOOBLE: ${{ secrets.JOOBLE_API_KEY != '' }}
+          HAS_FINDWORK: ${{ secrets.FINDWORK_API_KEY != '' }}
+          HAS_CAREERONESTOP_USER: ${{ secrets.CAREERONESTOP_USER_ID != '' }}
+          HAS_CAREERONESTOP_KEY: ${{ secrets.CAREERONESTOP_API_KEY != '' }}
           # Resolved values for the pipeline (same precedence as Run pipeline).
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID || secrets.ADZUNA_APPID || vars.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_API_KEY || secrets.ADZUNA_KEY || vars.ADZUNA_APP_KEY || vars.ADZUNA_API_KEY }}
@@ -79,7 +89,16 @@ jobs:
               print(f"  {name}: {flag(name)}")
 
           print("Other discovery secrets:")
-          for name in ("HAS_FIRECRAWL", "HAS_USAJOBS_KEY", "HAS_USAJOBS_EMAIL"):
+          for name in (
+              "HAS_FIRECRAWL",
+              "HAS_USAJOBS_KEY",
+              "HAS_USAJOBS_EMAIL",
+              "HAS_JSEARCH",
+              "HAS_JOOBLE",
+              "HAS_FINDWORK",
+              "HAS_CAREERONESTOP_USER",
+              "HAS_CAREERONESTOP_KEY",
+          ):
               print(f"  {name}: {flag(name)}")
 
           aid_raw = os.environ.get("ADZUNA_APP_ID", "").strip()
@@ -109,6 +128,11 @@ jobs:
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID || secrets.ADZUNA_APPID || vars.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_API_KEY || secrets.ADZUNA_KEY || vars.ADZUNA_APP_KEY || vars.ADZUNA_API_KEY }}
+          JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY }}
+          JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+          FINDWORK_API_KEY: ${{ secrets.FINDWORK_API_KEY }}
+          CAREERONESTOP_USER_ID: ${{ secrets.CAREERONESTOP_USER_ID }}
+          CAREERONESTOP_API_KEY: ${{ secrets.CAREERONESTOP_API_KEY }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
           USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}

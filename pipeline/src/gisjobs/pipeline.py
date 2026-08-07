@@ -66,6 +66,13 @@ def refresh(
     if not adzuna.enabled():
         gap = adzuna.credential_gap() or "Adzuna is not configured."
         print(f"[WARN]     {gap}")
+    if not config.JSEARCH_API_KEY:
+        print(
+            "[WARN]     JSEARCH_API_KEY is NOT set in this environment.\n"
+            "[WARN]     That is the #1 free source for Google/LinkedIn jobs.\n"
+            "[WARN]     Add repo secret JSEARCH_API_KEY (RapidAPI key) and re-run.\n"
+            "[WARN]     Alias RAPIDAPI_KEY also works."
+        )
 
     print(f"[discover] up to {limit} candidates ...")
     candidates = discover(limit=limit, scope=scope)
@@ -146,6 +153,10 @@ def refresh(
         if j.state and j.state.upper() in config.NEW_ENGLAND_STATES
     )
     print(f"[export]   {ne} in New England, {len(jobs) - ne} remote/elsewhere")
+    if not config.JSEARCH_API_KEY:
+        print(
+            "[WARN]     Count stayed flat without JSearch — add JSEARCH_API_KEY."
+        )
     if adzuna.credentials_rejected():
         print(
             "[WARN]     Adzuna REJECTED the credentials — check ADZUNA_APP_ID / "

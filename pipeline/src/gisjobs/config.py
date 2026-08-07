@@ -738,11 +738,11 @@ FIRECRAWL_SITE_CANDIDATE_FLOOR = 50
 FIRECRAWL_SEARCH_PAUSE_S = 3.5
 
 # After scope, keep every New England on-site/hybrid job, but cap how many
-# remote-elsewhere postings can crowd the corpus. Without this the queue is
-# dominated by Redlands/EU EO remote roles and local jobs feel "missing"
-# even when a few exist. Raised from 25 → 100 so free-API + Remotive volume
-# is not thrown away after discovery (the old cap forced ~28-job corpora).
-REMOTE_ELSEWHERE_CAP = 100
+# remote-elsewhere postings can crowd the corpus. Raised 25 → 100 → 250:
+# Jooble alone returns 500+ gated remotes; a cap of 100 forced ~230-job
+# corpora even when discovery found more (see Actions refresh funnel:
+# scope 252 → balance 230 under the old cap of 100).
+REMOTE_ELSEWHERE_CAP = 250
 
 # Output locations (the contract the web app reads). Relative to pipeline/.
 JOBS_JSON = "../web/public/data/jobs.json"

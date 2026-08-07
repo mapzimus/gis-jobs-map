@@ -81,7 +81,7 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     # Remote boards are key-free and high-yield for the data-analytics lane.
     boards_budget = max(40, limit // 2)
     niche_budget = max(20, limit // 5)
-    freeapi_budget = max(40, limit // 2)
+    freeapi_budget = max(80, limit)  # Jooble alone can return 500+; don't starve it
     usajobs_budget = max(25, limit // 2) if config.USAJOBS_API_KEY else 0
     # Adzuna reaches New England municipal / state / consultancy employers
     # that public ATS boards miss — give it a real share, not leftovers.

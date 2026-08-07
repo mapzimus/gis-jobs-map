@@ -47,6 +47,9 @@ class Category(str, Enum):
     # assessment, vegetation management, fiber routing. The domain hires
     # geospatial skills constantly without putting "GIS" in every title.
     UTILITIES = "utilities"
+    # AI / LLM / SaaS / full-stack — Max's R4 lane (howe2math SaaS, TappyMaps,
+    # heavy LLM tooling). Engineering titles only; sales SaaS stays excluded.
+    AI_SOFTWARE = "ai_software"
     OTHER = "other"
 
 

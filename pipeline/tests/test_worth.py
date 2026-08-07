@@ -63,6 +63,19 @@ def test_vha_program_analyst_style_no_longer_hits_100():
     assert gis_score > score
 
 
+def test_ai_saas_lane_scores_as_real_lane():
+    score, reasons = score_worth(_job(
+        title="LLM Engineer",
+        employer="Acme AI",
+        category=Category.AI_SOFTWARE,
+        state="MA",
+        remote=False,
+    ))
+    codes = {r.code for r in reasons}
+    assert "ai_saas_lane" in codes
+    assert score >= 70
+
+
 def test_ne_gis_untraceable_softer_than_generic():
     score, reasons = score_worth(_job(
         canonicalUrl=None,

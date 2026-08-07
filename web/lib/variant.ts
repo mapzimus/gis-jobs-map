@@ -18,6 +18,12 @@ export function recommendVariant(job: Job): {
   if (cat === "data_analytics" || cat === "spatial_ds") {
     return { variant: "R3", reason: "Data/analytics title — SQL/R/Python + stats" };
   }
+  if (cat === "ai_software") {
+    return {
+      variant: "R4",
+      reason: "AI / LLM / SaaS / full-stack — howe2math, TappyMaps, LLM work",
+    };
+  }
   if (cat === "geo_dev") {
     return { variant: "R4", reason: "Geo engineering — shipped products + APIs" };
   }

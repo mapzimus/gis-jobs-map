@@ -92,7 +92,24 @@ SEARCH_QUERIES: list[str] = [
     "GIS Intern Massachusetts",
     "Cartographer New England",
     "Geospatial Intelligence Analyst Massachusetts",
-    # --- Budget window 1b: planning / environmental / transportation --------
+    # --- Budget window 1b: AI / LLM / SaaS / full-stack (R4) ----------------
+    "LLM Engineer Boston",
+    "AI Engineer Massachusetts",
+    "Machine Learning Engineer Boston",
+    "Full Stack Engineer Boston Massachusetts",
+    "SaaS Engineer Boston",
+    "Generative AI Engineer Massachusetts",
+    "Prompt Engineer Boston",
+    "MLOps Engineer Massachusetts",
+    "Forward Deployed Engineer Boston",
+    "AI Software Engineer Massachusetts",
+    "Full Stack Developer SaaS Boston",
+    "LLM Engineer remote",
+    "AI Engineer remote",
+    "Machine Learning Engineer remote",
+    "Full Stack Engineer remote SaaS",
+    "Generative AI remote",
+    # --- Budget window 1c: planning / environmental / transportation --------
     "Transportation Planner Boston",
     "Urban Planner Massachusetts",
     "Environmental Analyst Massachusetts",
@@ -190,6 +207,12 @@ REMOTE_INTL_QUERIES: list[str] = [
     "remote Utility GIS Analyst",
     "remote ArcGIS Developer",
     "worldwide remote GIS",
+    "remote LLM Engineer",
+    "remote AI Engineer",
+    "remote Machine Learning Engineer",
+    "remote Full Stack SaaS",
+    "remote Generative AI Engineer",
+    "remote Forward Deployed Engineer",
 ]
 
 # --- USAJOBS occupational series for geospatial + adjacent-lane roles --------
@@ -254,10 +277,17 @@ ADZUNA_QUERIES: list[tuple[str, str, int]] = [
     ("data analyst", "Salem, MA", 60),
     ("business analyst", "Salem, MA", 60),
     ("operations analyst", "Boston, MA", 80),
+    # AI / LLM / SaaS / full-stack (R4) — Max's shipped SaaS + heavy LLM work.
+    ("LLM engineer", "Boston, MA", 80),
+    ("AI engineer", "Boston, MA", 80),
+    ("machine learning engineer", "Boston, MA", 80),
+    ("full stack engineer", "Boston, MA", 60),
+    ("SaaS engineer", "Boston, MA", 60),
+    ("generative AI", "Boston, MA", 80),
 ]
 
 # Per-refresh ceiling so a run can't burn the free tier.
-ADZUNA_MAX_QUERIES = 20
+ADZUNA_MAX_QUERIES = 26
 ADZUNA_RESULTS_PER_PAGE = 50
 
 # --- ATS canonical-source detection ------------------------------------------
@@ -392,6 +422,17 @@ SITE_SCOPED_QUERIES: list[str] = [
     "site:indeed.com GIS Developer Massachusetts",
     "site:indeed.com Cartographer Massachusetts",
     "site:indeed.com Mapping Technician Massachusetts",
+    # --- Indeed: AI / LLM / SaaS / full-stack (R4) ---------------------------
+    "site:indeed.com LLM Engineer Boston",
+    "site:indeed.com AI Engineer Massachusetts",
+    "site:indeed.com Machine Learning Engineer Boston",
+    "site:indeed.com Full Stack Engineer Boston",
+    "site:indeed.com SaaS Engineer Boston",
+    "site:indeed.com Generative AI Massachusetts",
+    "site:indeed.com MLOps Engineer Massachusetts",
+    "site:indeed.com Forward Deployed Engineer Boston",
+    "site:indeed.com Full Stack Developer SaaS Massachusetts",
+    "site:indeed.com Prompt Engineer Boston",
     # --- Indeed: planning / environment / transportation --------------------
     "site:indeed.com Transportation Planner Boston",
     "site:indeed.com Urban Planner Massachusetts GIS",
@@ -420,6 +461,11 @@ SITE_SCOPED_QUERIES: list[str] = [
     "site:linkedin.com/jobs GIS Boston Massachusetts",
     "site:linkedin.com/jobs GIS Analyst Massachusetts",
     "site:linkedin.com/jobs Urban Planner Boston",
+    "site:linkedin.com/jobs AI Engineer Boston",
+    "site:linkedin.com/jobs LLM Engineer Massachusetts",
+    "site:linkedin.com/jobs Machine Learning Engineer Boston",
+    "site:linkedin.com/jobs Full Stack Engineer Boston",
+    "site:linkedin.com/jobs SaaS Engineer Massachusetts",
     "site:linkedin.com/jobs Geospatial Analyst Massachusetts",
     "site:linkedin.com/jobs Transportation Planner Boston",
     "site:linkedin.com/jobs Environmental Planner Massachusetts",

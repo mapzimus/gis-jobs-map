@@ -58,6 +58,8 @@ def recommend_variant(job: Job) -> tuple[str, str]:
     )
     cat = job.category
 
+    if cat == Category.AI_SOFTWARE:
+        return "R4", "AI / LLM / SaaS / full-stack title — lead with howe2math, TappyMaps, LLM work"
     if cat in (Category.DATA_ANALYTICS, Category.SPATIAL_DS):
         return "R3", "Data/analytics title — lead with SQL/R/Python + applied stats"
     if cat == Category.GEO_DEV:

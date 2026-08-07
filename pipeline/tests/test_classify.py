@@ -174,11 +174,22 @@ from gisjobs.classify import is_relevant
     # it's a documented background (HLS degree, 10 FEMA ICS certs), not a
     # planning footnote.
     ("Emergency Management Specialist", Category.EMERGENCY_MGMT),
+    ("LLM Engineer", Category.AI_SOFTWARE),
+    ("AI Engineer", Category.AI_SOFTWARE),
+    ("Machine Learning Engineer", Category.AI_SOFTWARE),
+    ("Full Stack Engineer", Category.AI_SOFTWARE),
+    ("SaaS Engineer", Category.AI_SOFTWARE),
+    ("Forward Deployed Engineer", Category.AI_SOFTWARE),
 ])
 def test_broadened_lane_titles_qualify_and_classify(title, category):
     """Max's real lanes (R3 data, planning/environment) surface and classify."""
     assert is_relevant(title, strict=True) is True
     assert classify(title) is category
+
+
+def test_saas_sales_stays_excluded():
+    assert is_relevant("SaaS Account Executive") is False
+    assert is_relevant("AI Sales Development Representative") is False
 
 
 def test_spatial_flavored_titles_stay_in_geo_categories():

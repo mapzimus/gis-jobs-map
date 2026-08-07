@@ -23,7 +23,7 @@ back to this file.**
 | GIS engineering / consulting | Active | Core. Environmental/civil consultancies (Geosyntec, TRC, …). |
 | Data Analyst / BA / Data Science | Active | New lane: `data_analytics` category. SQL/R/Python + stats roles. |
 | Planning / environmental / transportation | Active-adjacent | New lane: `planning_environment`. Urban/transportation/environmental planner + analyst roles (WSP-planner-type roles, CTPS, MPO work). |
-| AI / full-stack / FDE | Sparse but real | Covered by `geo_dev` + `data_analytics` keywords (ML, engineer). |
+| AI / full-stack / FDE / LLM / SaaS | **Active — own lane** | `ai_software` category + R4 resume. Shipped howe2math (SaaS) + TappyMaps; heavy LLM tooling. Engineering titles only (LLM/AI/ML/full-stack/SaaS engineer) — not SaaS sales. |
 | Cleared GEOINT | **Constrained: MA-local only** | Do NOT chase national cleared roles. MITRE / MIT Lincoln Lab / Draper-type Lexington-area employers only. Intelligence-analyst titles classify under `data_analytics`. |
 | Emergency management | **Active — own lane** | `emergency_management` category. B.S. Homeland Security (Intelligence Analysis), 10 FEMA ICS certs, Red Cross disaster planning. Covers preparedness, damage assessment, hazard mitigation, continuity, resilience, NG911. Federal home is USAJOBS series **0089** (FEMA Region 1 is in Boston). Recommends variant R1. |
 | Utilities | **Active — own lane** | `utilities` category. Electric/gas/water/sewer/telecom run on spatial network data — outage management, asset management, distribution planning, vegetation management, fiber routing — and rarely say "GIS" in the title. Sector is open; **Eversource the employer is likely closed** (see below). |
@@ -57,7 +57,9 @@ Intelligence Analyst, Cartographer, Photogrammetrist, Remote Sensing
 Analyst/Technician, Data Analyst, Data Scientist, Intelligence Analyst,
 Environmental Analyst, Transportation Analyst, Data Manager, Mapping Analyst,
 GIS Developer/Engineer, Spatial Data Scientist, Urban/Regional/Transportation/
-Environmental Planner, Community Development (GIS-flavored).
+Environmental Planner, Community Development (GIS-flavored), LLM Engineer,
+AI Engineer, Machine Learning Engineer, Full-Stack / SaaS Engineer, Forward
+Deployed Engineer, Generative AI / MLOps roles (Boston or remote).
 
 ## Background that justifies the broader lanes
 
@@ -67,6 +69,8 @@ Environmental Planner, Community Development (GIS-flavored).
   vocabulary, dashboards.
 - Shipped products: howe2math.com (SaaS), tappymaps.com (interactive maps),
   data-driven eBay ops. Full-stack + spatial tooling proof.
+- Active LLM / generative-AI practice (tooling, agents, applied workflows) —
+  justifies the `ai_software` discovery lane alongside GIS.
 - 8 years hotel operations management (P&L, teams, stakeholders).
 - FEMA ICS certifications ×10; emergency-management background (Red Cross
   disaster planning).

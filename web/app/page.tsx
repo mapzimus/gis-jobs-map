@@ -30,6 +30,7 @@ export default function Home() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [view, setView] = useState<View>("globe");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     loadData()
@@ -39,6 +40,11 @@ export default function Home() {
       })
       .catch((e: Error) => setError(e.message));
   }, []);
+
+  // Close mobile drawers when switching primary view.
+  useEffect(() => {
+    setFiltersOpen(false);
+  }, [view]);
 
   const filtered = useMemo(
     () => (jobs ? applyFilters(jobs, filters) : []),
@@ -79,7 +85,7 @@ export default function Home() {
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-8">
+      <main className="flex min-h-dvh items-center justify-center p-8">
         <div className="max-w-md rounded-lg border border-signal-amber/40 bg-ink-850 p-6 text-sm">
           <h1 className="font-display text-lg text-paper">No job data yet</h1>
           <p className="mt-2 text-paper-dim">{error}</p>
@@ -95,7 +101,7 @@ uv run gisjobs queue`}
 
   if (!jobs || !meta) {
     return (
-      <main className="flex min-h-screen items-center justify-center font-mono text-sm text-muted">
+      <main className="flex min-h-dvh items-center justify-center font-mono text-sm text-muted">
         surveying…
       </main>
     );
@@ -103,45 +109,82 @@ uv run gisjobs queue`}
 
   const showSidebar = view === "browse" || view === "globe";
   const showListPanel = view === "browse";
+  const closeDetail = () => setSelectedId(null);
+
+  const filterPanel = (
+    <FilterSidebar
+      filters={filters}
+      onChange={setFilters}
+      availableStates={availableStates}
+      availableCountries={availableCountries}
+    />
+  );
+
+  const detailOrList = selectedJob ? (
+    <JobDetail
+      job={selectedJob}
+      onClose={closeDetail}
+      onStatus={(s) => setStatusFor(selectedJob.id, s)}
+    />
+  ) : (
+    <JobList jobs={filtered} selectedId={selectedId} onSelect={setSelectedId} />
+  );
 
   return (
-    <div className="flex h-screen flex-col">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-ink-700 bg-ink-900 px-5 py-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="font-display text-xl tracking-tight text-paper">
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink-700 bg-ink-900 px-3 py-2.5 sm:gap-x-6 sm:px-5 sm:py-3">
+        <div className="flex min-w-0 items-baseline gap-2 sm:gap-3">
+          <h1 className="font-display text-lg tracking-tight text-paper sm:text-xl">
             GIS Jobs <span className="text-brass-400">Atlas</span>
           </h1>
           <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-muted sm:block">
             NE on-site + remote worldwide
           </span>
         </div>
-        <StatsBar meta={meta} jobs={jobs} visibleCount={filtered.length} />
-        <nav className="ml-auto flex rounded-md border border-ink-600 p-0.5 font-mono text-xs">
-          {VIEWS.map(([key, label]) => (
+
+        {/* Mobile: one compact stat; desktop: full bar */}
+        <div className="flex items-center gap-3 sm:hidden">
+          <span className="font-mono text-sm text-brass-300">{filtered.length}</span>
+          <span className="text-[10px] uppercase tracking-wider text-muted">in view</span>
+        </div>
+        <div className="hidden sm:block">
+          <StatsBar meta={meta} jobs={jobs} visibleCount={filtered.length} />
+        </div>
+
+        <div className="ml-auto flex items-center gap-2">
+          {showSidebar && (
             <button
-              key={key}
-              onClick={() => setView(key)}
-              className={`cursor-pointer rounded px-3 py-1.5 ${
-                view === key
-                  ? "bg-brass-400 font-semibold text-ink-950"
-                  : "text-paper-dim hover:bg-ink-700"
-              }`}
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              className="inline-flex min-h-10 cursor-pointer items-center rounded-md border border-ink-600 px-3 py-2 font-mono text-xs text-paper-dim hover:bg-ink-700 lg:hidden"
             >
-              {label}
+              Filters
             </button>
-          ))}
-        </nav>
+          )}
+          <nav className="flex rounded-md border border-ink-600 p-0.5 font-mono text-xs">
+            {VIEWS.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setView(key)}
+                className={`min-h-10 cursor-pointer rounded px-2.5 py-2 sm:px-3 ${
+                  view === key
+                    ? "bg-brass-400 font-semibold text-ink-950"
+                    : "text-paper-dim hover:bg-ink-700"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
       </header>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {/* Desktop filter rail */}
         {showSidebar && (
-          <aside className="w-64 shrink-0 overflow-y-auto border-r border-ink-700 bg-ink-900 p-4">
-            <FilterSidebar
-              filters={filters}
-              onChange={setFilters}
-              availableStates={availableStates}
-              availableCountries={availableCountries}
-            />
+          <aside className="hidden w-64 shrink-0 overflow-y-auto border-r border-ink-700 bg-ink-900 p-4 lg:block">
+            {filterPanel}
           </aside>
         )}
 
@@ -156,8 +199,7 @@ uv run gisjobs queue`}
             />
           )}
           {view === "browse" && (
-            <div className="h-full graticule" aria-hidden={false}>
-              {/* Browse keeps the map available as backdrop-free list focus */}
+            <div className="h-full graticule">
               <JobListPane
                 jobs={filtered}
                 selectedId={selectedId}
@@ -168,29 +210,51 @@ uv run gisjobs queue`}
           {view === "insights" && <Insights jobs={jobs} meta={meta} />}
         </main>
 
+        {/* Desktop detail / browse list rail */}
         {(selectedJob || showListPanel) && (
-          <aside className="flex w-96 shrink-0 flex-col border-l border-ink-700 bg-ink-900">
-            {selectedJob ? (
-              <JobDetail
-                job={selectedJob}
-                onClose={() => setSelectedId(null)}
-                onStatus={(s) => setStatusFor(selectedJob.id, s)}
-              />
-            ) : (
-              <JobList
-                jobs={filtered}
-                selectedId={selectedId}
-                onSelect={setSelectedId}
-              />
-            )}
+          <aside className="hidden w-96 shrink-0 flex-col border-l border-ink-700 bg-ink-900 lg:flex">
+            {detailOrList}
           </aside>
+        )}
+
+        {/* Mobile filter drawer */}
+        {filtersOpen && (
+          <div className="absolute inset-0 z-40 flex lg:hidden">
+            <button
+              type="button"
+              aria-label="Close filters"
+              className="absolute inset-0 bg-ink-950/70"
+              onClick={() => setFiltersOpen(false)}
+            />
+            <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-r border-ink-700 bg-ink-900 shadow-xl">
+              <div className="flex items-center justify-between border-b border-ink-700 px-4 py-3">
+                <span className="font-mono text-xs uppercase tracking-wider text-muted">
+                  Filters
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen(false)}
+                  className="min-h-10 cursor-pointer rounded border border-ink-600 px-3 py-2 font-mono text-xs text-paper-dim hover:text-paper"
+                >
+                  done
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-4">{filterPanel}</div>
+            </aside>
+          </div>
+        )}
+
+        {/* Mobile job detail overlay (full screen) */}
+        {selectedJob && (
+          <div className="absolute inset-0 z-30 flex flex-col bg-ink-900 lg:hidden">
+            {detailOrList}
+          </div>
         )}
       </div>
     </div>
   );
 }
 
-// Browse main pane: a roomier card grid of the filtered jobs.
 function JobListPane({
   jobs,
   selectedId,
@@ -202,13 +266,14 @@ function JobListPane({
 }) {
   const sorted = [...jobs].sort((a, b) => b.worthScore - a.worthScore);
   return (
-    <div className="h-full overflow-y-auto px-6 py-6">
+    <div className="h-full overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {sorted.map((job, i) => (
           <button
             key={job.id}
+            type="button"
             onClick={() => onSelect(job.id)}
-            className={`rise cursor-pointer rounded-lg border bg-ink-850 p-4 text-left transition-colors ${
+            className={`rise min-h-16 cursor-pointer rounded-lg border bg-ink-850 p-4 text-left transition-colors ${
               selectedId === job.id
                 ? "border-brass-400/70"
                 : "border-ink-700 hover:border-ink-400"

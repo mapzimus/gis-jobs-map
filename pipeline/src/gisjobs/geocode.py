@@ -13,7 +13,9 @@ See PLAN.md -> "Risks" (vague locations) and Phase B.
 
 from __future__ import annotations
 
+import math
 import re
+from collections import defaultdict
 from functools import lru_cache
 
 import httpx
@@ -74,6 +76,112 @@ MAJOR_CITIES: dict[tuple[str, str], tuple[float, float]] = {
     ("denver", "CO"): (39.7392, -104.9903), ("colorado springs", "CO"): (38.8339, -104.8214),
     ("fort collins", "CO"): (40.5853, -105.0844), ("boulder", "CO"): (40.0150, -105.2705),
     ("boston", "MA"): (42.3601, -71.0589),
+    # New England towns — without these, Adzuna "Concord, NH" / "Lexington, MA"
+    # collapse onto state centroids and stack dozens of pins in one spot.
+    ("cambridge", "MA"): (42.3736, -71.1097),
+    ("somerville", "MA"): (42.3876, -71.0995),
+    ("brookline", "MA"): (42.3318, -71.1212),
+    ("quincy", "MA"): (42.2529, -71.0023),
+    ("newton", "MA"): (42.3370, -71.2092),
+    ("waltham", "MA"): (42.3765, -71.2356),
+    ("lexington", "MA"): (42.4473, -71.2245),
+    ("bedford", "MA"): (42.4906, -71.2762),
+    ("burlington", "MA"): (42.5047, -71.1956),
+    ("woburn", "MA"): (42.4793, -71.1523),
+    ("medford", "MA"): (42.4184, -71.1062),
+    ("malden", "MA"): (42.4251, -71.0662),
+    ("lynn", "MA"): (42.4668, -70.9495),
+    ("salem", "MA"): (42.5195, -70.8967),
+    ("beverly", "MA"): (42.5584, -70.8800),
+    ("peabody", "MA"): (42.5279, -70.9287),
+    ("gloucester", "MA"): (42.6159, -70.6620),
+    ("lowell", "MA"): (42.6334, -71.3162),
+    ("lawrence", "MA"): (42.7070, -71.1631),
+    ("haverhill", "MA"): (42.7762, -71.0773),
+    ("worcester", "MA"): (42.2626, -71.8023),
+    ("springfield", "MA"): (42.1015, -72.5898),
+    ("holyoke", "MA"): (42.2043, -72.6162),
+    ("northampton", "MA"): (42.3251, -72.6412),
+    ("amherst", "MA"): (42.3732, -72.5199),
+    ("framingham", "MA"): (42.2793, -71.4162),
+    ("natick", "MA"): (42.2834, -71.3495),
+    ("marlborough", "MA"): (42.3459, -71.5523),
+    ("northborough", "MA"): (42.3195, -71.6412),
+    ("westborough", "MA"): (42.2695, -71.6162),
+    ("acton", "MA"): (42.4851, -71.4328),
+    ("concord", "MA"): (42.4604, -71.3489),
+    ("maynard", "MA"): (42.4334, -71.4495),
+    ("plymouth", "MA"): (41.9584, -70.6673),
+    ("barnstable", "MA"): (41.7003, -70.3002),
+    ("falmouth", "MA"): (41.5515, -70.6148),
+    ("new bedford", "MA"): (41.6362, -70.9342),
+    ("fall river", "MA"): (41.7015, -71.1550),
+    ("taunton", "MA"): (41.9001, -71.0898),
+    ("brockton", "MA"): (42.0834, -71.0184),
+    ("attleboro", "MA"): (41.9445, -71.2856),
+    ("pittsfield", "MA"): (42.4501, -73.2454),
+    ("andover", "MA"): (42.6584, -71.1370),
+    ("chelmsford", "MA"): (42.5998, -71.3673),
+    ("billerica", "MA"): (42.5584, -71.2689),
+    ("needham", "MA"): (42.2834, -71.2328),
+    ("dedham", "MA"): (42.2418, -71.1662),
+    ("braintree", "MA"): (42.2070, -71.0023),
+    ("weymouth", "MA"): (42.2209, -70.9398),
+    ("hingham", "MA"): (42.2418, -70.8898),
+    ("scituate", "MA"): (42.1951, -70.7259),
+    ("marshfield", "MA"): (42.0918, -70.7059),
+    ("manchester", "NH"): (42.9956, -71.4548),
+    ("nashua", "NH"): (42.7654, -71.4676),
+    ("concord", "NH"): (43.2081, -71.5376),
+    ("portsmouth", "NH"): (43.0718, -70.7626),
+    ("dover", "NH"): (43.1979, -70.8737),
+    ("rochester", "NH"): (43.3045, -70.9756),
+    ("keene", "NH"): (42.9337, -72.2781),
+    ("lebanon", "NH"): (43.6423, -72.2518),
+    ("hanover", "NH"): (43.7022, -72.2896),
+    ("claremont", "NH"): (43.3767, -72.3465),
+    ("merrimack", "NH"): (42.8651, -71.4934),
+    ("bedford", "NH"): (42.9465, -71.5159),
+    ("derry", "NH"): (42.8806, -71.3273),
+    ("salem", "NH"): (42.7884, -71.2009),
+    ("hudson", "NH"): (42.7648, -71.4398),
+    ("exeter", "NH"): (42.9815, -70.9478),
+    ("durham", "NH"): (43.1340, -70.9262),
+    ("etna", "NH"): (43.6923, -72.2137),
+    ("warwick", "RI"): (41.7001, -71.4162),
+    ("cranston", "RI"): (41.7798, -71.4373),
+    ("pawtucket", "RI"): (41.8787, -71.3826),
+    ("newport", "RI"): (41.4901, -71.3128),
+    ("east providence", "RI"): (41.8137, -71.3701),
+    ("woonsocket", "RI"): (42.0029, -71.5148),
+    ("new haven", "CT"): (41.3083, -72.9279),
+    ("stamford", "CT"): (41.0534, -73.5387),
+    ("bridgeport", "CT"): (41.1865, -73.1952),
+    ("norwalk", "CT"): (41.1177, -73.4082),
+    ("danbury", "CT"): (41.3948, -73.4540),
+    ("waterbury", "CT"): (41.5582, -73.0515),
+    ("new london", "CT"): (41.3557, -72.0995),
+    ("middletown", "CT"): (41.5623, -72.6509),
+    ("bristol", "CT"): (41.6718, -72.9493),
+    ("fairfield", "CT"): (41.1412, -73.2637),
+    ("greenwich", "CT"): (41.0262, -73.6282),
+    ("west hartford", "CT"): (41.7620, -72.7420),
+    ("cheshire", "CT"): (41.4987, -72.9007),
+    ("south windsor", "CT"): (41.8323, -72.6201),
+    ("plainville", "CT"): (41.6745, -72.8582),
+    ("portland", "ME"): (43.6591, -70.2568),
+    ("south portland", "ME"): (43.6415, -70.2409),
+    ("augusta", "ME"): (44.3106, -69.7795),
+    ("bangor", "ME"): (44.8016, -68.7712),
+    ("brunswick", "ME"): (43.9145, -69.9653),
+    ("biddeford", "ME"): (43.4926, -70.4534),
+    ("saco", "ME"): (43.5009, -70.4428),
+    ("lewiston", "ME"): (44.1004, -70.2148),
+    ("new gloucester", "ME"): (43.9629, -70.2826),
+    ("montpelier", "VT"): (44.2601, -72.5754),
+    ("south burlington", "VT"): (44.4670, -73.1710),
+    ("rutland", "VT"): (43.6106, -72.9726),
+    ("brattleboro", "VT"): (42.8509, -72.5579),
     ("washington", "DC"): (38.9072, -77.0369),
     ("arlington", "VA"): (38.8816, -77.0910), ("alexandria", "VA"): (38.8048, -77.0469),
     ("richmond", "VA"): (37.5407, -77.4360), ("chantilly", "VA"): (38.8943, -77.4311),
@@ -265,6 +373,79 @@ CITY_TO_STATE: dict[str, str] = {
     c: sts[0] for c, sts in _city_states.items() if len(sts) == 1
 }
 
+# Neighborhood / district labels → a city we can pin. Adzuna often emits
+# "Harvard Square, Massachusetts" or "South Boston, MA" which are not in
+# MAJOR_CITIES and would otherwise fall back to the state centroid.
+PLACE_ALIASES: dict[tuple[str, str], str] = {
+    ("harvard square", "MA"): "cambridge",
+    ("kendall square", "MA"): "cambridge",
+    ("central square", "MA"): "cambridge",
+    ("inman square", "MA"): "cambridge",
+    ("davis square", "MA"): "somerville",
+    ("union square", "MA"): "somerville",
+    ("south boston", "MA"): "boston",
+    ("east boston", "MA"): "boston",
+    ("north end", "MA"): "boston",
+    ("back bay", "MA"): "boston",
+    ("seaport", "MA"): "boston",
+    ("financial district", "MA"): "boston",
+    ("downtown crossing", "MA"): "boston",
+    ("fenway", "MA"): "boston",
+    ("allston", "MA"): "boston",
+    ("brighton", "MA"): "boston",
+    ("roxbury", "MA"): "boston",
+    ("dorchester", "MA"): "boston",
+    ("jamaica plain", "MA"): "boston",
+    ("charlestown", "MA"): "boston",
+    ("west roxbury", "MA"): "boston",
+    ("mattapan", "MA"): "boston",
+    ("hyde park", "MA"): "boston",
+    ("south norwalk", "CT"): "norwalk",
+    ("talcott village", "CT"): "west hartford",
+    ("west side", "MA"): "worcester",  # common Adzuna area label near Worcester
+}
+
+# Known employer HQs for remote / vague-location postings. Keys are lowercase
+# substrings matched against employer name. Prefer posting location when it
+# already resolves to a city pin; only use HQ when the pin would be a state
+# or country centroid (or missing).
+EMPLOYER_HQ: dict[str, tuple[float, float, str | None, str | None]] = {
+    # lat, lng, city, country_or_state_code (US state or ISO country)
+    "esri": (34.0556, -117.1825, "Redlands", "US"),
+    "iceye": (60.2055, 24.6559, "Espoo", "FI"),
+    "planet labs": (37.7749, -122.4194, "San Francisco", "US"),
+    "planet ": (37.7749, -122.4194, "San Francisco", "US"),
+    "mapbox": (38.9072, -77.0369, "Washington", "US"),
+    "muon space": (37.3861, -122.0839, "Mountain View", "US"),
+    "blacksky": (38.9072, -77.0369, "Washington", "US"),
+    "spire": (37.7749, -122.4194, "San Francisco", "US"),
+    "development seed": (38.9072, -77.0369, "Washington", "US"),
+    "element 84": (38.8048, -77.0469, "Alexandria", "US"),
+    "woolpert": (39.7589, -84.1916, "Dayton", "US"),
+    "maxar": (39.7392, -104.9903, "Westminster", "US"),
+    "hexagon": (59.3293, 18.0686, "Stockholm", "SE"),
+    "trimble": (37.5485, -121.9886, "Westminster", "US"),
+    "autodesk": (37.7749, -122.4194, "San Francisco", "US"),
+    "foursquare": (40.7128, -74.0060, "New York", "US"),
+    "skydio": (37.5485, -121.9886, "Redwood City", "US"),
+    "open gov": (37.3861, -122.0839, "San Francisco", "US"),
+    "opengov": (37.3861, -122.0839, "San Francisco", "US"),
+    "civilgrid": (37.7749, -122.4194, "San Francisco", "US"),
+    "mitre": (42.4473, -71.2245, "Lexington", "US"),
+    "lincoln laboratory": (42.4473, -71.2245, "Lexington", "US"),
+    "lincoln lab": (42.4473, -71.2245, "Lexington", "US"),
+    "bsc group": (42.3601, -71.0589, "Boston", "US"),
+    "chloris": (42.3601, -71.0589, "Boston", "US"),
+    "commonwealth of massachusetts": (42.3601, -71.0589, "Boston", "US"),
+    "vannevar": (38.9072, -77.0369, "Washington", "US"),
+    "radiant earth": (38.9072, -77.0369, "Washington", "US"),
+    "overstory": (52.3676, 4.9041, "Amsterdam", "NL"),
+    "sylvera": (51.5074, -0.1278, "London", "GB"),
+    "hawkeye 360": (38.9072, -77.0369, "Herndon", "US"),
+    "albedo": (37.7749, -122.4194, "San Francisco", "US"),
+    "slingshot": (39.7392, -104.9903, "Colorado", "US"),
+}
+
 _REMOTE_RE = re.compile(
     r"\b(remote|work[ -]from[ -]home|wfh|telecommute|telework|anywhere|virtual"
     r"|worldwide|global|distributed)\b",
@@ -400,13 +581,82 @@ def _fill(result: dict, city: str | None, state: str) -> None:
         # "hybrid in portland" -> "in portland" -> "portland".
         words = city.strip().lower().split()
         for i in range(len(words)):
-            coords = MAJOR_CITIES.get((" ".join(words[i:]), state))
+            key = " ".join(words[i:])
+            alias = PLACE_ALIASES.get((key, state))
+            lookup = alias or key
+            coords = MAJOR_CITIES.get((lookup, state))
             if coords:
                 break
     if coords is None:
         coords = STATE_CENTROIDS.get(state)
     if coords:
         result["lat"], result["lng"] = coords
+
+
+def lookup_employer_hq(employer: str) -> tuple[float, float] | None:
+    """Return HQ coordinates for a known geospatial employer, if any."""
+    name = (employer or "").strip().lower()
+    if not name:
+        return None
+    for needle, (lat, lng, _city, _region) in EMPLOYER_HQ.items():
+        if needle in name:
+            return lat, lng
+    return None
+
+
+def is_state_or_country_centroid(lat: float, lng: float) -> bool:
+    """True when coords match a coarse centroid (not a city pin)."""
+    for coords in STATE_CENTROIDS.values():
+        if abs(coords[0] - lat) < 1e-4 and abs(coords[1] - lng) < 1e-4:
+            return True
+    for coords in COUNTRY_CENTROIDS.values():
+        if abs(coords[0] - lat) < 1e-4 and abs(coords[1] - lng) < 1e-4:
+            return True
+    return False
+
+
+def spread_colocated_pins(
+    jobs: list,
+    *,
+    radius_deg: float = 0.045,
+) -> list:
+    """Nudge jobs that share an exact lat/lng so stacked pins fan out.
+
+    Same-city postings (many \"Boston, MA\" Adzuna hits) otherwise render as one
+    overlapping marker. Deterministic spiral from job id — stable across
+    refreshes, tiny on the globe, visible when zoomed into New England.
+    """
+    groups: dict[tuple[float, float], list] = defaultdict(list)
+    for job in jobs:
+        if job.lat is None or job.lng is None:
+            continue
+        key = (round(job.lat, 5), round(job.lng, 5))
+        groups[key].append(job)
+
+    updates: dict[str, tuple[float, float]] = {}
+    for (base_lat, base_lng), group in groups.items():
+        if len(group) < 2:
+            continue
+        ordered = sorted(group, key=lambda j: j.id)
+        for i, job in enumerate(ordered):
+            angle = i * 2.399963229728653  # golden angle
+            dist = radius_deg * ((i + 1) ** 0.5) / (len(ordered) ** 0.5)
+            cos_lat = max(0.2, abs(math.cos(math.radians(base_lat))))
+            updates[job.id] = (
+                base_lat + dist * math.sin(angle),
+                base_lng + (dist * math.cos(angle)) / cos_lat,
+            )
+
+    if not updates:
+        return jobs
+    out = []
+    for job in jobs:
+        if job.id in updates:
+            lat, lng = updates[job.id]
+            out.append(job.model_copy(update={"lat": lat, "lng": lng}))
+        else:
+            out.append(job)
+    return out
 
 
 def _fill_country(

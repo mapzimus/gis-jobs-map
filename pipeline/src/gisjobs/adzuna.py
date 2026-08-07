@@ -143,11 +143,21 @@ def preflight() -> tuple[bool, str]:
     return True, f"Adzuna: credentials OK ({count} GIS jobs near Boston)"
 
 
-def search(what: str, where: str, *, distance_km: int, per_page: int = 50) -> list[dict]:
+def search(
+    what: str,
+    where: str,
+    *,
+    distance_km: int,
+    per_page: int = 50,
+    country: str | None = None,
+) -> list[dict]:
     """One Adzuna query. Returns raw result dicts, or ``[]`` on any failure.
 
     Never raises: a dead query logs and yields nothing rather than aborting a
     refresh, matching how every other source here degrades.
+
+    ``country`` defaults to ``config.ADZUNA_COUNTRY`` (``us``). Pass ``gb``,
+    ``ca``, ``de``, … for international endpoints.
     """
     if not enabled():
         return []
@@ -156,12 +166,13 @@ def search(what: str, where: str, *, distance_km: int, per_page: int = 50) -> li
         "app_key": config.ADZUNA_APP_KEY,
         "what": what,
         "where": where,
-        "distance": distance_km,
         "results_per_page": per_page,
         "max_days_old": config.ADZUNA_MAX_DAYS_OLD,
         "content-type": "application/json",
     }
-    url = _ENDPOINT.format(country=config.ADZUNA_COUNTRY)
+    if distance_km and where:
+        params["distance"] = distance_km
+    url = _ENDPOINT.format(country=(country or config.ADZUNA_COUNTRY).lower())
     try:
         resp = httpx.get(url, params=params, timeout=_TIMEOUT,
                          headers={"User-Agent": _USER_AGENT})
@@ -174,7 +185,8 @@ def search(what: str, where: str, *, distance_km: int, per_page: int = 50) -> li
         resp.raise_for_status()
         payload = resp.json()
     except httpx.HTTPError as exc:
-        log.warning("Adzuna query %r/%r failed: %s", what, where, exc)
+        log.warning("Adzuna query %r/%r (%s) failed: %s",
+                    what, where, country or config.ADZUNA_COUNTRY, exc)
         return []
     except ValueError as exc:
         log.warning("Adzuna returned non-JSON for %r/%r: %s", what, where, exc)

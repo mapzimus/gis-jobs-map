@@ -59,8 +59,9 @@ export default function JobDetail({
           <p className="mt-0.5 truncate text-sm text-muted">{job.employer}</p>
         </div>
         <button
+          type="button"
           onClick={onClose}
-          className="shrink-0 cursor-pointer rounded border border-ink-600 px-2 py-0.5 font-mono text-xs text-muted hover:text-paper"
+          className="min-h-10 shrink-0 cursor-pointer rounded border border-ink-600 px-3 py-2 font-mono text-xs text-muted hover:text-paper"
         >
           close
         </button>

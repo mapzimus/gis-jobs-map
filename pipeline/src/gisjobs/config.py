@@ -94,6 +94,23 @@ JSEARCH_QUERIES: list[str] = [
 ]
 JSEARCH_MAX_QUERIES = 12
 
+# Non-US Google-for-Jobs countries (ISO 3166-1 alpha-2). Remote-only sweeps
+# here find EU/UK/CA/AU employers that hire worldwide — Max's intl-remote lane.
+JSEARCH_INTL_COUNTRIES: list[str] = [
+    "gb", "ca", "de", "nl", "au", "fr", "ie", "pt", "fi", "se",
+]
+JSEARCH_INTL_QUERIES: list[str] = [
+    "GIS Analyst remote",
+    "Geospatial Engineer remote",
+    "GIS Developer remote",
+    "Cartographer remote",
+    "Remote Sensing Analyst",
+    "LLM Engineer remote",
+    "AI Engineer remote",
+    "Machine Learning Engineer remote",
+]
+JSEARCH_INTL_MAX_QUERIES = 6
+
 JOOBLE_QUERIES: list[str] = [
     "GIS Analyst",
     "GIS Specialist",
@@ -108,6 +125,22 @@ JOOBLE_QUERIES: list[str] = [
     "full stack SaaS",
 ]
 JOOBLE_MAX_QUERIES = 10
+
+# Location strings for Jooble — US NE first, then remote / Europe / worldwide
+# so intl remote is not starved by Massachusetts-only passes.
+JOOBLE_LOCATIONS: list[str] = [
+    "",
+    "Massachusetts",
+    "Boston, MA",
+    "New Hampshire",
+    "Remote",
+    "Europe",
+    "United Kingdom",
+    "Canada",
+    "Germany",
+    "Netherlands",
+    "Australia",
+]
 
 FINDWORK_QUERIES: list[str] = [
     "GIS",
@@ -363,6 +396,26 @@ ADZUNA_QUERIES: list[tuple[str, str, int]] = [
 ADZUNA_MAX_QUERIES = 26
 ADZUNA_RESULTS_PER_PAGE = 50
 
+# International Adzuna countries — remote-keyword queries only. On-site abroad
+# is out of scope (docs/search-profile.md); we still gate at discovery so the
+# free-tier budget is not spent on London office roles Max cannot take.
+# Country codes match Adzuna's path segment (gb, ca, de, …).
+ADZUNA_INTL_COUNTRIES: list[str] = [
+    "gb", "ca", "de", "nl", "au", "fr", "at", "pl", "za", "in",
+]
+ADZUNA_INTL_QUERIES: list[str] = [
+    "GIS remote",
+    "geospatial remote",
+    "cartographer remote",
+    "remote sensing",
+    "GIS developer remote",
+    "LLM engineer remote",
+    "AI engineer remote",
+    "machine learning engineer remote",
+]
+ADZUNA_INTL_MAX_QUERIES = 5
+ADZUNA_INTL_MAX_PER_COUNTRY = 15
+
 # --- ATS canonical-source detection ------------------------------------------
 ATS_PATTERNS: dict[str, str] = {
     "boards.greenhouse.io": "greenhouse",
@@ -447,6 +500,23 @@ REMOTE_BOARD_SOURCES: list[dict] = [
      "url": "https://remotive.com/api/remote-jobs?search=arcgis"},
     {"provider": "remotive", "gate": "relevant",
      "url": "https://remotive.com/api/remote-jobs?search=planner"},
+    # Geo toolchain / intel — country-agnostic Remotive searches (intl remote).
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=postgis"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=mapbox"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=geoint"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=lidar"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=photogrammetr"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=qgis"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=openstreetmap"},
+    {"provider": "remotive", "gate": "relevant",
+     "url": "https://remotive.com/api/remote-jobs?search=satellite"},
     # AI / LLM / SaaS lane (R4) — Remotive search is free and uncapped by us.
     {"provider": "remotive", "gate": "relevant",
      "url": "https://remotive.com/api/remote-jobs?search=llm"},
@@ -567,6 +637,20 @@ SITE_SCOPED_QUERIES: list[str] = [
     "site:linkedin.com/jobs Data Analyst GIS Boston",
     "site:linkedin.com/jobs Remote Sensing Massachusetts",
     "site:linkedin.com/jobs Cartographer Massachusetts",
+    # LinkedIn intl / worldwide remote (needs FIRECRAWL_API_KEY).
+    "site:linkedin.com/jobs GIS remote",
+    "site:linkedin.com/jobs Geospatial Analyst remote",
+    "site:linkedin.com/jobs GIS Developer remote",
+    "site:linkedin.com/jobs Cartographer remote",
+    "site:linkedin.com/jobs Remote Sensing Analyst remote",
+    "site:linkedin.com/jobs geospatial Europe remote",
+    "site:linkedin.com/jobs GIS United Kingdom remote",
+    "site:linkedin.com/jobs geospatial Canada remote",
+    "site:linkedin.com/jobs PostGIS remote",
+    "site:linkedin.com/jobs Mapbox engineer remote",
+    "site:linkedin.com/jobs GEOINT remote",
+    "site:linkedin.com/jobs LLM Engineer remote",
+    "site:linkedin.com/jobs AI Engineer remote geospatial",
     # --- NeoGov / governmentjobs (MA town & state GIS) ----------------------
     "site:governmentjobs.com GIS Massachusetts",
     "site:governmentjobs.com GIS Boston",

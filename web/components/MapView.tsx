@@ -247,19 +247,33 @@ export default function MapView({
     (map.getSource("jobs") as GeoJSONSource | undefined)?.setData(toGeoJSON(jobs));
   }, [jobs, mapLoaded]);
 
+  // MapLibre needs an explicit resize when the flex container changes size
+  // (mobile detail overlay open/close, filter drawer, orientation).
+  useEffect(() => {
+    const map = mapRef.current;
+    const el = containerRef.current;
+    if (!map || !el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      map.resize();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [mapLoaded]);
+
   const pinned = jobs.filter((j) => j.lat !== null && j.lng !== null).length;
   const unpinned = jobs.length - pinned;
 
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute left-3 top-3 rounded border border-ink-600 bg-ink-900/85 px-3 py-2 font-mono text-[11px] text-paper-dim backdrop-blur">
+      <div className="pointer-events-none absolute left-3 top-3 max-w-[min(100%-1.5rem,18rem)] rounded border border-ink-600 bg-ink-900/85 px-3 py-2 font-mono text-[11px] text-paper-dim backdrop-blur">
         <span className="text-brass-300">{pinned}</span> pinned
         {unpinned > 0 && (
           <>
             {" · "}
-            <span className="text-lagoon-300">{unpinned}</span> remote, location open —
-            see Browse
+            <span className="text-lagoon-300">{unpinned}</span>
+            <span className="hidden sm:inline"> remote, location open — see Browse</span>
+            <span className="sm:hidden"> open</span>
           </>
         )}
       </div>

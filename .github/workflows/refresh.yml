@@ -103,15 +103,9 @@ jobs:
 
           if not flag("HAS_JSEARCH"):
               print()
-<<<<<<< HEAD
               print("!!! JSEARCH_API_KEY is missing — Europe/Asia volume will stay thin.")
               print("    Add Actions secret named exactly: JSEARCH_API_KEY")
               print("    (value = RapidAPI key from the JSearch playground).")
-=======
-              print("!!! JSEARCH_API_KEY is missing — job count will stay flat.")
-              print("    Add Actions secret named exactly: JSEARCH_API_KEY")
-              print("    (value = your RapidAPI key from the JSearch playground).")
->>>>>>> origin/main
               print("    Or name it RAPIDAPI_KEY — the workflow accepts that alias.")
 
           aid_raw = os.environ.get("ADZUNA_APP_ID", "").strip()

@@ -69,11 +69,7 @@ def refresh(
     if not config.JSEARCH_API_KEY:
         print(
             "[WARN]     JSEARCH_API_KEY is NOT set in this environment.\n"
-<<<<<<< HEAD
             "[WARN]     That is the #1 free source for Google/LinkedIn + intl jobs.\n"
-=======
-            "[WARN]     That is the #1 free source for Google/LinkedIn jobs.\n"
->>>>>>> origin/main
             "[WARN]     Add repo secret JSEARCH_API_KEY (RapidAPI key) and re-run.\n"
             "[WARN]     Alias RAPIDAPI_KEY also works."
         )

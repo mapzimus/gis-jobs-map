@@ -1,17 +1,16 @@
 {
-  "lastRefresh": "2026-08-07T03:58:41.072543+00:00",
-  "total": 53,
-  "verifiedPct": 47.2,
-  "remoteCount": 25,
-  "newEnglandCount": 28,
+  "lastRefresh": "2026-08-07T07:04:01.465016+00:00",
+  "total": 33,
+  "verifiedPct": 84.8,
+  "remoteCount": 24,
+  "newEnglandCount": 9,
   "intlRemoteCount": 11,
-  "contractCount": 2,
+  "contractCount": 1,
   "byState": {
-    "CT": 5,
-    "MA": 17,
-    "ME": 3,
-    "RI": 1,
-    "VT": 2
+    "CT": 2,
+    "MA": 4,
+    "ME": 2,
+    "NH": 1
   },
   "byCountry": {
     "CA": 2,
@@ -20,24 +19,23 @@
     "GB": 2,
     "NL": 1,
     "PT": 1,
-    "US": 31
+    "US": 12
   },
   "byCategory": {
     "cartography": 1,
-    "data_analytics": 14,
+    "data_analytics": 12,
     "emergency_management": 2,
-    "geo_dev": 5,
-    "gis": 17,
-    "planning_environment": 2,
-    "remote_sensing": 6,
-    "spatial_ds": 2,
-    "surveying": 1,
-    "utilities": 3
+    "geo_dev": 3,
+    "gis": 7,
+    "planning_environment": 1,
+    "remote_sensing": 5,
+    "spatial_ds": 1,
+    "utilities": 1
   },
   "byApplyStatus": {
-    "new": 28,
-    "queued": 25
+    "new": 5,
+    "queued": 28
   },
-  "avgWorth": 66.2,
+  "avgWorth": 70.3,
   "scope": "new_england_plus_remote_worldwide"
 }

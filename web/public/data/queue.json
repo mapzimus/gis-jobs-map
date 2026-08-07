@@ -9,7 +9,7 @@
   "queued": 28,
   "applied": 0,
   "remaining": 28,
-  "updatedAt": "2026-08-07T07:04:01.467934+00:00",
+  "updatedAt": "2026-08-07T08:12:50.437744+00:00",
   "jobs": [
     {
       "id": "59a96a07e52a",
@@ -691,7 +691,7 @@
       "trustScore": 38,
       "applyStatus": "new",
       "canonicalUrl": null,
-      "sourceUrl": "https://www.adzuna.com/land/ad/5793620919?se=rHd_kC2S8RGs5OGOuqfOdQ&utm_medium=api&utm_source=4522a25c&v=C6401621AB6926E5FCEB6034D3E45B843870C173",
+      "sourceUrl": "https://www.adzuna.com/land/ad/5793620919?se=Nr5YljeS8RGQdslznrfBcA&utm_medium=api&utm_source=4522a25c&v=C6401621AB6926E5FCEB6034D3E45B843870C173",
       "remote": false,
       "state": "CT",
       "country": "US",

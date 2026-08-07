@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import adzuna, atsboards, config
+from . import adzuna, atsboards, config, freeapis
 from .models import Candidate, Job, SourceType
 from .remoteboards import normalize_employment_type
 
@@ -40,16 +40,22 @@ def extract(candidate: Candidate) -> Job | None:
     """Turn one resolved Candidate into a (partial) Job, or ``None`` on failure."""
     vendor = candidate.ats_vendor
 
-    # Adzuna carries the whole posting inline, so it is extractable even when
-    # the trace home failed. Dropping those would discard real New England
-    # jobs over a redirect that didn't resolve; keeping them with a null
-    # canonicalUrl lets the trust scorer mark them "untraceable", which is the
-    # honest outcome — the Adzuna link still applies.
+    # Adzuna + other free APIs carry the whole posting inline, so they are
+    # extractable even when the apply URL is an aggregator landing page.
     if vendor == "adzuna":
         try:
             return _extract_adzuna(candidate)
         except Exception as exc:  # noqa: BLE001
             log.warning("Adzuna extract failed for %s: %s", candidate.source_url, exc)
+            return None
+
+    if vendor in freeapis.INLINE_VENDORS:
+        try:
+            return _extract_freeapi(candidate)
+        except Exception as exc:  # noqa: BLE001
+            log.warning(
+                "%s extract failed for %s: %s", vendor, candidate.source_url, exc
+            )
             return None
 
     if candidate.canonical_url is None:
@@ -493,6 +499,51 @@ def _extract_adzuna(candidate: Candidate) -> Job | None:
         salaryMax=sal_max,
         description=_strip_html(adzuna.description(rec)),
         postedDate=adzuna.posted_date(rec),
+        firstSeen=_FIRST_SEEN,
+        trustScore=0,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Free APIs (JSearch / Jooble / Findwork / CareerOneStop / The Muse)
+# ---------------------------------------------------------------------------
+
+def _extract_freeapi(candidate: Candidate) -> Job | None:
+    """Build a Job from the normalized free-API payload captured at discovery."""
+    rec = candidate.payload or {}
+    title = rec.get("title") or candidate.raw_title or ""
+    if not title:
+        return None
+
+    location_text = rec.get("location") or ""
+    city, state, country, remote_parsed = _parse_location(location_text)
+    remote = bool(rec.get("remote")) or remote_parsed
+    if country is None and state:
+        country = "US"
+
+    sal_min = _safe_int(rec.get("salary_min"))
+    sal_max = _safe_int(rec.get("salary_max"))
+    if sal_min is None and sal_max is None and rec.get("salary_text"):
+        sal_min, sal_max = _parse_salary_text(str(rec.get("salary_text") or ""))
+
+    return Job(
+        id="pending",
+        title=_strip_html(title),
+        employer=_strip_html(str(rec.get("employer") or candidate.raw_snippet or "Unknown")),
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=candidate.source_type,
+        atsVendor=candidate.ats_vendor,
+        city=city,
+        state=state,
+        country=country,
+        locationLabel=location_text or None,
+        remote=remote,
+        employmentType=normalize_employment_type(rec.get("employment_type")),
+        salaryMin=sal_min,
+        salaryMax=sal_max,
+        description=_strip_html(str(rec.get("description") or "")),
+        postedDate=_iso_date(rec.get("posted") if isinstance(rec.get("posted"), str) else None),
         firstSeen=_FIRST_SEEN,
         trustScore=0,
     )

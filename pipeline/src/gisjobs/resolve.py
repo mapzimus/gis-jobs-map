@@ -19,6 +19,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from rapidfuzz import fuzz
 
+from . import freeapis
 from .config import AGGREGATOR_HOSTS, ATS_PATTERNS, GIS_BOARD_HOSTS
 from .models import Candidate, Job, SourceType
 
@@ -79,25 +80,23 @@ def resolve(candidates: list[Candidate]) -> list[Candidate]:
     seen: set[str] = set()
     for cand in candidates:
         updates: dict = {}
-        # Adzuna hits are discovered at an aggregator link but were already
-        # traced to the employer's own posting, so classify them on where the
-        # trace LANDED — that is what makes an Adzuna hit on a Greenhouse board
-        # indistinguishable from one found on that board. Every other source
-        # is classified on its discovery URL, unchanged.
+        # Adzuna / free-API hits are discovered at an aggregator (or apply)
+        # link but already carry a full inline payload. Classify on the
+        # canonical/apply URL for host typing, but KEEP the inline vendor so
+        # extraction stays on the payload it already holds.
+        inline = cand.ats_vendor in ({"adzuna"} | freeapis.INLINE_VENDORS)
         traced = cand.ats_vendor == "adzuna" and bool(cand.canonical_url)
-        classify_url = cand.canonical_url if traced else cand.source_url
+        classify_url = cand.canonical_url if (traced or (
+            inline and cand.canonical_url
+        )) else cand.source_url
 
         vendor = detect_ats(classify_url)
         host = _host(classify_url)
         if vendor:
             updates = {
                 "source_type": SourceType.ATS,
-                # Traced hits keep ats_vendor="adzuna" so extraction stays on
-                # the payload it already holds. Re-pointing it at the detected
-                # vendor would send extraction down a board-API path needing a
-                # parseable slug and posting id, which a redirect landing page
-                # often doesn't provide — losing a job we can already build.
-                **({} if traced else {"ats_vendor": vendor}),
+                # Inline hits keep their discovery vendor for payload extract.
+                **({} if inline else {"ats_vendor": vendor}),
                 "canonical_url": canonicalize_url(classify_url),
             }
         elif host.endswith(".gov"):
@@ -112,6 +111,24 @@ def resolve(candidates: list[Candidate]) -> list[Candidate]:
                 "source_type": SourceType.EMPLOYER,
                 "canonical_url": canonicalize_url(classify_url),
             }
+        elif inline and cand.canonical_url:
+            # Free-API apply links that aren't a known ATS — keep as aggregator
+            # (or board) with the payload vendor intact.
+            if _host_in(host, GIS_BOARD_HOSTS):
+                updates = {
+                    "source_type": SourceType.BOARD,
+                    "canonical_url": canonicalize_url(classify_url),
+                }
+            elif _host_in(host, AGGREGATOR_HOSTS):
+                updates = {
+                    "source_type": SourceType.AGGREGATOR,
+                    "canonical_url": canonicalize_url(classify_url),
+                }
+            else:
+                updates = {
+                    "source_type": SourceType.EMPLOYER,
+                    "canonical_url": canonicalize_url(classify_url),
+                }
         elif _host_in(host, GIS_BOARD_HOSTS):
             updates = {"source_type": SourceType.BOARD}
         elif _host_in(host, AGGREGATOR_HOSTS):

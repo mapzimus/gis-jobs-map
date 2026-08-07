@@ -253,7 +253,9 @@ def test_new_england_municipal_job_survives_the_whole_pipeline(tmp_path):
          patch("gisjobs.adzuna.resolve_canonical",
                return_value="https://www.governmentjobs.com/careers/worcester/jobs/4812"), \
          patch("gisjobs.atsboards.fetch_board", return_value=()), \
-         patch("gisjobs.remoteboards.discover_remote_boards", return_value=[]):
+         patch("gisjobs.remoteboards.discover_remote_boards", return_value=[]), \
+         patch("gisjobs.freeapis.discover_free_apis", return_value=[]), \
+         patch("gisjobs.nicheboards.discover_niche_boards", return_value=[]):
 
         jobs = pipeline.refresh(
             limit=25,

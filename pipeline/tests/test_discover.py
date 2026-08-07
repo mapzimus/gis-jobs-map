@@ -20,17 +20,18 @@ from gisjobs.models import SourceType
 
 @pytest.fixture(autouse=True)
 def _no_real_board_calls():
-    """Hard stop on real network I/O from ATS / niche discovery.
+    """Hard stop on real network I/O from ATS / niche / free-API discovery.
 
-    ``discover`` now always enumerates the ATS registry and niche boards, so
-    without this every test in this module would hit live HTTP. Tests that
-    want board data patch ``fetch_board`` / niche themselves; inner patches
-    take precedence.
+    ``discover`` now always enumerates the ATS registry, niche boards, and
+    free APIs (The Muse has no key), so without this every test in this
+    module would hit live HTTP. Tests that want board data patch
+    ``fetch_board`` / niche themselves; inner patches take precedence.
     """
     with patch("gisjobs.atsboards.fetch_board", return_value=()):
         with patch("gisjobs.nicheboards.discover_niche_boards", return_value=[]):
-            with patch("gisjobs.discover.config.FIRECRAWL_SEARCH_PAUSE_S", 0):
-                yield
+            with patch("gisjobs.freeapis.discover_free_apis", return_value=[]):
+                with patch("gisjobs.discover.config.FIRECRAWL_SEARCH_PAUSE_S", 0):
+                    yield
 
 
 # Realistic Greenhouse board records (shape matches the public API).

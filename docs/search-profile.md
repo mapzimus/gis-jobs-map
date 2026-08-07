@@ -45,10 +45,15 @@ without keyed sources:
    and crowd out planning — those feeds stay geo-gated.
 
 Primary remedies (all complementary): **Adzuna** (indexes NeoGov/iCIMS/
-consultancy boards), Firecrawl `site:` searches (Indeed/LinkedIn/NeoGov/
-GISjobs — large query lists in `config.SITE_SCOPED_QUERIES` /
-`SEARCH_QUERIES`, front-of-list first under free-plan caps), Conservation
-Job Board HTML parse, and USAJOBS keyword × MA/Boston.
+consultancy boards), free APIs in `docs/free-job-apis.md` (JSearch / Jooble /
+Findwork / CareerOneStop / The Muse), Firecrawl `site:` searches
+(Indeed/LinkedIn/NeoGov/GISjobs — large query lists in
+`config.SITE_SCOPED_QUERIES` / `SEARCH_QUERIES`, front-of-list first under
+free-plan caps), Conservation Job Board HTML parse, and USAJOBS keyword ×
+MA/Boston. Gmail alert ingestion is planned in `docs/gmail-job-feeds.md`.
+
+`REMOTE_ELSEWHERE_CAP` is 100 (was 25) so remote worldwide volume from these
+feeds is not discarded after discovery.
 
 ## Titles that should always surface (Indeed preferred titles + sprint history)
 

@@ -35,9 +35,10 @@ CORE_GIS_CATS = {
 }
 CORE_CATEGORY = 8
 PLANNING_CATEGORY = 6
-DATA_CATEGORY = 5
 EMERGENCY_CATEGORY = 7
 UTILITIES_CATEGORY = 6
+AI_SOFTWARE_CATEGORY = 7  # R4 — LLM / SaaS / full-stack (howe2math, TappyMaps)
+DATA_CATEGORY = 5
 SURVEYING = 4
 OTHER_CAT = -8
 
@@ -129,6 +130,8 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
         reasons.append(_r("emergency_lane", "Emergency management lane (active)", EMERGENCY_CATEGORY))
     elif job.category == Category.UTILITIES:
         reasons.append(_r("utilities_lane", "Utilities / network GIS lane (active)", UTILITIES_CATEGORY))
+    elif job.category == Category.AI_SOFTWARE:
+        reasons.append(_r("ai_saas_lane", "AI / LLM / SaaS / full-stack lane (R4)", AI_SOFTWARE_CATEGORY))
     elif job.category == Category.DATA_ANALYTICS:
         reasons.append(_r("data_lane", "Data analytics lane (active, R3)", DATA_CATEGORY))
     elif job.category == Category.SURVEYING:
@@ -150,7 +153,7 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
         job.category in CORE_GIS_CATS
         or job.category in (
             Category.PLANNING_ENV, Category.EMERGENCY_MGMT,
-            Category.UTILITIES, Category.SURVEYING,
+            Category.UTILITIES, Category.SURVEYING, Category.AI_SOFTWARE,
         )
         or title_geo
     )

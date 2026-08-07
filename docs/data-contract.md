@@ -11,7 +11,9 @@ Personal-hunt additions: `worthScore`, `applyStatus`, `sprintDay`.
 ```ts
 export type Category =
   | "gis" | "remote_sensing" | "cartography"
-  | "surveying" | "spatial_ds" | "geo_dev" | "other";
+  | "surveying" | "spatial_ds" | "geo_dev"
+  | "data_analytics" | "planning_environment"
+  | "emergency_management" | "utilities" | "ai_software" | "other";
 
 export type SourceType = "employer" | "ats" | "board" | "gov" | "aggregator";
 export type ApplyStatus = "new" | "queued" | "applied" | "skipped" | "rejected";

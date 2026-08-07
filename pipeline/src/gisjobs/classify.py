@@ -92,7 +92,7 @@ _DATA_TERMS: tuple[str, ...] = (
     r"data analyst", r"data scientist", r"data science", r"data engineer",
     r"analytics engineer", r"business intelligence", r"\bbi analyst\b",
     r"\bbi developer\b", r"data manager", r"data visualization",
-    r"machine learning", r"\bml engineer\b", r"statistician",
+    r"machine learning", r"statistician",
     r"research analyst", r"reporting analyst",
     # Title shapes like "Engineering Manager (Data)" / "Head of Data" that
     # name the data function without the word-pair (real Overstory titles).
@@ -114,6 +114,30 @@ _DATA_TERMS: tuple[str, ...] = (
     # NOTE: bare "program analyst" is intentionally omitted — USAJOBS series
     # 0301 floods with VHA/admin Program Analyst roles that match the data
     # lane regex but have zero geospatial content (worth-100 false positives).
+    # NOTE: "ml engineer" / LLM titles live in _AI_TERMS (ai_software lane).
+)
+
+# AI / LLM / SaaS / full-stack engineering (docs/search-profile.md R4).
+# Title-shaped on purpose — "AI" in a marketing blurb must not qualify a
+# random role. Sales/CS SaaS titles stay in _TITLE_EXCLUDE_RE.
+_AI_TERMS: tuple[str, ...] = (
+    r"\bllm\b", r"large language model", r"\bllms\b",
+    r"generative ai", r"\bgenai\b", r"\bgen.?ai\b",
+    r"\bai engineer\b", r"ai software engineer", r"applied ai",
+    r"ai application", r"ai platform engineer", r"ai developer",
+    r"machine learning engineer", r"\bml engineer\b", r"\bmlops\b",
+    r"\bllmops\b", r"prompt engineer", r"retrieval.augmented",
+    r"\brag\b (?:engineer|developer|specialist)",
+    r"foundation model", r"ai research engineer",
+    r"forward deployed engineer", r"\bfde\b",
+    r"full.?stack (?:engineer|developer)",
+    r"fullstack (?:engineer|developer)",
+    r"saas (?:engineer|developer|architect)",
+    r"software engineer.*\b(ai|llm|ml|genai|saas)\b",
+    r"\b(ai|llm|ml|genai)\b.*software engineer",
+    r"ai.?assisted", r"llm.?powered", r"agentic (?:ai|engineer|workflow)",
+    r"langchain", r"llamaindex", r"openai", r"anthropic",
+    r"nlp engineer", r"natural language (?:processing|engineer)",
 )
 
 _PLANNING_TERMS: tuple[str, ...] = (
@@ -177,6 +201,7 @@ _DATA_RE = _compile(_DATA_TERMS)
 _PLAN_RE = _compile(_PLANNING_TERMS)
 _EMERGENCY_RE = _compile(_EMERGENCY_TERMS)
 _UTILITY_RE = _compile(_UTILITY_TERMS)
+_AI_RE = _compile(_AI_TERMS)
 
 # Any of these in the TITLE makes a posting relevant on its own.
 _STRONG_RE = _compile(
@@ -200,7 +225,8 @@ _TITLE_EXCLUDE_RE = re.compile(
     r"payroll|benefits administrator|facilities|janitor|barista|chef|"
     r"risk analyst|catastrophe|underwrit|actuari|claims adjust|"
     r"financial plann|event plann|meeting plann|wedding plann|"
-    r"network plann|ads?\s+ml|ads?\s+engagement)\b",
+    r"network plann|ads?\s+ml|ads?\s+engagement|"
+    r"saas (?:sales|ae|sdr|bdr|account)|ai (?:sales|account executive))\b",
     re.IGNORECASE,
 )
 
@@ -278,6 +304,7 @@ def is_relevant(title: str, description: str = "", *, strict: bool = False) -> b
         or _DATA_RE.search(title)
         or _EMERGENCY_RE.search(title)
         or _UTILITY_RE.search(title)
+        or _AI_RE.search(title)
     ):
         return True
     return is_geospatial(title, description, strict=strict)
@@ -289,10 +316,13 @@ def data_title_lacks_geo(title: str, description: str = "") -> bool:
     Used to keep federal / aggregator "Data Scientist" clinical-admin noise
     out of USAJOBS and to demote them in worth scoring. A "Spatial Data
     Scientist" or a data role whose description cites GIS/ArcGIS still passes.
+    AI / LLM / SaaS engineering titles are their own lane — not demoted here.
     """
     title = title or ""
     description = description or ""
     if not _DATA_RE.search(title):
+        return False
+    if _AI_RE.search(title):
         return False
     if _STRONG_RE.search(title) or _PLAN_RE.search(title) or _EMERGENCY_RE.search(title):
         return False
@@ -352,6 +382,8 @@ def _classify_text(text: str) -> Category | None:
         return Category.EMERGENCY_MGMT
     if _UTILITY_RE.search(text):
         return Category.UTILITIES
+    if _AI_RE.search(text):
+        return Category.AI_SOFTWARE
     if _PLAN_RE.search(text):
         return Category.PLANNING_ENV
     if _DATA_RE.search(text):

@@ -214,6 +214,21 @@ def test_board_landmines_still_hold_for_is_relevant():
     assert is_relevant("Manager, Logistics", strict=True) is False
 
 
+def test_program_analyst_is_not_a_data_lane_by_itself():
+    """USAJOBS 0301 'Program Analyst' must not clear the GIS hunt gate."""
+    assert is_relevant("Management and Program Analyst", strict=True) is False
+    assert is_relevant("Program Analyst", "Clinical operations scheduling") is False
+
+
+def test_data_scientist_without_geo_flagged():
+    from gisjobs.classify import data_title_lacks_geo
+    assert data_title_lacks_geo("Data Scientist", "Mental health program evaluation") is True
+    assert data_title_lacks_geo("Spatial Data Scientist", "") is False
+    assert data_title_lacks_geo(
+        "Data Analyst", "Maintain the enterprise GIS and ArcGIS Online apps"
+    ) is False
+
+
 def test_description_data_mentions_do_not_qualify():
     """Non-geo lanes are title-only: 'we value data analysis' isn't a data job."""
     assert is_relevant("Office Coordinator", "Strong data analysis skills a plus") is False

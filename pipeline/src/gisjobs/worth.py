@@ -77,6 +77,17 @@ TITLE_KEYWORDS = (
 )
 TITLE_MATCH = 5
 
+# Bare data-analytics / federal analyst with no geospatial signal must not
+# outrank real GIS roles just by being on-site in MA with high USAJOBS trust.
+NON_GEO_DATA = -28
+# Cap for postings that never clear a real lane signal (geo / planning / EM /
+# utilities / surveying). Stops location+trust stacking to 100.
+NO_LANE_CAP = 72
+
+# Soften the untraceable hit when Adzuna/Indeed found a real NE GIS role but
+# the employer ATS redirect 403'd — still risky, not worthless.
+UNTRACEABLE_NE_GIS = -8
+
 
 def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
     """Compute ``(worth_score, worth_reasons)`` for the personal apply queue."""
@@ -131,8 +142,24 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
         ))
 
     title_l = (job.title or "").lower()
-    if any(k in title_l for k in TITLE_KEYWORDS):
+    title_geo = any(k in title_l for k in TITLE_KEYWORDS)
+    if title_geo:
         reasons.append(_r("title_match", "Title matches GIS / geospatial keywords", TITLE_MATCH))
+
+    lane_signal = (
+        job.category in CORE_GIS_CATS
+        or job.category in (
+            Category.PLANNING_ENV, Category.EMERGENCY_MGMT,
+            Category.UTILITIES, Category.SURVEYING,
+        )
+        or title_geo
+    )
+    if job.category == Category.DATA_ANALYTICS and not lane_signal:
+        reasons.append(_r(
+            "non_geo_data",
+            "Data/analyst role with no geospatial signal — demoted",
+            NON_GEO_DATA,
+        ))
 
     if job.remote and (job.employment_type or "") in CONTRACT_TYPES:
         reasons.append(_r(
@@ -153,13 +180,35 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
             reasons.append(_r("meets_floor", f"Starts at ≥ ${FLOOR:,}", MEETS_FLOOR))
 
     if job.source_type == SourceType.GOV:
-        reasons.append(_r("gov", "Government posting", GOV))
+        if lane_signal:
+            reasons.append(_r("gov", "Government posting", GOV))
+        else:
+            reasons.append(_r(
+                "gov_non_geo",
+                "Federal posting without geospatial signal — no gov bonus",
+                0,
+            ))
     elif job.canonical_url and job.source_type in (SourceType.EMPLOYER, SourceType.ATS):
         reasons.append(_r("verified", "Verified employer / ATS source", VERIFIED))
     elif job.canonical_url is None:
-        reasons.append(_r("untraceable", "No canonical source — risky to apply", UNTRACEABLE))
+        ne = bool(job.state and job.state.upper() in NEW_ENGLAND_STATES)
+        if ne and lane_signal:
+            reasons.append(_r(
+                "untraceable_ne_gis",
+                "No canonical URL yet, but NE + GIS signal (aggregator trace failed)",
+                UNTRACEABLE_NE_GIS,
+            ))
+        else:
+            reasons.append(_r("untraceable", "No canonical source — risky to apply", UNTRACEABLE))
 
     score = NEUTRAL_BASE + sum(r.weight for r in reasons)
+    if not lane_signal and score > NO_LANE_CAP:
+        reasons.append(_r(
+            "no_lane_cap",
+            f"Capped at {NO_LANE_CAP} — no GIS / planning / EM / utilities signal",
+            NO_LANE_CAP - score,
+        ))
+        score = NO_LANE_CAP
     return max(0, min(100, score)), reasons
 
 

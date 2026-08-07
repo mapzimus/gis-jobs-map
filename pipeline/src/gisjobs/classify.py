@@ -103,7 +103,7 @@ _DATA_TERMS: tuple[str, ...] = (
     # (P&L, teams, stakeholders) plus a stats-teaching present make these a
     # real transfer, not a stretch.
     r"business analyst", r"business systems analyst", r"operations analyst",
-    r"operations research", r"program analyst", r"performance analyst",
+    r"operations research", r"performance analyst",
     r"reporting (?:analyst|specialist)", r"insights analyst",
     r"decision (?:support|scien)", r"quantitative analyst",
     r"analytics (?:manager|lead|specialist)", r"\bsql developer\b",
@@ -111,6 +111,9 @@ _DATA_TERMS: tuple[str, ...] = (
     # Site selection / market geography — business questions answered with maps.
     r"market (?:analyst|research analyst)", r"site selection",
     r"location analytics", r"territory (?:plann|analyst)",
+    # NOTE: bare "program analyst" is intentionally omitted — USAJOBS series
+    # 0301 floods with VHA/admin Program Analyst roles that match the data
+    # lane regex but have zero geospatial content (worth-100 false positives).
 )
 
 _PLANNING_TERMS: tuple[str, ...] = (
@@ -278,6 +281,32 @@ def is_relevant(title: str, description: str = "", *, strict: bool = False) -> b
     ):
         return True
     return is_geospatial(title, description, strict=strict)
+
+
+def data_title_lacks_geo(title: str, description: str = "") -> bool:
+    """True for a bare data-lane title with no geospatial corroboration.
+
+    Used to keep federal / aggregator "Data Scientist" clinical-admin noise
+    out of USAJOBS and to demote them in worth scoring. A "Spatial Data
+    Scientist" or a data role whose description cites GIS/ArcGIS still passes.
+    """
+    title = title or ""
+    description = description or ""
+    if not _DATA_RE.search(title):
+        return False
+    if _STRONG_RE.search(title) or _PLAN_RE.search(title) or _EMERGENCY_RE.search(title):
+        return False
+    if _UTILITY_RE.search(title):
+        return False
+    blob = f"{title}\n{description}"
+    if _STRONG_RE.search(blob) or re.search(
+        r"\b(gis|geospatial|arcgis|qgis|postgis|geodatabase|cartograph|"
+        r"remote sensing|lidar|spatial analys)\b",
+        blob,
+        re.IGNORECASE,
+    ):
+        return False
+    return True
 
 
 def classify(title: str, description: str = "") -> Category:

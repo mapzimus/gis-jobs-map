@@ -40,6 +40,43 @@ def test_ne_verified_gis_role_scores_high():
     assert "verified" in codes
 
 
+def test_vha_program_analyst_style_no_longer_hits_100():
+    """Regression: MA federal admin was worth=100 with zero GIS signal."""
+    score, reasons = score_worth(_job(
+        title="Management and Program Analyst",
+        employer="Veterans Health Administration",
+        category=Category.DATA_ANALYTICS,
+        sourceType=SourceType.GOV,
+        canonicalUrl="https://www.usajobs.gov/job/879386200",
+        atsVendor=None,
+        state="MA",
+        remote=False,
+        trustScore=86,
+        salaryMin=101375,
+        salaryMax=131790,
+    ))
+    codes = {r.code for r in reasons}
+    assert "non_geo_data" in codes
+    assert score < 80
+    # Real GIS roles must still outrank this.
+    gis_score, _ = score_worth(_job())
+    assert gis_score > score
+
+
+def test_ne_gis_untraceable_softer_than_generic():
+    score, reasons = score_worth(_job(
+        canonicalUrl=None,
+        sourceType=SourceType.AGGREGATOR,
+        title="GIS Technician",
+        category=Category.GIS,
+        trustScore=50,
+    ))
+    codes = {r.code for r in reasons}
+    assert "untraceable_ne_gis" in codes
+    assert "untraceable" not in codes
+    assert score >= 50
+
+
 def test_remote_international_scores_worthwhile():
     score, reasons = score_worth(_job(state=None, remote=True, title="Remote Geospatial Engineer"))
     assert score >= 55

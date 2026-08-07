@@ -46,7 +46,9 @@ without keyed sources:
 
 Primary remedies (all complementary): **Adzuna** (indexes NeoGov/iCIMS/
 consultancy boards), Firecrawl `site:` searches (Indeed/LinkedIn/NeoGov/
-GISjobs), Conservation Job Board HTML parse, and USAJOBS keyword × MA/Boston.
+GISjobs — large query lists in `config.SITE_SCOPED_QUERIES` /
+`SEARCH_QUERIES`, front-of-list first under free-plan caps), Conservation
+Job Board HTML parse, and USAJOBS keyword × MA/Boston.
 
 ## Titles that should always surface (Indeed preferred titles + sprint history)
 

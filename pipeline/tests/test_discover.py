@@ -225,12 +225,13 @@ def test_discover_dedupes_and_respects_limit(mock_http, mock_fc_cls):
     assert len(urls) == len(set(urls))
 
 
+@patch("gisjobs.adzuna.enabled", return_value=False)
 @patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "")
 @patch("gisjobs.remoteboards.discover_remote_boards", return_value=[])
 @patch("gisjobs.discover.config.USAJOBS_EMAIL", "")
 @patch("gisjobs.atsboards.fetch_board")
-def test_discover_without_keys_still_finds_ats_jobs(mock_board, _mock_rb):
+def test_discover_without_keys_still_finds_ats_jobs(mock_board, _mock_rb, *_patches):
     """No keys is not the same as no jobs.
 
     ATS boards are unauthenticated, so a bare checkout (and CI with no
@@ -248,11 +249,12 @@ def test_discover_without_keys_still_finds_ats_jobs(mock_board, _mock_rb):
     assert all(c.canonical_url for c in cands), "ATS hits are canonical by construction"
 
 
+@patch("gisjobs.adzuna.enabled", return_value=False)
 @patch("gisjobs.remoteboards.discover_remote_boards", return_value=[])
 @patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "")
 @patch("gisjobs.atsboards.fetch_board", return_value=())
-def test_discover_graceful_when_every_source_is_empty(mock_board, _mock_rb):
+def test_discover_graceful_when_every_source_is_empty(mock_board, *_patches):
     """Dead boards and absent keys degrade to an empty list, not a crash."""
     assert discover(limit=5) == []
 

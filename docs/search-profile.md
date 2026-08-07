@@ -93,7 +93,7 @@ they are **discovery hints**, not sources of truth (PLAN.md):
 
 | Surface | How we use it | Why not scrape the listing page |
 |---|---|---|
-| **Adzuna** | Official free search API → resolve to employer/ATS | Best NE municipal / consultancy coverage; needs **both** GitHub Actions secrets `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` (local `.env` alone does not feed CI) |
+| **Adzuna** | Official free search API → resolve to employer/ATS | Best NE municipal / consultancy coverage. Easiest Actions setup: put `app_id:app_key` in the existing `ADZUNA_APP_ID` secret (one value). |
 | Indeed | Firecrawl `site:indeed.com … Boston` | Direct fetch returns **403**; no public search API |
 | LinkedIn | Firecrawl `site:linkedin.com/jobs …` | JS / login wall; no public search API |
 | governmentjobs.com (NeoGov) | Firecrawl `site:governmentjobs.com GIS MA` | No public JSON API; hosts most MA town/city GIS roles |

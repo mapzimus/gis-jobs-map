@@ -45,17 +45,17 @@ The daily **Actions → Refresh jobs data** job only reads **GitHub repository
 Actions secrets** — not Cursor secrets, not Dependabot secrets, not a local
 `pipeline/.env`.
 
-For New England towns/consultancies you need **both**:
+**Easiest (one secret you already have):** edit `ADZUNA_APP_ID` to:
 
-| Secret name | From Adzuna dashboard |
-|---|---|
-| `ADZUNA_APP_ID` | Application ID |
-| `ADZUNA_APP_KEY` | API Key (`app_key`) |
+```text
+your_application_id:your_application_key
+```
 
-If you only set the ID, Adzuna is skipped (that is the current failure mode).
-`ADZUNA_API_KEY` is accepted as an alias for the key. After saving, re-run
-**Refresh jobs data** and check the “Check discovery secrets” step — both
-must say `set`.
+(colon between Application ID and Application Key from
+https://developer.adzuna.com/). Two separate secrets still work if you prefer.
+
+After saving, re-run **Refresh jobs data** and confirm the check step shows
+both halves resolved.
 
 Set `FIRECRAWL_API_KEY` / `USAJOBS_API_KEY` to widen past the registry. To add
 an employer, verify the slug is live and append it to `ATS_BOARDS`:

@@ -37,7 +37,16 @@ _TIMEOUT = 45.0
 # Vendors whose discovery payload is enough to build a Job (no Firecrawl).
 # ``ravensroles`` lives in ravensroles.py but shares the same payload contract.
 INLINE_VENDORS = frozenset(
-    {"jsearch", "jooble", "findwork", "careeronestop", "themuse", "ravensroles"}
+    {
+        "jsearch",
+        "jooble",
+        "findwork",
+        "careeronestop",
+        "themuse",
+        "ravensroles",
+        "apify_indeed",
+        "apify_linkedin",
+    }
 )
 
 

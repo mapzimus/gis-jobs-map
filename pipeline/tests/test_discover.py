@@ -30,9 +30,10 @@ def _no_real_board_calls():
     with patch("gisjobs.atsboards.fetch_board", return_value=()):
         with patch("gisjobs.nicheboards.discover_niche_boards", return_value=[]):
             with patch("gisjobs.ravensroles.discover_ravens_roles", return_value=[]):
-                with patch("gisjobs.freeapis.discover_free_apis", return_value=[]):
-                    with patch("gisjobs.discover.config.FIRECRAWL_SEARCH_PAUSE_S", 0):
-                        yield
+                with patch("gisjobs.apifyjobs.discover_apify_jobs", return_value=[]):
+                    with patch("gisjobs.freeapis.discover_free_apis", return_value=[]):
+                        with patch("gisjobs.discover.config.FIRECRAWL_SEARCH_PAUSE_S", 0):
+                            yield
 
 
 # Realistic Greenhouse board records (shape matches the public API).

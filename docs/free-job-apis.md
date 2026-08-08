@@ -36,8 +36,9 @@ After adding secrets: **Actions → Refresh jobs data → Run workflow**.
 Europe/Asia volume barely moves — Jooble alone overlaps the existing corpus and
 the old remote cap of 100 discarded leftovers.
 
-LinkedIn has **no free API**. Firecrawl `site:linkedin.com/jobs … remote` (needs
-`FIRECRAWL_API_KEY` with credits) or pick LinkedIn up via JSearch / Google Jobs.
+LinkedIn / Indeed have **no free official API**. Preferred path: your Apify
+scrapers — see [apify.md](./apify.md) (`APIFY_TOKEN` + task ids). Fallbacks:
+Firecrawl `site:` (needs credits) or JSearch / Google Jobs.
 
 ## Key-free niche boards (not secret-gated)
 

@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from dotenv import load_dotenv
 
 from . import adzuna
+from . import apifyjobs
 from . import apply as apply_mod
 from . import config
 from . import freeapis
@@ -272,7 +273,6 @@ def run_doctor() -> bool:
     _state("Anthropic", config.ANTHROPIC_API_KEY, "LLM scam classifier")
     print()
     print("  Apify (Indeed / LinkedIn scrapers)")
-    from . import apifyjobs
     for name, configured, why in apifyjobs.status_lines():
         _state(name, configured, why)
     if config.APIFY_TOKEN and not (

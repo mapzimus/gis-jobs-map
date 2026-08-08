@@ -84,6 +84,64 @@ if CAREERONESTOP_API_KEY.lower().startswith("bearer "):
 if JSEARCH_API_KEY.lower().startswith("bearer "):
     JSEARCH_API_KEY = JSEARCH_API_KEY[7:].strip()
 
+# --- Apify (Indeed / LinkedIn scrapers) --------------------------------------
+# Token: https://console.apify.com/settings/integrations
+# Prefer saved Tasks (configure queries in the Apify UI), then Actors.
+APIFY_TOKEN = (
+    os.getenv("APIFY_TOKEN")
+    or os.getenv("APIFY_API_TOKEN")
+    or os.getenv("APIFY_API_KEY")
+    or ""
+).strip().strip('"').strip("'")
+APIFY_INDEED_TASK = (
+    os.getenv("APIFY_INDEED_TASK") or os.getenv("APIFY_INDEED_TASK_ID") or ""
+).strip()
+APIFY_LINKEDIN_TASK = (
+    os.getenv("APIFY_LINKEDIN_TASK") or os.getenv("APIFY_LINKEDIN_TASK_ID") or ""
+).strip()
+APIFY_INDEED_ACTOR = (
+    os.getenv("APIFY_INDEED_ACTOR") or os.getenv("APIFY_INDEED_ACTOR_ID") or ""
+).strip()
+APIFY_LINKEDIN_ACTOR = (
+    os.getenv("APIFY_LINKEDIN_ACTOR") or os.getenv("APIFY_LINKEDIN_ACTOR_ID") or ""
+).strip()
+# last = read latest SUCCEEDED dataset (default, cheap). run = start a new scrape.
+APIFY_MODE = (os.getenv("APIFY_MODE") or "last").strip().lower()
+if APIFY_MODE not in ("last", "run"):
+    APIFY_MODE = "last"
+try:
+    APIFY_MAX_ITEMS = max(1, int(os.getenv("APIFY_MAX_ITEMS") or "120"))
+except ValueError:
+    APIFY_MAX_ITEMS = 120
+try:
+    APIFY_RUN_TIMEOUT_S = max(60, int(os.getenv("APIFY_RUN_TIMEOUT_S") or "600"))
+except ValueError:
+    APIFY_RUN_TIMEOUT_S = 600
+# Optional JSON merged into Actor input when APIFY_MODE=run (Tasks use saved input).
+APIFY_ACTOR_INPUT_JSON = (os.getenv("APIFY_ACTOR_INPUT_JSON") or "").strip()
+APIFY_SEARCH_QUERIES: list[str] = [
+    "GIS Analyst",
+    "GIS Specialist",
+    "Geospatial Analyst",
+    "GIS Technician",
+    "Cartographer",
+    "Remote Sensing",
+    "GIS Coordinator",
+    "Municipal GIS",
+    "Transportation Planner",
+    "Environmental Planner",
+]
+APIFY_SEARCH_LOCATIONS: list[str] = [
+    "Massachusetts",
+    "Boston, MA",
+    "New Hampshire",
+    "Rhode Island",
+    "Connecticut",
+    "Maine",
+    "Vermont",
+    "Remote",
+]
+
 JSEARCH_BASE_URL = "https://jsearch.p.rapidapi.com/search"
 JOOBLE_BASE_URL = "https://jooble.org/api"
 FINDWORK_BASE_URL = "https://findwork.dev/api/jobs/"

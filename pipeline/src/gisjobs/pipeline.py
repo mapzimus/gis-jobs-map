@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from dotenv import load_dotenv
 
 from . import adzuna
+from . import apifyjobs
 from . import apply as apply_mod
 from . import config
 from . import freeapis
@@ -270,6 +271,19 @@ def run_doctor() -> bool:
     _state("USAJOBS", config.USAJOBS_API_KEY, "federal postings")
     _state("Firecrawl", config.FIRECRAWL_API_KEY, "open-web search (metered)")
     _state("Anthropic", config.ANTHROPIC_API_KEY, "LLM scam classifier")
+    print()
+    print("  Apify (Indeed / LinkedIn scrapers)")
+    for name, configured, why in apifyjobs.status_lines():
+        _state(name, configured, why)
+    if config.APIFY_TOKEN and not (
+        config.APIFY_INDEED_TASK or config.APIFY_INDEED_ACTOR
+        or config.APIFY_LINKEDIN_TASK or config.APIFY_LINKEDIN_ACTOR
+    ):
+        print(
+            "\n  !! APIFY_TOKEN is set but no task/actor ids.\n"
+            "     Add APIFY_INDEED_TASK and/or APIFY_LINKEDIN_TASK\n"
+            "     (Apify console → Task → API → task ID)."
+        )
     print()
     print("  Free job APIs")
     for name, configured, why in freeapis.status_lines():

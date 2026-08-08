@@ -105,8 +105,8 @@ they are **discovery hints**, not sources of truth (PLAN.md):
 | Surface | How we use it | Why not scrape the listing page |
 |---|---|---|
 | **Adzuna** | Official free search API → resolve to employer/ATS | Best NE municipal / consultancy coverage. Easiest Actions setup: put `app_id:app_key` in the existing `ADZUNA_APP_ID` secret (one value). |
-| Indeed | Firecrawl `site:indeed.com … Boston` | Direct fetch returns **403**; no public search API |
-| LinkedIn | Firecrawl `site:linkedin.com/jobs …` | JS / login wall; no public search API |
+| Indeed | **Apify scraper** (preferred) or Firecrawl `site:` | Direct fetch returns **403**; no public search API |
+| LinkedIn | **Apify scraper** (preferred) or Firecrawl `site:` | JS / login wall; no public search API |
 | governmentjobs.com (NeoGov) | Firecrawl `site:governmentjobs.com GIS MA` | No public JSON API; hosts most MA town/city GIS roles |
 | **Raven's Roles** | Key-free `GET /api/jobs` → apply URLs + lat/lng | Curated GIS/env/NR NeoGov dump; no Firecrawl |
 | GISjobs.com / GJC / Earthworks | Firecrawl `site:` queries | Fragile HTML, no stable API |

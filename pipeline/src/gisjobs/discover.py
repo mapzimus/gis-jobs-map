@@ -27,6 +27,7 @@ import httpx
 
 from . import (
     adzuna,
+    apifyjobs,
     atsboards,
     config,
     freeapis,
@@ -85,6 +86,7 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
         or config.JOOBLE_API_KEY
         or config.FINDWORK_API_KEY
         or (config.CAREERONESTOP_USER_ID and config.CAREERONESTOP_API_KEY)
+        or apifyjobs.enabled()
     )
     ats_budget = max(1, limit // 2) if has_keyed_sources else max(1, (2 * limit) // 3)
     # Remote boards are key-free and high-yield for the data-analytics lane.
@@ -92,17 +94,23 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     niche_budget = max(20, limit // 5)
     # Raven's Roles is one JSON dump (~1k rows); NE/remote gate keeps it small.
     ravens_budget = max(40, limit // 3)
+    apify_budget = max(40, limit // 2) if apifyjobs.enabled() else 0
     freeapi_budget = max(80, limit)  # Jooble alone can return 500+; don't starve it
     usajobs_budget = max(25, limit // 2) if config.USAJOBS_API_KEY else 0
     # Adzuna reaches New England municipal / state / consultancy employers
     # that public ATS boards miss — give it a real share, not leftovers.
     adzuna_budget = max(20, limit // 2) if adzuna.enabled() else 0
 
-    with ThreadPoolExecutor(max_workers=7) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         fut_ats = pool.submit(_discover_ats, ats_budget, scope=scope)
         fut_boards = pool.submit(remoteboards.discover_remote_boards, boards_budget)
         fut_niche = pool.submit(nicheboards.discover_niche_boards, niche_budget)
         fut_ravens = pool.submit(ravensroles.discover_ravens_roles, ravens_budget)
+        fut_apify = (
+            pool.submit(apifyjobs.discover_apify_jobs, apify_budget)
+            if apify_budget
+            else None
+        )
         fut_free = pool.submit(freeapis.discover_free_apis, freeapi_budget)
         fut_usajobs = (
             pool.submit(_discover_usajobs, usajobs_budget) if usajobs_budget else None
@@ -112,13 +120,15 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
         )
 
     # Priority: verified ATS → curated remote → niche local boards →
-    # Raven's Roles (NeoGov/agency GIS+env) → free APIs (JSearch/Jooble/Muse/…)
-    # → Adzuna (NE municipal) → Firecrawl site: Indeed/LinkedIn/NeoGov →
+    # Raven's Roles → Apify Indeed/LinkedIn → free APIs → Adzuna →
+    # Firecrawl site: (skip Indeed/LinkedIn when Apify covers them) →
     # USAJOBS → open-web Firecrawl.
     add(fut_ats.result())
     add(fut_boards.result())
     add(fut_niche.result())
     add(fut_ravens.result())
+    if fut_apify is not None:
+        add(fut_apify.result())
     add(fut_free.result())
     if fut_adzuna is not None:
         add(fut_adzuna.result())
@@ -126,6 +136,8 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     # Site-scoped Indeed / LinkedIn / NeoGov ALWAYS get a reserved slice —
     # previously they only ran when ``len(candidates) < limit``, and ATS +
     # USAJOBS + Adzuna routinely filled the bucket first (0 Indeed hits).
+    # When Apify Indeed/LinkedIn is configured, skip those Firecrawl site:
+    # queries — Apify already covers them without burning Firecrawl credits.
     if config.FIRECRAWL_API_KEY and FirecrawlApp is not None:
         floor = config.FIRECRAWL_SITE_CANDIDATE_FLOOR
         reserve = config.FIRECRAWL_SITE_CANDIDATE_RESERVE
@@ -137,16 +149,25 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
                 seen_urls.add(c.source_url.rstrip("/").split("?")[0])
         site_remaining = min(reserve, max(0, limit - len(candidates)))
         if site_remaining > 0:
-            add(_discover_firecrawl(
-                config.SITE_SCOPED_QUERIES[: config.FIRECRAWL_MAX_SITE_QUERIES],
-                country="us",
-                remaining=site_remaining,
-            ))
+            site_queries = list(
+                config.SITE_SCOPED_QUERIES[: config.FIRECRAWL_MAX_SITE_QUERIES]
+            )
+            if apifyjobs.enabled():
+                site_queries = [
+                    q for q in site_queries
+                    if "site:indeed.com" not in q and "site:linkedin.com" not in q
+                ]
+            if site_queries:
+                add(_discover_firecrawl(
+                    site_queries,
+                    country="us",
+                    remaining=site_remaining,
+                ))
 
     if fut_usajobs is not None:
         add(fut_usajobs.result())
 
-    if not (config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY):
+    if not (config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY or apifyjobs.enabled()):
         extras = []
         if niche_budget:
             extras.append("niche")
@@ -156,7 +177,7 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
             extras.append("Adzuna")
         extra_note = f" + {' + '.join(extras)}" if extras else ""
         log.info(
-            "No USAJOBS/Firecrawl keys — ATS + remote boards%s only (%d candidates).",
+            "No USAJOBS/Firecrawl/Apify keys — ATS + remote boards%s only (%d candidates).",
             extra_note,
             len(candidates),
         )

@@ -20,11 +20,16 @@ name: Refresh jobs data
 #   JOOBLE_API_KEY     — Jooble free key
 #   FINDWORK_API_KEY   — Findwork free tier (500/mo)
 #   CAREERONESTOP_USER_ID + CAREERONESTOP_API_KEY — USDOL job bank
-#   FIRECRAWL_API_KEY  — open-web + site: Indeed/LinkedIn/NeoGov discovery
+#   FIRECRAWL_API_KEY  — open-web + site: NeoGov discovery
+#   APIFY_TOKEN        — Apify API token (Indeed / LinkedIn scrapers)
+#   APIFY_INDEED_TASK  — saved Apify Task id for Indeed (preferred)
+#   APIFY_LINKEDIN_TASK— saved Apify Task id for LinkedIn (preferred)
+#   APIFY_INDEED_ACTOR / APIFY_LINKEDIN_ACTOR — Actor ids if no Tasks
+#   APIFY_MODE         — optional: last (default) or run
 #   USAJOBS_API_KEY    — federal geospatial postings
 #   USAJOBS_EMAIL      — sent as the USAJOBS User-Agent header
 #   ANTHROPIC_API_KEY  — LLM scam classifier
-# The Muse always runs (no key). See docs/free-job-apis.md.
+# The Muse always runs (no key). See docs/free-job-apis.md / docs/apify.md.
 on:
   schedule:
     - cron: "0 7 * * *"
@@ -67,6 +72,9 @@ jobs:
           HAS_FINDWORK: ${{ secrets.FINDWORK_API_KEY != '' }}
           HAS_CAREERONESTOP_USER: ${{ secrets.CAREERONESTOP_USER_ID != '' || secrets.CAREERONESTOP_USERID != '' }}
           HAS_CAREERONESTOP_KEY: ${{ secrets.CAREERONESTOP_API_KEY != '' || secrets.CAREERONESTOP_TOKEN != '' }}
+          HAS_APIFY: ${{ secrets.APIFY_TOKEN != '' || secrets.APIFY_API_TOKEN != '' || secrets.APIFY_API_KEY != '' }}
+          HAS_APIFY_INDEED: ${{ secrets.APIFY_INDEED_TASK != '' || secrets.APIFY_INDEED_ACTOR != '' }}
+          HAS_APIFY_LINKEDIN: ${{ secrets.APIFY_LINKEDIN_TASK != '' || secrets.APIFY_LINKEDIN_ACTOR != '' }}
           # Resolved values for the pipeline (same precedence as Run pipeline).
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID || secrets.ADZUNA_APPID || vars.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY || secrets.ADZUNA_API_KEY || secrets.ADZUNA_KEY || vars.ADZUNA_APP_KEY || vars.ADZUNA_API_KEY }}
@@ -98,8 +106,16 @@ jobs:
               "HAS_FINDWORK",
               "HAS_CAREERONESTOP_USER",
               "HAS_CAREERONESTOP_KEY",
+              "HAS_APIFY",
+              "HAS_APIFY_INDEED",
+              "HAS_APIFY_LINKEDIN",
           ):
               print(f"  {name}: {flag(name)}")
+
+          if flag("HAS_APIFY") and not (flag("HAS_APIFY_INDEED") or flag("HAS_APIFY_LINKEDIN")):
+              print()
+              print("!!! APIFY_TOKEN is set but no Indeed/LinkedIn task or actor id.")
+              print("    Add APIFY_INDEED_TASK and/or APIFY_LINKEDIN_TASK.")
 
           if not flag("HAS_JSEARCH"):
               print()
@@ -141,6 +157,14 @@ jobs:
           CAREERONESTOP_USER_ID: ${{ secrets.CAREERONESTOP_USER_ID || secrets.CAREERONESTOP_USERID }}
           CAREERONESTOP_API_KEY: ${{ secrets.CAREERONESTOP_API_KEY || secrets.CAREERONESTOP_TOKEN }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN || secrets.APIFY_API_TOKEN || secrets.APIFY_API_KEY }}
+          APIFY_INDEED_TASK: ${{ secrets.APIFY_INDEED_TASK || secrets.APIFY_INDEED_TASK_ID }}
+          APIFY_LINKEDIN_TASK: ${{ secrets.APIFY_LINKEDIN_TASK || secrets.APIFY_LINKEDIN_TASK_ID }}
+          APIFY_INDEED_ACTOR: ${{ secrets.APIFY_INDEED_ACTOR || secrets.APIFY_INDEED_ACTOR_ID }}
+          APIFY_LINKEDIN_ACTOR: ${{ secrets.APIFY_LINKEDIN_ACTOR || secrets.APIFY_LINKEDIN_ACTOR_ID }}
+          APIFY_MODE: ${{ secrets.APIFY_MODE || vars.APIFY_MODE || 'last' }}
+          APIFY_MAX_ITEMS: ${{ secrets.APIFY_MAX_ITEMS || vars.APIFY_MAX_ITEMS || '120' }}
+          APIFY_ACTOR_INPUT_JSON: ${{ secrets.APIFY_ACTOR_INPUT_JSON }}
           USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
           USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

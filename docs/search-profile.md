@@ -52,8 +52,9 @@ Findwork / CareerOneStop / The Muse), Firecrawl `site:` searches
 free-plan caps), Conservation Job Board HTML parse, and USAJOBS keyword ×
 MA/Boston. Gmail alert ingestion is planned in `docs/gmail-job-feeds.md`.
 
-`REMOTE_ELSEWHERE_CAP` is 100 (was 25) so remote worldwide volume from these
-feeds is not discarded after discovery.
+`REMOTE_ELSEWHERE_CAP` is 250 so remote worldwide volume from these feeds is
+not discarded after discovery. `AI_SOFTWARE_CAP` is 30 so Jooble's Boston AI
+Engineer flood cannot bury GIS / planning in the exported map and queue.
 
 ## Titles that should always surface (Indeed preferred titles + sprint history)
 

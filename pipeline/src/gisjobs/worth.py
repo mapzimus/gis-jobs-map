@@ -37,7 +37,8 @@ CORE_CATEGORY = 8
 PLANNING_CATEGORY = 6
 EMERGENCY_CATEGORY = 7
 UTILITIES_CATEGORY = 6
-AI_SOFTWARE_CATEGORY = 7  # R4 — LLM / SaaS / full-stack (howe2math, TappyMaps)
+AI_SOFTWARE_CATEGORY = 7  # R4 — LLM / SaaS / full-stack WITH geospatial signal
+AI_SOFTWARE_SOFT = 2      # R4 without geo signal — keep, don't dominate GIS
 DATA_CATEGORY = 5
 SURVEYING = 4
 OTHER_CAT = -8
@@ -122,6 +123,14 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
         reasons.append(_r("trust_low", f"Low trust ({job.trust_score})", TRUST_LOW))
 
     # --- Role fit ------------------------------------------------------------
+    title_l = (job.title or "").lower()
+    title_geo = any(k in title_l for k in TITLE_KEYWORDS)
+    desc_l = (job.description or "")[:800].lower()
+    ai_geo = title_geo or any(
+        k in desc_l
+        for k in ("gis", "geospatial", "spatial ", "arcgis", "postgis", "mapping")
+    )
+
     if job.category in CORE_GIS_CATS:
         reasons.append(_r("core_gis", f"Core GIS category ({job.category.value})", CORE_CATEGORY))
     elif job.category == Category.PLANNING_ENV:
@@ -131,7 +140,18 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
     elif job.category == Category.UTILITIES:
         reasons.append(_r("utilities_lane", "Utilities / network GIS lane (active)", UTILITIES_CATEGORY))
     elif job.category == Category.AI_SOFTWARE:
-        reasons.append(_r("ai_saas_lane", "AI / LLM / SaaS / full-stack lane (R4)", AI_SOFTWARE_CATEGORY))
+        if ai_geo:
+            reasons.append(_r(
+                "ai_saas_lane",
+                "AI / LLM / SaaS / full-stack lane with geospatial signal (R4)",
+                AI_SOFTWARE_CATEGORY,
+            ))
+        else:
+            reasons.append(_r(
+                "ai_no_geo",
+                "AI / SaaS lane but no geospatial signal — soft keep",
+                AI_SOFTWARE_SOFT,
+            ))
     elif job.category == Category.DATA_ANALYTICS:
         reasons.append(_r("data_lane", "Data analytics lane (active, R3)", DATA_CATEGORY))
     elif job.category == Category.SURVEYING:
@@ -144,8 +164,6 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
             "municipal", "Municipal / public-sector employer (deepest lane)", MUNICIPAL
         ))
 
-    title_l = (job.title or "").lower()
-    title_geo = any(k in title_l for k in TITLE_KEYWORDS)
     if title_geo:
         reasons.append(_r("title_match", "Title matches GIS / geospatial keywords", TITLE_MATCH))
 
@@ -153,8 +171,9 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
         job.category in CORE_GIS_CATS
         or job.category in (
             Category.PLANNING_ENV, Category.EMERGENCY_MGMT,
-            Category.UTILITIES, Category.SURVEYING, Category.AI_SOFTWARE,
+            Category.UTILITIES, Category.SURVEYING,
         )
+        or (job.category == Category.AI_SOFTWARE and ai_geo)
         or title_geo
     )
     if job.category == Category.DATA_ANALYTICS and not lane_signal:

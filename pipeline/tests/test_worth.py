@@ -64,16 +64,36 @@ def test_vha_program_analyst_style_no_longer_hits_100():
 
 
 def test_ai_saas_lane_scores_as_real_lane():
+    """Geospatial AI / LLM keeps the full R4 bonus."""
     score, reasons = score_worth(_job(
-        title="LLM Engineer",
+        title="Geospatial LLM Engineer",
         employer="Acme AI",
         category=Category.AI_SOFTWARE,
         state="MA",
         remote=False,
+        description="Build LLM tooling on top of PostGIS and ArcGIS.",
     ))
     codes = {r.code for r in reasons}
     assert "ai_saas_lane" in codes
     assert score >= 70
+
+
+def test_pure_ai_engineer_does_not_outrank_gis():
+    """Jooble Boston 'AI Engineer' flood must not beat core GIS in the queue."""
+    score, reasons = score_worth(_job(
+        title="AI Engineer",
+        employer="Acme AI",
+        category=Category.AI_SOFTWARE,
+        state="MA",
+        remote=False,
+        description="Ship LLM features for a SaaS product. No maps.",
+        trustScore=70,
+    ))
+    codes = {r.code for r in reasons}
+    assert "ai_no_geo" in codes
+    assert score <= 72
+    gis_score, _ = score_worth(_job())
+    assert gis_score > score
 
 
 def test_ne_gis_untraceable_softer_than_generic():

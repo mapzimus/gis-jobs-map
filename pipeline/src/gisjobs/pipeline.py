@@ -190,7 +190,7 @@ def _looks_new_england(candidate) -> bool:
 
 
 def _prefer_local(jobs: list[Job]) -> list[Job]:
-    """Keep every New England job; cap how many remote-elsewhere can dominate."""
+    """Keep every New England job; cap remotes and AI/SaaS flood."""
     local: list[Job] = []
     remote: list[Job] = []
     for job in jobs:
@@ -199,7 +199,42 @@ def _prefer_local(jobs: list[Job]) -> list[Job]:
         else:
             remote.append(job)
     remote.sort(key=lambda j: j.worth_score, reverse=True)
-    return local + remote[: config.REMOTE_ELSEWHERE_CAP]
+    combined = local + remote[: config.REMOTE_ELSEWHERE_CAP]
+    return _cap_ai_software(combined)
+
+
+def _cap_ai_software(jobs: list[Job]) -> list[Job]:
+    """Limit R4 AI/SaaS volume so Jooble Boston AI Engineers don't bury GIS.
+
+    Prefer AI titles/descriptions with a geospatial signal, then worth score.
+    Non-AI jobs are untouched.
+    """
+    from .models import Category
+
+    ai = [j for j in jobs if j.category == Category.AI_SOFTWARE]
+    if len(ai) <= config.AI_SOFTWARE_CAP:
+        return jobs
+
+    def _ai_rank(job: Job) -> tuple[int, int]:
+        blob = f"{job.title or ''} {(job.description or '')[:400]}".lower()
+        geo = 1 if any(
+            k in blob
+            for k in (
+                "gis", "geospatial", "spatial", "arcgis", "postgis",
+                "mapping", "cartograph", "lidar",
+            )
+        ) else 0
+        return (geo, job.worth_score)
+
+    keep_ids = {j.id for j in sorted(ai, key=_ai_rank, reverse=True)[: config.AI_SOFTWARE_CAP]}
+    out = [j for j in jobs if j.category != Category.AI_SOFTWARE or j.id in keep_ids]
+    dropped = len(ai) - len(keep_ids)
+    if dropped:
+        print(
+            f"[balance]  capped AI/SaaS {len(ai)} -> {len(keep_ids)} "
+            f"(≤{config.AI_SOFTWARE_CAP}; prefer geo-flavored R4)"
+        )
+    return out
 
 def build_queue_cmd(
     *,

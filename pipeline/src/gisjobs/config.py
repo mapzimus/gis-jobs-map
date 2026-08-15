@@ -839,6 +839,11 @@ FIRECRAWL_SEARCH_PAUSE_S = 3.5
 # balance 230 under the old cap of 100).
 REMOTE_ELSEWHERE_CAP = 250
 
+# Cap how many AI / LLM / full-stack (R4) roles can crowd the exported corpus.
+# Jooble alone was returning ~90+ Boston "AI Engineer" hits that buried GIS.
+# Prefer titles with a geospatial signal; keep a slice of pure AI for the R4 lane.
+AI_SOFTWARE_CAP = 30
+
 # Output locations (the contract the web app reads). Relative to pipeline/.
 JOBS_JSON = "../web/public/data/jobs.json"
 META_JSON = "../web/public/data/meta.json"

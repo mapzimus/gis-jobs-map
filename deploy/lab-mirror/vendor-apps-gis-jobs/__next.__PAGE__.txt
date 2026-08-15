@@ -1,0 +1,10 @@
+1:"$Sreact.fragment"
+2:I[47257,["/gis-jobs/_next/static/chunks/158myu8e_yme3.js"],"ClientPageRoot"]
+3:I[31713,["/gis-jobs/_next/static/chunks/158myu8e_yme3.js","/gis-jobs/_next/static/chunks/08lmjez0icv0r.js"],"default"]
+6:I[97367,["/gis-jobs/_next/static/chunks/158myu8e_yme3.js"],"OutletBoundary"]
+7:"$Sreact.suspense"
+:HL["/gis-jobs/_next/static/chunks/2onuoye2b_g2z.css","style"]
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"Component":"$3","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@4","$@5"]}}],[["$","link","0",{"rel":"stylesheet","href":"/gis-jobs/_next/static/chunks/2onuoye2b_g2z.css","precedence":"next"}],["$","script","script-0",{"src":"/gis-jobs/_next/static/chunks/08lmjez0icv0r.js","async":true}]],["$","$L6",null,{"children":["$","$7",null,{"name":"Next.MetadataOutlet","children":"$@8"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"_gc1Mn7i2zueARO1ZvCSr"}
+4:{}
+5:"$0:rsc:props:children:0:props:serverProvidedParams:params"
+8:null

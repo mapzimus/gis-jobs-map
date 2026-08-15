@@ -1,0 +1,46 @@
+# Publish GIS Jobs Atlas → mapzimus/lab (phone-friendly)
+
+# Tap: Actions → Publish to mapzimus.com/gis-jobs → Run workflow
+#
+# Requires one secret (repo Settings → Secrets → Actions):
+#   LAB_REPO_TOKEN — fine-grained PAT with Contents + Pull requests
+#                    write on mapzimus/lab (or a classic PAT with `repo`)
+#
+# Opens PR: Host GIS Jobs Atlas at mapzimus.com/gis-jobs
+
+name: Publish to mapzimus.com/gis-jobs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Open lab PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require LAB_REPO_TOKEN
+        env:
+          LAB_REPO_TOKEN: ${{ secrets.LAB_REPO_TOKEN }}
+        run: |
+          if [ -z "$LAB_REPO_TOKEN" ]; then
+            echo "::error::Add Actions secret LAB_REPO_TOKEN (PAT with write access to mapzimus/lab), then re-run."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Apply mirror and open PR
+        env:
+          GH_TOKEN: ${{ secrets.LAB_REPO_TOKEN }}
+          LAB_REPO_TOKEN: ${{ secrets.LAB_REPO_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          bash deploy/lab-mirror/apply-to-lab.sh

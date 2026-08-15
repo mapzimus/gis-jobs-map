@@ -1,11 +1,20 @@
 #!/usr/bin/env bash
 # Apply the GIS Jobs Atlas mirror to mapzimus/lab and open a PR.
-# Run from anywhere (needs gh auth with write access to mapzimus/lab):
+# Needs write access to mapzimus/lab via gh auth, or:
+#   LAB_REPO_TOKEN / GH_TOKEN = PAT with Contents + Pull requests write
 #   bash deploy/lab-mirror/apply-to-lab.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 WORK="${TMPDIR:-/tmp}/mapzimus-lab-gis-jobs-$$"
 BRANCH="cursor/gis-jobs-on-mapzimus-922b"
+
+# Prefer an explicit lab token (Actions / Cursor secret) over ambient auth.
+if [[ -n "${LAB_REPO_TOKEN:-}" ]]; then
+  export GH_TOKEN="$LAB_REPO_TOKEN"
+fi
+if [[ -z "${GH_TOKEN:-}" && -z "${GITHUB_TOKEN:-}" ]]; then
+  echo "No GH_TOKEN / LAB_REPO_TOKEN — relying on existing gh auth."
+fi
 
 cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
@@ -14,6 +23,12 @@ echo "Cloning mapzimus/lab..."
 gh repo clone mapzimus/lab "$WORK" -- --depth 1
 cd "$WORK"
 git checkout -B "$BRANCH"
+
+# Ensure push uses the token (gh clone may have used a read-only remote).
+TOKEN="${LAB_REPO_TOKEN:-${GH_TOKEN:-${GITHUB_TOKEN:-}}}"
+if [[ -n "$TOKEN" ]]; then
+  git remote set-url origin "https://x-access-token:${TOKEN}@github.com/mapzimus/lab.git"
+fi
 
 echo "Installing vendor app..."
 rm -rf vendor/apps/gis-jobs

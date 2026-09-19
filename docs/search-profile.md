@@ -46,7 +46,7 @@ without keyed sources:
 
 Primary remedies (all complementary): **Adzuna** (indexes NeoGov/iCIMS/
 consultancy boards), free APIs in `docs/free-job-apis.md` (JSearch / Jooble /
-Findwork / CareerOneStop / The Muse), Firecrawl `site:` searches
+Findwork / CareerOneStop / The Muse), Google Programmable Search `site:` sweeps
 (Indeed/LinkedIn/NeoGov/GISjobs — large query lists in
 `config.SITE_SCOPED_QUERIES` / `SEARCH_QUERIES`, front-of-list first under
 free-plan caps), Conservation Job Board HTML parse, and USAJOBS keyword ×
@@ -106,12 +106,12 @@ they are **discovery hints**, not sources of truth (PLAN.md):
 | Surface | How we use it | Why not scrape the listing page |
 |---|---|---|
 | **Adzuna** | Official free search API → resolve to employer/ATS | Best NE municipal / consultancy coverage. Easiest Actions setup: put `app_id:app_key` in the existing `ADZUNA_APP_ID` secret (one value). |
-| Indeed | **Apify scraper** (preferred) or Firecrawl `site:` | Direct fetch returns **403**; no public search API |
-| LinkedIn | **Apify scraper** (preferred) or Firecrawl `site:` | JS / login wall; no public search API |
-| governmentjobs.com (NeoGov) | Firecrawl `site:governmentjobs.com GIS MA` | No public JSON API; hosts most MA town/city GIS roles |
-| **Raven's Roles** | Key-free `GET /api/jobs` → apply URLs + lat/lng | Curated GIS/env/NR NeoGov dump; no Firecrawl |
-| GISjobs.com / GJC / Earthworks | Firecrawl `site:` queries | Fragile HTML, no stable API |
-| Conservation Job Board | Key-free HTML parse of NE state + GIS pages | Works without Firecrawl |
+| Indeed | **Apify scraper** only | Direct fetch returns **403**; no public search API |
+| LinkedIn | **Apify scraper** only | JS / login wall; no public search API |
+| governmentjobs.com (NeoGov) | Google `site:governmentjobs.com GIS MA`, then the job page's JobPosting data | No public JSON API; hosts most MA town/city GIS roles |
+| **Raven's Roles** | Key-free `GET /api/jobs` → apply URLs + lat/lng | Curated GIS/env/NR NeoGov dump |
+| GISjobs.com / GJC / Earthworks | Google `site:` queries | Fragile HTML, no stable API |
+| Conservation Job Board | Key-free HTML parse of NE state + GIS pages | Plain HTTP |
 
 Every hit is still resolved toward a Greenhouse/Lever/Ashby/employer URL when
 one exists; aggregator-only rows keep a lower trust score.

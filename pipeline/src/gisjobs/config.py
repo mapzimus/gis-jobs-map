@@ -19,7 +19,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- Secrets ------------------------------------------------------------------
-FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY", "")
+# Google Programmable Search (free: 100 queries/day). Both halves required:
+# the API key and the search engine id (cx) of an engine set to search the
+# whole web. See gsearch.py for the two setup links.
+GOOGLE_CSE_KEY = os.getenv("GOOGLE_CSE_KEY", "").strip().strip('"').strip("'")
+GOOGLE_CSE_CX = os.getenv("GOOGLE_CSE_CX", "").strip().strip('"').strip("'")
 USAJOBS_API_KEY = os.getenv("USAJOBS_API_KEY", "")
 USAJOBS_EMAIL = os.getenv("USAJOBS_EMAIL", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -274,10 +278,9 @@ NEW_ENGLAND_CITIES: list[str] = [
 ]
 
 # Discovery queries: GIS + GIS-adjacent, biased toward New England and remote.
-# Ordered by value — Firecrawl only runs the first FIRECRAWL_MAX_QUERIES, so
-# Boston/NE adjacent lanes (data, planning, municipal) are interleaved UP FRONT
-# with core GIS. Putting them after remote EO queries meant the free-plan rate
-# limit killed the sweep before Max's deepest lanes ever ran.
+# Ordered by value — the search sweep only runs the first
+# GOOGLE_CSE_MAX_GENERAL_QUERIES, so Boston/NE adjacent lanes (data, planning,
+# municipal) are interleaved UP FRONT with core GIS.
 #
 # Taxonomy mirrors docs/search-profile.md (GEO CAREERS + Max's Indeed titles).
 # Keep this list LARGE — unused tails are free; the budget just takes the front.
@@ -394,7 +397,7 @@ SEARCH_QUERIES: list[str] = [
     "Mapbox Engineer remote",
 ]
 
-# International remote — Firecrawl searches without a US country bias.
+# International remote — open-web searches without a US country bias.
 REMOTE_INTL_QUERIES: list[str] = [
     "remote GIS Analyst",
     "remote Geospatial Engineer",
@@ -532,6 +535,7 @@ ATS_PATTERNS: dict[str, str] = {
     "icims.com": "icims",
     "smartrecruiters.com": "smartrecruiters",
     "bamboohr.com": "bamboo",
+    "jobs.jobvite.com": "jobvite",
 }
 
 ATS_API_TEMPLATES: dict[str, str] = {
@@ -541,17 +545,34 @@ ATS_API_TEMPLATES: dict[str, str] = {
 }
 
 # --- ATS BOARD REGISTRY (key-free discovery) ---------------------------------
-# Geospatial employers whose public job boards we enumerate directly. These are
-# unauthenticated JSON APIs, so this is the ONE discovery surface that works
-# with no secrets configured — a bare checkout and CI both get real jobs.
+# Employers whose own job boards we enumerate directly. Every row from a
+# board is a verified employer source by construction, and none of it needs
+# a key — a bare checkout and CI both get real jobs.
 #
-# Every slug below was verified live against its vendor API. A dead slug is
-# harmless (fetch_board logs and returns nothing), but keep the list honest:
-# only add employers that actually post geospatial roles, since each entry
-# costs one HTTP round trip per refresh.
+# Every slug below was verified live. A dead slug is harmless (fetch_board
+# logs and returns nothing), but keep the list honest: each entry costs HTTP
+# round trips per refresh.
+#
+# Slug shapes per vendor:
+#   greenhouse / lever / ashby / bamboo  board id           ("esri")
+#   workday                              tenant:wdhost:site ("draper:wd5:Draper_Careers")
+#   icims                                tenant host prefix ("careers-geosyntec")
+#   jibe                                 careers host       ("careers.trccompanies.com")
+#   jobvite                              company id         ("camsyscareers")
+#   html                                 key into HTML_BOARDS below
 #
 # (vendor, board slug, employer display name)
 ATS_BOARDS: list[tuple[str, str, str]] = [
+    # --- New England employers from the real search (docs/search-profile.md)
+    ("icims", "careers-geosyntec", "Geosyntec Consultants"),
+    ("jibe", "careers.trccompanies.com", "TRC Companies"),
+    ("jibe", "careers.bowman.com", "Bowman Consulting"),
+    ("jobvite", "camsyscareers", "Cambridge Systematics"),
+    ("workday", "draper:wd5:Draper_Careers", "Draper"),
+    ("lever", "woodardcurran", "Woodard & Curran"),
+    ("bamboo", "chloris", "Chloris Geospatial"),
+    ("html", "worcester", "City of Worcester"),
+    ("html", "landtech", "LandTech Consultants"),
     # --- Core GIS / mapping ---------------------------------------------
     ("greenhouse", "esri", "Esri"),
     ("ashby", "mapbox", "Mapbox"),
@@ -585,9 +606,27 @@ ATS_BOARDS: list[tuple[str, str, str]] = [
     ("ashby", "civilgrid", "CivilGrid"),
     # New England: BSC Group (warm referral — remote sensing) via BambooHR.
     ("bamboo", "bsccompanies", "BSC Group"),
-    # Workday tenants use slug format "tenant:wdhost:site".
-    ("workday", "mitre:wd5:MITRE", "MITRE"),
+    # MITRE moved its careers site to Phenom (careers.mitre.org); the old
+    # Workday tenant "mitre:wd5:MITRE" answers with zero postings. No
+    # key-free list API yet — reach it through the site: search sweep.
 ]
+
+# Plain HTML careers pages ("html" vendor). ``link_pattern`` is a regex
+# whose one group is the job link (relative or absolute); the anchor text is
+# the title. Verified live 2026-09-19.
+HTML_BOARDS: dict[str, dict[str, str]] = {
+    "worcester": {
+        "list_url": "https://www.worcesterma.gov/human-resources/employment-opportunities",
+        "link_pattern": r"/human-resources/employment-opportunities/[a-z0-9-]+/\d+",
+        "location": "Worcester, MA",
+    },
+    "landtech": {
+        "list_url": "https://www.landtechinc.com/careers/",
+        "link_pattern": r"(?:https://www\.landtechinc\.com)?/careers/[a-z0-9-]+/?",
+        "title": "slug",  # cards keep the title outside the link
+        "location": "Westford, MA",
+    },
+}
 
 # --- Remote job board feeds (key-free) ----------------------------------------
 # gate: "relevant" = feed already query-filtered, apply the broad lane gate;
@@ -673,12 +712,13 @@ GIS_BOARD_HOSTS: set[str] = {
     "ravensroles.com", "www.ravensroles.com",
 }
 
-# Indeed / LinkedIn / NeoGov / classic GIS boards — discovered via Firecrawl
-# ``site:`` search (NOT scraped as listing pages). Direct Indeed fetches 403;
-# LinkedIn is JS-walled; governmentjobs.com (NeoGov) has no public JSON API.
-# These queries burn Firecrawl credits, so they run in their OWN reserved budget
-# BEFORE the generic SEARCH_QUERIES sweep (Boston municipal lives here).
-# Ordered by value; FIRECRAWL_MAX_SITE_QUERIES takes from the front.
+# NeoGov / classic GIS boards — discovered via ``site:`` web search (NOT
+# scraped as listing pages: governmentjobs.com has no public JSON API, but
+# its job pages carry JobPosting data the extractor reads). The Indeed and
+# LinkedIn entries are kept for reference only; discover.py skips them,
+# because a hit there is an untraceable aggregator URL. Site queries run in
+# their OWN reserved budget BEFORE the generic SEARCH_QUERIES sweep.
+# Ordered by value; GOOGLE_CSE_MAX_SITE_QUERIES takes from the front.
 SITE_SCOPED_QUERIES: list[str] = [
     # --- Indeed: core GIS + municipal (highest yield for NE towns) ----------
     "site:indeed.com GIS Analyst Boston Massachusetts",
@@ -744,7 +784,7 @@ SITE_SCOPED_QUERIES: list[str] = [
     "site:linkedin.com/jobs Data Analyst GIS Boston",
     "site:linkedin.com/jobs Remote Sensing Massachusetts",
     "site:linkedin.com/jobs Cartographer Massachusetts",
-    # LinkedIn intl / worldwide remote (needs FIRECRAWL_API_KEY).
+    # LinkedIn intl / worldwide remote (skipped by discover.py; see above).
     "site:linkedin.com/jobs GIS remote",
     "site:linkedin.com/jobs Geospatial Analyst remote",
     "site:linkedin.com/jobs GIS Developer remote",
@@ -786,7 +826,7 @@ SITE_SCOPED_QUERIES: list[str] = [
 # https://www.ravensroles.com/api/jobs — NeoGov + agency listings with lat/lng.
 RAVENS_ROLES_API_URL = "https://www.ravensroles.com/api/jobs"
 
-# Key-free HTML niche boards (parsed in nicheboards.py — no Firecrawl).
+# Key-free HTML niche boards (parsed in nicheboards.py).
 NICHE_BOARD_PAGES: list[dict] = [
     {"provider": "conservation",
      "url": "https://www.conservationjobboard.com/massachusetts"},
@@ -817,20 +857,19 @@ QUEUE_CAP = 50
 MIN_TRUST_FOR_QUEUE = 45
 MIN_WORTH_FOR_QUEUE = 40
 
-# --- Firecrawl budgets --------------------------------------------------------
-# The free plan allows ~20 requests/min and a small monthly credit pool; a
-# refresh must never assume more. Queries are taken from the FRONT of the
-# query lists, so keep them ordered by value. Caps are below list length on
-# purpose — tails wait for a later refresh or a higher cap.
-FIRECRAWL_MAX_QUERIES = 24
-FIRECRAWL_MAX_INTL_QUERIES = 6
-FIRECRAWL_MAX_SITE_QUERIES = 28  # Indeed/LinkedIn/NeoGov/GIS-board site: searches
-FIRECRAWL_MAX_EXTRACTS = 40
+# --- Google search budget -----------------------------------------------------
+# The Programmable Search JSON API is free for 100 queries a day and one
+# refresh is one day's spend. Queries are taken from the FRONT of the query
+# lists, so keep them ordered by value. The caps below sum to under 100 with
+# a little slack for retries.
+GOOGLE_CSE_MAX_QUERIES = 95          # hard daily ceiling across everything
+GOOGLE_CSE_MAX_SITE_QUERIES = 24     # NeoGov / GIS-board site: searches
+GOOGLE_CSE_MAX_GENERAL_QUERIES = 20  # open-web New England + remote keywords
+GOOGLE_CSE_MAX_INTL_QUERIES = 6
+GOOGLE_CSE_MAX_MATCHES = 30          # direct-source lookups for aggregator rows
 # Dedicated candidate slots for site: sweeps so ATS/USAJOBS cannot starve them.
-FIRECRAWL_SITE_CANDIDATE_RESERVE = 100
-FIRECRAWL_SITE_CANDIDATE_FLOOR = 50
-# Free-plan rate-limit spacing between Firecrawl search calls (seconds).
-FIRECRAWL_SEARCH_PAUSE_S = 3.5
+GOOGLE_CSE_SITE_CANDIDATE_RESERVE = 100
+GOOGLE_CSE_SITE_CANDIDATE_FLOOR = 50
 
 # After scope, keep every New England on-site/hybrid job, but cap how many
 # remote-elsewhere postings can crowd the corpus. Raised 25 → 100 → 250:

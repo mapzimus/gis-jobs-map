@@ -1,25 +1,11 @@
 import { asset } from "./basePath";
 import type { ApplyStatus, Job, Meta, QueueSummary } from "./types";
 
-/**
- * Prefer the live pipeline export on GitHub so mapzimus.com/gis-jobs stays
- * fresh after Actions refresh without re-vendoring the whole app into lab.
- * Fall back to the snapshot baked into this deploy (public/data).
- */
-const LIVE_DATA_ORIGIN = (
-  process.env.NEXT_PUBLIC_DATA_ORIGIN ??
-  "https://raw.githubusercontent.com/mapzimus/gis-jobs-map/main/web/public/data"
-).replace(/\/$/, "");
-
+// The data files ship inside each deploy. (An earlier build tried to fetch
+// them live from raw.githubusercontent.com first, but the repo is private,
+// so that request could only ever 404 and fall through to this path.)
 async function fetchDataFile(name: string): Promise<Response> {
-  const liveUrl = `${LIVE_DATA_ORIGIN}/${name}`;
-  try {
-    const live = await fetch(liveUrl, { cache: "no-store" });
-    if (live.ok) return live;
-  } catch {
-    // offline / CORS / network — use the vendored snapshot
-  }
-  return fetch(asset(`/data/${name}`));
+  return fetch(asset(`/data/${name}`), { cache: "no-store" });
 }
 
 // The pipeline writes these files — they ARE the interface (PLAN.md).

@@ -1,10 +1,12 @@
 """Extract structured fields from a canonical posting.
 
 Strategy (PLAN.md -> "Canonical-source strategy", steps 2-3):
-  1. Greenhouse / Lever / Ashby: clean public JSON APIs — preferred path.
-  2. USAJOBS: /api/search with PositionID filter.
-  3. Workday / iCIMS / SmartRecruiters / employer sites: Firecrawl
-     ``extract`` (JSON-schema mode) — fallback when no public API exists.
+  1. Greenhouse / Lever / Ashby / BambooHR / Workday / Jibe: public JSON.
+  2. USAJOBS: the descriptor captured at discovery.
+  3. Everything else with a real URL — iCIMS, Jobvite, SmartRecruiters,
+     NeoGov, traced employer pages, city HR pages: the schema.org
+     ``JobPosting`` block on the page itself (:mod:`jsonld`). No key, no
+     browser, no metered service.
 
 Returns a PARTIAL Job (geocode/score fields are filled downstream by
 pipeline._enrich).  Returns ``None`` on unrecoverable failure so the
@@ -21,16 +23,11 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import adzuna, atsboards, config, freeapis
+from . import adzuna, atsboards, directsource, freeapis, jsonld
 from .models import Candidate, Job, SourceType
 from .remoteboards import normalize_employment_type
 
 log = logging.getLogger(__name__)
-
-try:
-    from firecrawl import FirecrawlApp
-except ImportError:  # pragma: no cover
-    FirecrawlApp = None  # type: ignore[assignment,misc]
 
 _USAJOBS_ENDPOINT = "https://data.usajobs.gov/api/search"
 _FIRST_SEEN = datetime.now(timezone.utc).isoformat()
@@ -65,8 +62,6 @@ def extract(candidate: Candidate) -> Job | None:
     try:
         if vendor == "remoteboard":
             return _extract_remoteboard(candidate)
-        if candidate.source_type == SourceType.GOV:
-            return _extract_usajobs_detail(candidate)
         if vendor == "greenhouse":
             return _extract_via_greenhouse_api(candidate)
         if vendor == "lever":
@@ -77,8 +72,20 @@ def extract(candidate: Candidate) -> Job | None:
             return _extract_via_bamboo(candidate)
         if vendor == "workday" and candidate.ats_slug:
             return _extract_via_workday(candidate)
-        # iCIMS, SmartRecruiters, employer sites → Firecrawl fallback
-        return _extract_via_firecrawl(candidate)
+        if vendor == "jibe" and candidate.ats_slug:
+            return _extract_via_jibe(candidate)
+        if vendor == "jobvite":
+            return _extract_via_jobvite(candidate)
+        if vendor == "icims":
+            return _extract_via_icims(candidate)
+        if vendor == "html" and candidate.ats_slug:
+            return _extract_via_html_board(candidate)
+        # Federal rows carry their descriptor; registry vendors were handled
+        # above, so a .gov host here really is USAJOBS.
+        if candidate.source_type == SourceType.GOV and candidate.payload:
+            return _extract_usajobs_detail(candidate)
+        # SmartRecruiters, NeoGov, traced employer pages: read the page.
+        return _extract_via_page(candidate)
     except httpx.HTTPError as exc:
         log.warning("HTTP error extracting %s: %s", candidate.canonical_url, exc)
         return None
@@ -336,67 +343,131 @@ def _extract_usajobs_detail(candidate: Candidate) -> Job | None:
 
 
 # ---------------------------------------------------------------------------
-# Firecrawl extract fallback (Workday, iCIMS, SmartRecruiters, employer sites)
+# Structured data on the page itself (the free path for everything else)
 # ---------------------------------------------------------------------------
 
-_EXTRACT_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "title": {"type": "string"},
-        "employer": {"type": "string"},
-        "location": {"type": "string"},
-        "salary_min": {"type": "number"},
-        "salary_max": {"type": "number"},
-        "description": {"type": "string"},
-        "posted_date": {"type": "string"},
-        "remote": {"type": "boolean"},
-    },
-}
-
-
-def _extract_via_firecrawl(candidate: Candidate) -> Job | None:
-    if not config.FIRECRAWL_API_KEY or FirecrawlApp is None:
-        log.warning("No Firecrawl key — skipping %s", candidate.canonical_url)
+def _job_from_posting(
+    candidate: Candidate,
+    posting: dict,
+    *,
+    employer: str | None = None,
+    vendor: str | None = None,
+    location_fallback: str | None = None,
+) -> Job | None:
+    """Build a Job from a normalized :mod:`jsonld` posting dict."""
+    title = posting.get("title") or candidate.raw_title or ""
+    if not title:
         return None
-    fc = FirecrawlApp(api_key=config.FIRECRAWL_API_KEY)
-    try:
-        # firecrawl-py v4: kwargs directly, no params dict.
-        result = fc.extract(
-            urls=[candidate.canonical_url],
-            prompt="Extract the job title, employer, location, salary range, and description.",
-            schema=_EXTRACT_SCHEMA,
-        )
-        data = getattr(result, "data", None) or (result if isinstance(result, dict) else {})
-        if not isinstance(data, dict):
-            data = {}
-    except Exception as exc:  # noqa: BLE001
-        log.warning("Firecrawl extract %s failed: %s", candidate.canonical_url, exc)
-        return None
-
-    if not data.get("title"):
-        return None
-
-    location_text = data.get("location") or ""
+    location_text = posting.get("location") or location_fallback or ""
     city, state, country, location_remote = _parse_location(location_text)
+    remote = bool(posting.get("remote")) or location_remote
+    if remote and not location_text:
+        location_text = "Remote"
     return Job(
         id="pending",
-        title=data.get("title", ""),
-        employer=data.get("employer") or _employer_from_url(candidate.canonical_url or ""),
+        title=title,
+        employer=(
+            employer
+            or posting.get("employer")
+            or _employer_from_url(candidate.canonical_url or candidate.source_url)
+        ),
         sourceUrl=candidate.source_url,
         canonicalUrl=candidate.canonical_url,
         sourceType=candidate.source_type,
-        atsVendor=candidate.ats_vendor,
+        atsVendor=vendor if vendor is not None else candidate.ats_vendor,
         city=city,
         state=state,
         country=country,
         locationLabel=location_text or None,
-        remote=bool(data.get("remote")) or location_remote,
-        salaryMin=_safe_int(data.get("salary_min")),
-        salaryMax=_safe_int(data.get("salary_max")),
-        description=data.get("description") or "",
-        postedDate=_iso_date(data.get("posted_date")),
+        remote=remote,
+        employmentType=normalize_employment_type(posting.get("employment_type")),
+        salaryMin=_safe_int(posting.get("salary_min")),
+        salaryMax=_safe_int(posting.get("salary_max")),
+        description=posting.get("description") or "",
+        postedDate=_iso_date(posting.get("posted")),
         firstSeen=_FIRST_SEEN,
         trustScore=0,
+    )
+
+
+def _extract_via_page(candidate: Candidate) -> Job | None:
+    """Any real posting URL: the JobPosting block Google indexes it by."""
+    posting = jsonld.fetch_jobposting(candidate.canonical_url or candidate.source_url)
+    if posting is None:
+        log.info("No JobPosting data on %s", candidate.canonical_url)
+        return None
+    return _job_from_posting(candidate, posting)
+
+
+def _extract_via_icims(candidate: Candidate) -> Job | None:
+    """iCIMS job pages carry JobPosting data only in their iframe rendering."""
+    url = candidate.canonical_url or candidate.source_url
+    iframe_url = url + ("&" if "?" in url else "?") + "in_iframe=1"
+    posting = jsonld.fetch_jobposting(iframe_url)
+    if posting is None:
+        return None
+    posting["url"] = url
+    employer = atsboards.board_employer("icims", candidate.ats_slug) if candidate.ats_slug else None
+    record = (
+        atsboards.posting_record("icims", candidate.ats_slug, candidate.ats_posting_id or "")
+        if candidate.ats_slug else None
+    )
+    return _job_from_posting(
+        candidate, posting, employer=employer, vendor="icims",
+        location_fallback=(record or {}).get("location"),
+    )
+
+
+def _extract_via_jibe(candidate: Candidate) -> Job | None:
+    """Jibe records already hold the full description — no second fetch."""
+    record = atsboards.posting_record("jibe", candidate.ats_slug or "", candidate.ats_posting_id or "")
+    if record is None:
+        return None
+    posting = {
+        "title": record.get("title"),
+        "employer": atsboards.board_employer("jibe", candidate.ats_slug or ""),
+        "description": _strip_html(record.get("description") or ""),
+        "location": record.get("location"),
+        "remote": bool(record.get("remote")),
+        "posted": record.get("posted"),
+        "employment_type": record.get("employment_type"),
+        "salary_min": None,
+        "salary_max": None,
+    }
+    return _job_from_posting(candidate, posting, vendor="jibe")
+
+
+def _extract_via_jobvite(candidate: Candidate) -> Job | None:
+    posting = jsonld.fetch_jobposting(candidate.canonical_url or candidate.source_url)
+    if posting is None:
+        return None
+    employer = atsboards.board_employer("jobvite", candidate.ats_slug) if candidate.ats_slug else None
+    record = (
+        atsboards.posting_record("jobvite", candidate.ats_slug, candidate.ats_posting_id or "")
+        if candidate.ats_slug else None
+    )
+    return _job_from_posting(
+        candidate, posting, employer=employer, vendor="jobvite",
+        location_fallback=(record or {}).get("location"),
+    )
+
+
+def _extract_via_html_board(candidate: Candidate) -> Job | None:
+    """City HR / WordPress careers pages: JobPosting block if present, else
+    the page text. The list already gave us the title, so trust that."""
+    record = atsboards.posting_record("html", candidate.ats_slug or "", candidate.ats_posting_id or "")
+    posting = jsonld.fetch_jobposting(
+        candidate.canonical_url or candidate.source_url, fallback=True
+    )
+    if posting is None:
+        return None
+    if record and record.get("title") and not record.get("title_from_slug"):
+        posting["title"] = record["title"]
+    return _job_from_posting(
+        candidate, posting,
+        employer=atsboards.board_employer("html", candidate.ats_slug or ""),
+        vendor="html",
+        location_fallback=(record or {}).get("location"),
     )
 
 
@@ -528,6 +599,24 @@ def _extract_freeapi(candidate: Candidate) -> Job | None:
 
     lat = _safe_float(rec.get("lat"))
     lng = _safe_float(rec.get("lng"))
+    description = _strip_html(str(rec.get("description") or ""))
+    posted = rec.get("posted") if isinstance(rec.get("posted"), str) else None
+
+    # Traced to the employer's own page (directsource): the aggregator only
+    # had a snippet, the page has the whole posting.
+    direct = candidate.canonical_url
+    if direct and not directsource._is_aggregator_host(direct):
+        posting = jsonld.fetch_jobposting(direct)
+        if posting:
+            description = posting.get("description") or description
+            location_text = location_text or posting.get("location") or ""
+            if location_text and city is None and state is None:
+                city, state, country, remote_parsed = _parse_location(location_text)
+                remote = remote or remote_parsed or bool(posting.get("remote"))
+            if sal_min is None and sal_max is None:
+                sal_min = _safe_int(posting.get("salary_min"))
+                sal_max = _safe_int(posting.get("salary_max"))
+            posted = posted or posting.get("posted")
 
     return Job(
         id="pending",
@@ -547,8 +636,8 @@ def _extract_freeapi(candidate: Candidate) -> Job | None:
         salaryMax=sal_max,
         lat=lat,
         lng=lng,
-        description=_strip_html(str(rec.get("description") or "")),
-        postedDate=_iso_date(rec.get("posted") if isinstance(rec.get("posted"), str) else None),
+        description=description,
+        postedDate=_iso_date(posted),
         firstSeen=_FIRST_SEEN,
         trustScore=0,
     )

@@ -1,5 +1,24 @@
 # Handover — continuing GIS Jobs Atlas locally
 
+> **Update 2026-09-19 — direct sources or nothing.** Firecrawl is gone. Every
+> row now comes from an employer's own board, a .gov page, or a page whose
+> schema.org `JobPosting` block was read directly (`jsonld.py`). Aggregator
+> apply links (Jooble & co.) are never canonical any more: such rows show as
+> unverified and mostly fall below the queue floor until a direct source is
+> found — expect the queue to shrink to real postings on the first refresh
+> after this lands, then grow as the registry fills. New in the registry, all
+> verified live: Geosyntec (iCIMS), TRC Companies and Bowman (Jibe JSON),
+> Cambridge Systematics (Jobvite), Draper (Workday), Woodard & Curran (Lever),
+> Chloris Geospatial (BambooHR), City of Worcester and LandTech (HTML lists).
+> MITRE's Workday tenant was dead and was removed (their site is Phenom now).
+> Free keys worth setting: `USAJOBS_API_KEY` + `USAJOBS_EMAIL`, and
+> `GOOGLE_CSE_KEY` + `GOOGLE_CSE_CX` for the NeoGov/GIS-board `site:` sweep
+> and for tracing Jooble rows to the employer's page (`directsource.py`).
+> Still search-only (no key-free list API): MIT Lincoln Lab, ORNL,
+> Westinghouse (SuccessFactors), Tetra Tech (Taleo), Finley and GES (ADP),
+> MAPC (NeoGov). Bot-blocked from a sandbox, untested from Actions: National
+> Grid, Wood, CRCOG, Sanborn. The rest of this file predates that change.
+
 Written at the end of the cloud session that shipped PRs #3–#6. Everything
 below was verified, not assumed; where something is unverified it says so.
 
@@ -112,7 +131,7 @@ npm run dev                          # http://localhost:3000, no basePath needed
 Optional keys widen discovery past the board registry. `.env` is gitignored:
 
 ```bash
-cd pipeline && cp .env.example .env   # FIRECRAWL_API_KEY, USAJOBS_API_KEY, USAJOBS_EMAIL
+cd pipeline && cp .env.example .env   # USAJOBS_API_KEY, GOOGLE_CSE_KEY, GOOGLE_CSE_CX
 ```
 
 For CI, the same values go in **repo Settings → Secrets and variables →
@@ -145,8 +164,8 @@ iCIMS, or NeoGov**, none of which have an equivalent public board API — so the
 are invisible to the current discovery. This is the real ceiling on New England
 coverage. Options, roughly in order of effort: per-tenant Workday JSON
 endpoints (`/wday/cxs/{tenant}/{site}/jobs`, POST, undocumented but stable);
-NeoGov for municipal/state roles; Firecrawl `extract` as the general fallback
-(metered — cap `--limit`).
+NeoGov for municipal/state roles; the page's own JobPosting block (`jsonld.py`)
+is the general extraction fallback (free).
 
 ### 3. Widen the ATS registry
 Adding an employer is cheap. Verify the slug is live, then append to
@@ -188,7 +207,7 @@ See the warning at the top.
 >
 > The current corpus is 9 jobs, all remote, none in New England. My goal is to
 > surface real **on-site New England** roles. Start with item 1 in the handover's
-> next-steps list (wire up the USAJOBS + Firecrawl keys and re-run discovery),
+> next-steps list (wire up the USAJOBS + Google search keys and re-run discovery),
 > then report what the funnel looks like before moving on.
 >
 > Notes: `.env` and `pipeline/data/` are gitignored — never commit keys. Match

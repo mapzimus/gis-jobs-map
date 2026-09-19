@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 USER_AGENT = "gis-jobs-atlas/0.1 (+https://github.com/mapzimus/gis-jobs-map)"
 _TIMEOUT = 45.0
 
-# Vendors whose discovery payload is enough to build a Job (no Firecrawl).
+# Vendors whose discovery payload is enough to build a Job (no second fetch).
 # ``ravensroles`` lives in ravensroles.py but shares the same payload contract.
 INLINE_VENDORS = frozenset(
     {
@@ -164,6 +164,7 @@ def _candidate(
     posted: str | None = None,
     remote: bool = False,
     employment_type: str | None = None,
+    via: str | None = None,
 ) -> Candidate | None:
     desc = (description or "")[:4000]
     if not _gate(title, desc):
@@ -180,6 +181,9 @@ def _candidate(
         "remote": remote or _is_remote_text(location, title, desc),
         "employment_type": employment_type,
         "vendor": vendor,
+        # Which board the aggregator itself found the posting on (Jooble's
+        # ``source``), so an unresolved row can at least say "via Indeed".
+        "via": via,
     }
     return Candidate(
         source_url=url,
@@ -378,6 +382,7 @@ def _discover_jooble() -> list[Candidate]:
                         posted=_clean(row.get("updated")),
                         remote=remote or location.lower() == "remote",
                         employment_type=_clean(row.get("type")),
+                        via=_clean(row.get("source")),
                     )
                     if cand:
                         seen.add(url)

@@ -9,8 +9,8 @@ using your own tool in the hunt is the product story.
 
 ## What it does
 
-1. **Discover** GIS + adjacent roles from public ATS boards (**no API key**),
-   plus USAJOBS and Firecrawl web search when keys are configured
+1. **Discover** GIS + adjacent roles from employers' own job boards (**no API
+   key**), plus USAJOBS and a Google site: sweep when keys are configured
 2. **Resolve** each hit to a canonical Greenhouse / Lever / Ashby / Workday / USAJOBS URL
 3. **Filter** to New England on-site/hybrid **or** remote anywhere (including international)
 4. **Score** trust (is it real?) and worth (should I apply this week?)
@@ -18,11 +18,19 @@ using your own tool in the hunt is the product story.
 
 ## Discovery without API keys
 
-Greenhouse, Lever and Ashby publish every posting on a company's board as
-**unauthenticated JSON**. The pipeline enumerates a curated registry of
-geospatial employers' boards (`config.ATS_BOARDS`), so `gisjobs refresh`
+Greenhouse, Lever, Ashby, BambooHR, Workday and Jibe publish every posting
+on a company's board as **unauthenticated JSON**; iCIMS and Jobvite render
+theirs server-side; a city HR page is one HTML list. The pipeline enumerates
+a registry of employers' boards (`config.ATS_BOARDS`, New England
+consultancies and agencies from the real search first), so `gisjobs refresh`
 returns real, canonical jobs on a fresh clone with nothing configured — and
 the daily GitHub Actions refresh needs no secrets.
+
+Aggregator hits (Jooble, The Muse, ...) are leads, not sources: their apply
+link is never treated as canonical. A row counts as verified only when it
+lands on the employer's own site, an ATS, or a .gov page — and posting text
+is read from the page's schema.org `JobPosting` block, the same data Google
+for Jobs indexes, so no metered scraping service is involved.
 
 This inverts the usual flow: instead of searching the open web and tracing
 hits *back* to a canonical source, it starts **at** the source, so every job
@@ -57,7 +65,8 @@ https://developer.adzuna.com/). Two separate secrets still work if you prefer.
 After saving, re-run **Refresh jobs data** and confirm the check step shows
 both halves resolved.
 
-Set `FIRECRAWL_API_KEY` / `USAJOBS_API_KEY` to widen past the registry. To add
+Set `USAJOBS_API_KEY` and `GOOGLE_CSE_KEY` + `GOOGLE_CSE_CX` (both free) to
+widen past the registry. To add
 an employer, verify the slug is live and append it to `ATS_BOARDS`:
 
 ```bash
@@ -73,7 +82,7 @@ uv sync
 uv run gisjobs refresh --limit 200
 
 # Optional: widen discovery beyond the ATS board registry
-cp .env.example .env   # FIRECRAWL_API_KEY, USAJOBS_API_KEY, USAJOBS_EMAIL
+cp .env.example .env   # USAJOBS_API_KEY, GOOGLE_CSE_KEY, GOOGLE_CSE_CX, ...
 uv run gisjobs refresh --limit 200
 uv run gisjobs sprint --days 7 --per-day 5
 uv run gisjobs status

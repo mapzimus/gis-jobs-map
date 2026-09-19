@@ -38,7 +38,7 @@ the old remote cap of 100 discarded leftovers.
 
 LinkedIn / Indeed have **no free official API**. Preferred path: your Apify
 scrapers — see [apify.md](./apify.md) (`APIFY_TOKEN` + task ids). Fallbacks:
-Firecrawl `site:` (needs credits) or JSearch / Google Jobs.
+the Google Programmable Search `site:` sweep (free, 100/day) or JSearch.
 
 ## Key-free niche boards (not secret-gated)
 
@@ -51,8 +51,8 @@ Firecrawl `site:` (needs credits) or JSearch / Google Jobs.
 
 | Source | Reason |
 |---|---|
-| Indeed / LinkedIn official APIs | Partner-only / paid; we use Firecrawl `site:` + JSearch |
-| Google Custom Search JSON | Paid after free quota; JSearch covers Jobs better |
+| Indeed / LinkedIn official APIs | Partner-only / paid; Apify scrapers + JSearch instead |
+| Firecrawl | Dropped 2026-09: metered, and the free path (ATS boards + page JobPosting data + Google Programmable Search) covers the same ground |
 | ZipRecruiter / Glassdoor | No worthwhile free public API |
 
 ## Gmail job-alert emails

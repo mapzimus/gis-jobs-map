@@ -19,7 +19,7 @@ usual ATS detection takes over from there — an Adzuna hit that lands on a
 Greenhouse board is indistinguishable from one discovered on that board.
 
 Needs a free key: https://developer.adzuna.com/ (app_id + app_key). Without
-one this module is skipped, exactly like Firecrawl and USAJOBS.
+one this module is skipped, exactly like USAJOBS.
 """
 
 from __future__ import annotations

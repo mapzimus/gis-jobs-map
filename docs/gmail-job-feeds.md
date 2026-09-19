@@ -27,8 +27,7 @@ Not wired into the refresh pipeline yet. Needs OAuth against Max’s Gmail
 
 - Forward high-value alerts into a dedicated label and paste URLs into the
   apply queue manually, or
-- Prefer Firecrawl `site:indeed.com` / `site:linkedin.com/jobs` queries
-  (already in `config.SITE_SCOPED_QUERIES`) once `FIRECRAWL_API_KEY` is set.
+- Prefer the Apify Indeed / LinkedIn scrapers (`docs/apify.md`).
 
 ## One-time auth sketch (local)
 

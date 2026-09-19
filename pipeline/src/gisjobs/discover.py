@@ -1,9 +1,11 @@
 """Discovery: build candidate jobs from multiple surfaces.
 
 Sources (PLAN.md -> "Canonical-source strategy", step 1):
-  1. ATS job boards      — Greenhouse / Lever / Ashby public JSON. **No key.**
+  1. Employer job boards — the ATS registry (public JSON / server-rendered
+     HTML). **No key.**
   2. USAJOBS public API  — New England locations + geospatial series.
-  3. Firecrawl search    — New England + remote (US + international) keywords.
+  3. Google Programmable Search — ``site:`` sweeps of NeoGov and the classic
+     GIS boards, then New England + remote keywords (100 queries/day free).
 
 Source 1 needs no credentials, so discovery yields real jobs on a bare
 checkout and in CI. Sources 2 and 3 are additive: a missing key skips that
@@ -20,7 +22,6 @@ construction. The cost is coverage: we only see employers in the registry
 from __future__ import annotations
 
 import logging
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
@@ -31,6 +32,7 @@ from . import (
     atsboards,
     config,
     freeapis,
+    gsearch,
     nicheboards,
     ravensroles,
     remoteboards,
@@ -45,11 +47,6 @@ log = logging.getLogger(__name__)
 # Boards are independent HTTP calls; a little concurrency keeps a refresh
 # brisk without hammering any single vendor.
 _BOARD_WORKERS = 6
-
-try:
-    from firecrawl import FirecrawlApp
-except ImportError:  # pragma: no cover
-    FirecrawlApp = None  # type: ignore[assignment,misc]
 
 _USAJOBS_ENDPOINT = "https://data.usajobs.gov/api/search"
 _USAJOBS_RESULTS_PER_PAGE = 25
@@ -73,14 +70,14 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
                 candidates.append(c)
 
     # Key-free sources (ATS, remote boards, niche HTML boards, Raven's Roles,
-    # The Muse) always run; USAJOBS / Adzuna / Firecrawl / keyed free APIs join
-    # when keys are present. Independent HTTP surfaces fetch CONCURRENTLY —
+    # The Muse) always run; USAJOBS / Adzuna / Google search / keyed free
+    # APIs join when keys are present. Independent HTTP surfaces fetch CONCURRENTLY —
     # wall-clock cost is the slowest source, not the sum. Budgets overlap on
     # purpose (ordered add() dedupes; final slice enforces ``limit``); they
     # only bound overfetch.
     has_keyed_sources = bool(
         config.USAJOBS_API_KEY
-        or config.FIRECRAWL_API_KEY
+        or gsearch.enabled()
         or adzuna.enabled()
         or config.JSEARCH_API_KEY
         or config.JOOBLE_API_KEY
@@ -121,8 +118,7 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
 
     # Priority: verified ATS → curated remote → niche local boards →
     # Raven's Roles → Apify Indeed/LinkedIn → free APIs → Adzuna →
-    # Firecrawl site: (skip Indeed/LinkedIn when Apify covers them) →
-    # USAJOBS → open-web Firecrawl.
+    # site: search (NeoGov + GIS boards) → USAJOBS → open-web search.
     add(fut_ats.result())
     add(fut_boards.result())
     add(fut_niche.result())
@@ -133,14 +129,14 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
     if fut_adzuna is not None:
         add(fut_adzuna.result())
 
-    # Site-scoped Indeed / LinkedIn / NeoGov ALWAYS get a reserved slice —
-    # previously they only ran when ``len(candidates) < limit``, and ATS +
-    # USAJOBS + Adzuna routinely filled the bucket first (0 Indeed hits).
-    # When Apify Indeed/LinkedIn is configured, skip those Firecrawl site:
-    # queries — Apify already covers them without burning Firecrawl credits.
-    if config.FIRECRAWL_API_KEY and FirecrawlApp is not None:
-        floor = config.FIRECRAWL_SITE_CANDIDATE_FLOOR
-        reserve = config.FIRECRAWL_SITE_CANDIDATE_RESERVE
+    # Site-scoped NeoGov / GIS-board searches ALWAYS get a reserved slice —
+    # ATS + USAJOBS + Adzuna routinely fill the bucket first otherwise.
+    # Indeed / LinkedIn site: queries are dropped on purpose: a hit there is
+    # an aggregator URL that can never be traced (both block fetches), so
+    # it would spend a search query on a row the trust scorer has to demote.
+    if gsearch.enabled():
+        floor = config.GOOGLE_CSE_SITE_CANDIDATE_FLOOR
+        reserve = config.GOOGLE_CSE_SITE_CANDIDATE_RESERVE
         if len(candidates) > max(0, limit - floor):
             keep = max(0, limit - floor)
             candidates[:] = candidates[:keep]
@@ -149,25 +145,17 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
                 seen_urls.add(c.source_url.rstrip("/").split("?")[0])
         site_remaining = min(reserve, max(0, limit - len(candidates)))
         if site_remaining > 0:
-            site_queries = list(
-                config.SITE_SCOPED_QUERIES[: config.FIRECRAWL_MAX_SITE_QUERIES]
-            )
-            if apifyjobs.enabled():
-                site_queries = [
-                    q for q in site_queries
-                    if "site:indeed.com" not in q and "site:linkedin.com" not in q
-                ]
+            site_queries = [
+                q for q in config.SITE_SCOPED_QUERIES
+                if "site:indeed.com" not in q and "site:linkedin.com" not in q
+            ][: config.GOOGLE_CSE_MAX_SITE_QUERIES]
             if site_queries:
-                add(_discover_firecrawl(
-                    site_queries,
-                    country="us",
-                    remaining=site_remaining,
-                ))
+                add(_discover_search(site_queries, remaining=site_remaining))
 
     if fut_usajobs is not None:
         add(fut_usajobs.result())
 
-    if not (config.USAJOBS_API_KEY or config.FIRECRAWL_API_KEY or apifyjobs.enabled()):
+    if not (config.USAJOBS_API_KEY or gsearch.enabled() or apifyjobs.enabled()):
         extras = []
         if niche_budget:
             extras.append("niche")
@@ -177,23 +165,21 @@ def discover(limit: int = 50, scope: bool = True) -> list[Candidate]:
             extras.append("Adzuna")
         extra_note = f" + {' + '.join(extras)}" if extras else ""
         log.info(
-            "No USAJOBS/Firecrawl/Apify keys — ATS + remote boards%s only (%d candidates).",
+            "No USAJOBS/Google/Apify keys — ATS + remote boards%s only (%d candidates).",
             extra_note,
             len(candidates),
         )
         return candidates[:limit]
 
-    if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
-        add(_discover_firecrawl(
-            config.SEARCH_QUERIES[: config.FIRECRAWL_MAX_QUERIES],
-            country="us",
+    if gsearch.enabled() and len(candidates) < limit:
+        add(_discover_search(
+            config.SEARCH_QUERIES[: config.GOOGLE_CSE_MAX_GENERAL_QUERIES],
             remaining=limit - len(candidates),
         ))
 
-    if config.FIRECRAWL_API_KEY and FirecrawlApp is not None and len(candidates) < limit:
-        add(_discover_firecrawl(
-            config.REMOTE_INTL_QUERIES[: config.FIRECRAWL_MAX_INTL_QUERIES],
-            country=None,
+    if gsearch.enabled() and len(candidates) < limit:
+        add(_discover_search(
+            config.REMOTE_INTL_QUERIES[: config.GOOGLE_CSE_MAX_INTL_QUERIES],
             remaining=limit - len(candidates),
         ))
 
@@ -513,91 +499,17 @@ def _usajobs_search(extra_params: dict) -> list[Candidate]:
         return []
 
 
-def _discover_firecrawl(
-    queries: list[str],
-    *,
-    country: str | None,
-    remaining: int,
-) -> list[Candidate]:
-    if remaining <= 0 or FirecrawlApp is None:
+def _discover_search(queries: list[str], *, remaining: int) -> list[Candidate]:
+    """Run web searches until the budget or the candidate slice is spent."""
+    if remaining <= 0 or not gsearch.enabled():
         return []
-    fc = FirecrawlApp(api_key=config.FIRECRAWL_API_KEY)
     out: list[Candidate] = []
-    # Free plan ≈ 10–20 req/min. Spacing keeps the Boston/NE adjacent queries
-    # (front of SEARCH_QUERIES) from burning the whole window on the first few.
-    pause_s = config.FIRECRAWL_SEARCH_PAUSE_S
-    for i, query in enumerate(queries):
-        if len(out) >= remaining:
+    for query in queries:
+        if len(out) >= remaining or gsearch.remaining() <= 0:
             break
-        if i and pause_s > 0:
-            time.sleep(pause_s)
-        try:
-            # firecrawl-py v4: kwargs directly (no params dict); web results
-            # land on ``.web`` as objects with .url/.title/.description.
-            result = fc.search(f"{query} jobs", limit=10)
-            raw = (
-                getattr(result, "web", None)
-                or getattr(result, "data", None)
-                or (result if isinstance(result, list) else [])
-            )
-            out.extend(_candidates_from_firecrawl_results(
-                [
-                    {
-                        "url": _fc_field(r, "url"),
-                        "title": _fc_field(r, "title"),
-                        "description": _fc_field(r, "description"),
-                    }
-                    for r in raw
-                ]
-            ))
-        except Exception as exc:  # noqa: BLE001 — Firecrawl SDK raises generic exceptions
-            log.warning("Firecrawl search for %r failed: %s", query, exc)
-            if "rate limit" in str(exc).lower():
-                # Free plan window — wait once and retry this query before
-                # giving up on the rest of the Indeed/LinkedIn sweep.
-                wait_s = max(pause_s * 4, 20.0)
-                log.warning(
-                    "Firecrawl rate limit — sleeping %.0fs then retrying once", wait_s
-                )
-                time.sleep(wait_s)
-                try:
-                    result = fc.search(f"{query} jobs", limit=10)
-                    raw = (
-                        getattr(result, "web", None)
-                        or getattr(result, "data", None)
-                        or (result if isinstance(result, list) else [])
-                    )
-                    out.extend(_candidates_from_firecrawl_results(
-                        [
-                            {
-                                "url": _fc_field(r, "url"),
-                                "title": _fc_field(r, "title"),
-                                "description": _fc_field(r, "description"),
-                            }
-                            for r in raw
-                        ]
-                    ))
-                    continue
-                except Exception as retry_exc:  # noqa: BLE001
-                    log.warning(
-                        "Firecrawl retry for %r failed: %s — stopping sweep",
-                        query, retry_exc,
-                    )
-                    break
+        results = gsearch.search(f"{query} jobs", num=10)
+        out.extend(_candidates_from_search_results(results))
     return out[:remaining]
-
-
-def _fc_field(r, name: str):
-    """Field from a Firecrawl result across SDK shapes (object, dict, nested
-    metadata dict)."""
-    value = getattr(r, name, None)
-    if value is None and isinstance(r, dict):
-        value = r.get(name) or (r.get("metadata") or {}).get(name)
-    if value is None:
-        metadata = getattr(r, "metadata", None)
-        if isinstance(metadata, dict):
-            value = metadata.get(name)
-    return value
 
 
 def _candidates_from_usajobs(data: dict) -> list[Candidate]:
@@ -648,8 +560,8 @@ def _candidates_from_usajobs(data: dict) -> list[Candidate]:
     return out
 
 
-def _candidates_from_firecrawl_results(results: list[dict]) -> list[Candidate]:
-    """Convert Firecrawl search result dicts into Candidates.
+def _candidates_from_search_results(results: list[dict]) -> list[Candidate]:
+    """Convert web-search result dicts (``url``/``title``/``description``) into Candidates.
 
     Host decides source_type: GIS / municipal boards are ``board``, Indeed /
     LinkedIn / ZipRecruiter are ``aggregator``, everything else starts as

@@ -211,11 +211,12 @@ def test_registry_vendors_all_have_a_fetch_path():
     """Every registry vendor is either template-driven or custom-fetched.
 
     BambooHR and Workday don't fit the one-URL-template shape (Workday is a
-    cookie-seeded POST, BambooHR has a separate detail endpoint), so they have
+    cookie-seeded POST, BambooHR has a separate detail endpoint), and the
+    HTML-rendered vendors (iCIMS, Jobvite, plain pages) plus Jibe have
     dedicated fetchers inside atsboards instead of templates.
     """
     from gisjobs import config
-    custom_fetch = {"bamboo", "workday"}
+    custom_fetch = {"bamboo", "workday", "icims", "jibe", "jobvite", "html"}
     for vendor, slug, _ in config.ATS_BOARDS:
         assert vendor in config.ATS_API_TEMPLATES or vendor in custom_fetch, (
             f"{vendor}/{slug} has neither an API template nor a custom fetcher"

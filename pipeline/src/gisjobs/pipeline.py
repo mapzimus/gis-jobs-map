@@ -26,7 +26,9 @@ from . import adzuna
 from . import apifyjobs
 from . import apply as apply_mod
 from . import config
+from . import directsource
 from . import freeapis
+from . import gsearch
 from .classify import classify
 from .discover import discover
 from .export import export
@@ -45,15 +47,6 @@ from .scope import filter_scope
 from .score import detect_redflags, score_job
 from .tailor import write_brief
 from .worth import score_worth
-
-# Vendors whose extraction is a free API/JSON call. Everything else falls back
-# to metered Firecrawl extraction and must be budgeted.
-_API_VENDORS = {
-    "greenhouse", "lever", "ashby", "bamboo", "workday", "remoteboard",
-    "adzuna",  # inline payload
-    *freeapis.INLINE_VENDORS,
-}
-
 
 def refresh(
     limit: int = 50,
@@ -77,38 +70,20 @@ def refresh(
 
     print(f"[discover] up to {limit} candidates ...")
     candidates = discover(limit=limit, scope=scope)
+    # Aggregator hits (Jooble & co.) name a job but not where it lives; one
+    # web search each, New England rows first, finds the employer's page.
+    candidates = directsource.match_candidates(candidates)
     print(f"[resolve]  {len(candidates)} candidates -> canonical sources ...")
     candidates = resolve(candidates)
-
-    # Budget the metered path: API-backed candidates extract for free, but
-    # aggregator/unknown sources need a Firecrawl call each. The free plan is
-    # ~20 req/min, so a refresh keeps only the first N of those.
-    api_backed = [
-        c for c in candidates
-        if c.ats_vendor in _API_VENDORS or c.source_type == SourceType.GOV
-    ]
-    metered = [
-        c for c in candidates
-        if not (c.ats_vendor in _API_VENDORS or c.source_type == SourceType.GOV)
-    ]
-    # Spend the Firecrawl extract budget on New England hints FIRST — Indeed /
-    # NeoGov / Boston aggregator hits — before Redlands remote noise.
-    metered.sort(key=lambda c: (0 if _looks_new_england(c) else 1))
-    if len(metered) > config.FIRECRAWL_MAX_EXTRACTS:
-        print(
-            f"[extract]  capping metered extractions "
-            f"{len(metered)} -> {config.FIRECRAWL_MAX_EXTRACTS} (Firecrawl budget)"
-        )
-        metered = metered[: config.FIRECRAWL_MAX_EXTRACTS]
-    candidates = api_backed + metered
 
     print(f"[extract]  {len(candidates)} resolved candidates ...")
     jobs: list[Job] = []
     skipped = 0
     first_seen = datetime.now(timezone.utc).isoformat()
     # Extraction is one HTTP round trip per candidate for the detail-fetching
-    # vendors (USAJOBS, BambooHR, Workday) — run it concurrently. Board
-    # fetches underneath are memoized, so threads share those.
+    # vendors (BambooHR, Workday, iCIMS, Jobvite, traced pages) — run it
+    # concurrently. Board fetches underneath are memoized, so threads share
+    # those.
     with ThreadPoolExecutor(max_workers=8) as pool:
         partials = list(pool.map(extract, candidates))
     for partial in partials:
@@ -171,22 +146,6 @@ def refresh(
             "set ADZUNA_APP_ID / ADZUNA_APP_KEY. Run `gisjobs doctor`."
         )
     return jobs
-
-
-_NE_HINT_TOKENS = (
-    "boston", "massachusetts", "cambridge", "worcester", "springfield",
-    "salem", "providence", "hartford", "manchester", "burlington",
-    "new england", "new hampshire", "rhode island", "connecticut", "vermont",
-    "maine", "governmentjobs.com", "city of boston", "mapc", "ctps",
-)
-
-
-def _looks_new_england(candidate) -> bool:
-    """Heuristic: title/snippet/URL suggests a New England posting."""
-    blob = " ".join(
-        filter(None, [candidate.raw_title, candidate.raw_snippet, candidate.source_url])
-    ).lower()
-    return any(tok in blob for tok in _NE_HINT_TOKENS)
 
 
 def _prefer_local(jobs: list[Job]) -> list[Job]:
@@ -303,8 +262,9 @@ def run_doctor() -> bool:
         configured = bool(value) if not isinstance(value, bool) else value
         print(f"  {name:18}{'configured' if configured else 'NOT SET':<11} {why}")
 
-    _state("USAJOBS", config.USAJOBS_API_KEY, "federal postings")
-    _state("Firecrawl", config.FIRECRAWL_API_KEY, "open-web search (metered)")
+    _state("USAJOBS", config.USAJOBS_API_KEY, "federal postings (free key)")
+    for name, configured, why in gsearch.status_lines():
+        _state(name, configured, why)
     _state("Anthropic", config.ANTHROPIC_API_KEY, "LLM scam classifier")
     print()
     print("  Apify (Indeed / LinkedIn scrapers)")
@@ -341,11 +301,11 @@ def run_doctor() -> bool:
     print(f"  {'OK ' if ok else '>> '}{message}")
     if not ok:
         print(
-            "\n  Adzuna is the strongest source for New England towns, state\n"
-            "  agencies and consultancies (NeoGov/iCIMS). Free keyed APIs\n"
-            "  (JSearch / Jooble / Findwork / CareerOneStop) and The Muse\n"
-            "  widen coverage; Firecrawl site: Indeed/governmentjobs helps\n"
-            "  a little. Until Adzuna works, on-site NE stays thinner.\n"
+            "\n  Adzuna is the strongest keyed source for New England towns,\n"
+            "  state agencies and consultancies (NeoGov/iCIMS). Free keyed\n"
+            "  APIs (JSearch / Jooble / Findwork / CareerOneStop), The Muse\n"
+            "  and the Google site: sweep widen coverage. Until Adzuna works,\n"
+            "  on-site NE leans on the ATS registry.\n"
             "  Free Adzuna key: https://developer.adzuna.com/"
         )
     return ok

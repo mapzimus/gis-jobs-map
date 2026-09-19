@@ -183,7 +183,6 @@ def test_usajobs_without_captured_descriptor_is_skipped():
 
 # --- extract() dispatcher ----------------------------------------------------
 
-@patch("gisjobs.extract.config.FIRECRAWL_API_KEY", "fc-test")
 @patch("gisjobs.atsboards.httpx.get")
 def test_extract_dispatches_greenhouse(mock_http):
     """ATS-recognised vendor should hit the Greenhouse public API.
@@ -208,7 +207,6 @@ def test_extract_dispatches_greenhouse(mock_http):
     assert "greenhouse.io" in called_url
 
 
-@patch("gisjobs.extract.config.FIRECRAWL_API_KEY", "fc-test")
 @patch("gisjobs.extract.httpx.get")
 def test_extract_returns_none_on_http_error(mock_http):
     import httpx

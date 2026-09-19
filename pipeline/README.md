@@ -16,7 +16,7 @@ Application status persists in `data/applications.json` (gitignored cache).
 ```bash
 cd pipeline
 uv sync
-cp .env.example .env   # fill FIRECRAWL_API_KEY, USAJOBS_API_KEY, USAJOBS_EMAIL
+cp .env.example .env   # optional keys: USAJOBS, Google search, Adzuna, JSearch
 ```
 
 ## Daily loop (next 7 days)
@@ -46,11 +46,11 @@ uv run pytest
 
 | Module | Role |
 |---|---|
-| `discover` | Public ATS boards (**no key**) + USAJOBS + Firecrawl |
-| `atsboards` | Cached, key-free Greenhouse/Lever/Ashby board fetching |
+| `discover` | Employer boards (**no key**) + USAJOBS + Google site: sweep |
+| `atsboards` | Cached, key-free board fetching: Greenhouse/Lever/Ashby/BambooHR/Workday/Jibe/iCIMS/Jobvite/HTML pages |
 | `classify` | Is it geospatial? Which `Category`? (pure logic) |
 | `resolve` | ATS detect, canonical URL, dedupe |
-| `extract` | ATS JSON APIs / Firecrawl extract |
+| `extract` | ATS JSON APIs / the page's own JobPosting data (`jsonld`) |
 | `geocode` | Location → state / lat / lng / remote |
 | `score` | Trust 0–100 + reasons |
 | `worth` | Apply-priority score for this personal hunt |

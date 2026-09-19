@@ -2,7 +2,7 @@
 
 Public JSON dump at ``https://www.ravensroles.com/api/jobs`` (no auth).
 Each row already carries employer apply URL, pay, section, and lat/lng —
-so discovery + extract need no Firecrawl and no second fetch.
+so discovery + extract need no second fetch.
 
 Geography: keep New England on-site/hybrid and anything labeled remote;
 nationwide on-site GIS is out of profile (docs/search-profile.md) and is

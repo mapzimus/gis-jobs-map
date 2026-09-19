@@ -80,6 +80,22 @@ def resolve(candidates: list[Candidate]) -> list[Candidate]:
     seen: set[str] = set()
     for cand in candidates:
         updates: dict = {}
+        if cand.ats_slug and cand.ats_vendor:
+            # Registry rows come straight off the employer's own board, so
+            # they are canonical by construction whatever the host looks
+            # like (a city HR page ends in .gov; a Jibe site is a custom
+            # careers domain no pattern would recognize).
+            url = cand.canonical_url or cand.source_url
+            cand = cand.model_copy(update={
+                "source_type": SourceType.ATS,
+                "canonical_url": canonicalize_url(url),
+            })
+            key = cand.canonical_url
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(cand)
+            continue
         # Adzuna / free-API hits are discovered at an aggregator (or apply)
         # link but already carry a full inline payload. Classify on the
         # canonical/apply URL for host typing, but KEEP the inline vendor so
@@ -120,9 +136,14 @@ def resolve(candidates: list[Candidate]) -> list[Candidate]:
                     "canonical_url": canonicalize_url(classify_url),
                 }
             elif _host_in(host, AGGREGATOR_HOSTS):
+                # A Jooble / Indeed / LinkedIn apply link is where the job was
+                # *seen*, not where it lives. An empty canonical_url is what
+                # makes the trust scorer say "untraceable" and keeps the
+                # verified count honest; :mod:`directsource` fills it in when
+                # a search finds the employer's own page.
                 updates = {
                     "source_type": SourceType.AGGREGATOR,
-                    "canonical_url": canonicalize_url(classify_url),
+                    "canonical_url": None,
                 }
             else:
                 updates = {

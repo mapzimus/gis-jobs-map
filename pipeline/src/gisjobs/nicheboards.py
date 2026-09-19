@@ -1,8 +1,8 @@
 """Niche GIS / local boards that aren't Greenhouse-style JSON APIs.
 
 Indeed and LinkedIn are **not** scraped here — they 403 / JS-wall direct
-fetches (PLAN.md). Those surfaces are hunted via Firecrawl ``site:`` search
-in :mod:`discover` instead, then resolved to a canonical ATS when possible.
+fetches (PLAN.md). Those surfaces are only reachable through the Apify
+scrapers (:mod:`apifyjobs`).
 
 What *can* be fetched key-free with plain HTTP:
 
@@ -11,10 +11,10 @@ What *can* be fetched key-free with plain HTTP:
   relevance and geography without a detail fetch.
 
 Municipal NeoGov (governmentjobs.com) listing *pages* have no public JSON —
-Firecrawl ``site:`` queries still help — but Raven's Roles publishes a
+the Google ``site:`` sweep in :mod:`discover` finds them — but Raven's Roles publishes a
 curated NeoGov/agency dump at ``/api/jobs`` (see :mod:`ravensroles`).
 Classic GIS boards (gisjobs.com, gjc.org, earthworks-jobs.com) stay on
-Firecrawl ``site:`` queries in ``config.SITE_SCOPED_QUERIES``.
+``site:`` queries in ``config.SITE_SCOPED_QUERIES``.
 """
 
 from __future__ import annotations

@@ -41,11 +41,6 @@ export default function Home() {
       .catch((e: Error) => setError(e.message));
   }, []);
 
-  // Close mobile drawers when switching primary view.
-  useEffect(() => {
-    setFiltersOpen(false);
-  }, [view]);
-
   const filtered = useMemo(
     () => (jobs ? applyFilters(jobs, filters) : []),
     [jobs, filters],
@@ -166,7 +161,10 @@ uv run gisjobs queue`}
               <button
                 key={key}
                 type="button"
-                onClick={() => setView(key)}
+                onClick={() => {
+                  setView(key);
+                  setFiltersOpen(false); // close the mobile drawer on view switch
+                }}
                 className={`min-h-10 cursor-pointer rounded px-2.5 py-2 sm:px-3 ${
                   view === key
                     ? "bg-brass-400 font-semibold text-ink-950"

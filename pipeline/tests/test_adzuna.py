@@ -247,7 +247,7 @@ def test_new_england_municipal_job_survives_the_whole_pipeline(tmp_path):
     with patch.object(cfg, "ADZUNA_APP_ID", "id"), \
          patch.object(cfg, "ADZUNA_APP_KEY", "key"), \
          patch.object(cfg, "USAJOBS_API_KEY", ""), \
-         patch.object(cfg, "FIRECRAWL_API_KEY", ""), \
+         patch.object(cfg, "GOOGLE_CSE_KEY", ""), \
          patch.object(cfg, "ADZUNA_QUERIES", [("GIS", "Boston, MA", 100)]), \
          patch("gisjobs.adzuna.search", return_value=[WORCESTER]), \
          patch("gisjobs.adzuna.resolve_canonical",

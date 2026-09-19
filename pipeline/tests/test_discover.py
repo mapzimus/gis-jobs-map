@@ -9,7 +9,7 @@ import pytest
 
 from gisjobs.discover import (
     _candidates_from_board,
-    _candidates_from_firecrawl_results,
+    _candidates_from_search_results,
     _candidates_from_usajobs,
     _interleave,
     _location_may_be_in_scope,
@@ -32,8 +32,7 @@ def _no_real_board_calls():
             with patch("gisjobs.ravensroles.discover_ravens_roles", return_value=[]):
                 with patch("gisjobs.apifyjobs.discover_apify_jobs", return_value=[]):
                     with patch("gisjobs.freeapis.discover_free_apis", return_value=[]):
-                        with patch("gisjobs.discover.config.FIRECRAWL_SEARCH_PAUSE_S", 0):
-                            yield
+                        yield
 
 
 # Realistic Greenhouse board records (shape matches the public API).
@@ -134,9 +133,9 @@ def test_usajobs_handles_missing_key():
     assert cands == []
 
 
-# --- _candidates_from_firecrawl_results --------------------------------------
+# --- _candidates_from_search_results -----------------------------------------
 
-FIRECRAWL_RESULTS = [
+SEARCH_RESULTS = [
     {
         "url": "https://boards.greenhouse.io/esri/jobs/1001",
         "title": "GIS Analyst at Esri",
@@ -152,8 +151,8 @@ FIRECRAWL_RESULTS = [
 ]
 
 
-def test_firecrawl_candidates_basic():
-    cands = _candidates_from_firecrawl_results(FIRECRAWL_RESULTS)
+def test_search_candidates_basic():
+    cands = _candidates_from_search_results(SEARCH_RESULTS)
     assert len(cands) == 2  # bad entry skipped
     urls = [c.source_url for c in cands]
     assert "https://boards.greenhouse.io/esri/jobs/1001" in urls
@@ -162,8 +161,8 @@ def test_firecrawl_candidates_basic():
     assert by_url["https://www.linkedin.com/jobs/view/2002"].source_type.value == "aggregator"
 
 
-def test_firecrawl_marks_gis_board_hosts():
-    cands = _candidates_from_firecrawl_results([
+def test_search_marks_gis_board_hosts():
+    cands = _candidates_from_search_results([
         {
             "url": "https://www.gisjobs.com/search?listing=job&id=1",
             "title": "GIS Tech",
@@ -177,28 +176,18 @@ def test_firecrawl_marks_gis_board_hosts():
     ])
     assert all(c.source_type.value == "board" for c in cands)
 
-def test_firecrawl_raw_title_and_snippet():
-    [c1, c2] = _candidates_from_firecrawl_results(FIRECRAWL_RESULTS)
+def test_search_raw_title_and_snippet():
+    [c1, c2] = _candidates_from_search_results(SEARCH_RESULTS)
     assert c1.raw_title == "GIS Analyst at Esri"
     assert c1.raw_snippet == "Redlands, CA — GIS role at Esri"
 
 
 # --- discover: happy-path end-to-end with mocked HTTP ------------------------
 
-_MOCK_FC_RESPONSE = MagicMock()
-_MOCK_FC_RESPONSE.data = [
-    MagicMock(
-        url="https://jobs.lever.co/acme/1",
-        metadata={"title": "GIS Analyst", "description": "Acme Corp"},
-    ),
-    MagicMock(
-        url="https://jobs.lever.co/acme/1?utm_source=indeed",  # dup
-        metadata={"title": "GIS Analyst", "description": "Acme Corp"},
-    ),
-    MagicMock(
-        url="https://www.usajobs.gov/job/42",
-        metadata={"title": "Cartographer", "description": "USGS"},
-    ),
+_MOCK_SEARCH_RESULTS = [
+    {"url": "https://jobs.lever.co/acme/1", "title": "GIS Analyst", "description": "Acme Corp"},
+    {"url": "https://jobs.lever.co/acme/1?utm_source=indeed", "title": "GIS Analyst", "description": "Acme Corp"},  # dup
+    {"url": "https://www.usajobs.gov/job/42", "title": "Cartographer", "description": "USGS"},
 ]
 
 
@@ -209,27 +198,25 @@ def _mock_httpx_usajobs(*_, **__):
     return r
 
 
-@patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "fc-test")
+@patch("gisjobs.discover.config.GOOGLE_CSE_KEY", "g-test")
+@patch("gisjobs.discover.config.GOOGLE_CSE_CX", "cx-test")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "test")
 @patch("gisjobs.discover.config.USAJOBS_EMAIL", "test@test.com")
-@patch("gisjobs.discover.FirecrawlApp")
+@patch("gisjobs.gsearch.search", return_value=_MOCK_SEARCH_RESULTS)
 @patch("gisjobs.discover.httpx.get", side_effect=_mock_httpx_usajobs)
-def test_discover_dedupes_and_respects_limit(mock_http, mock_fc_cls):
-    mock_fc = MagicMock()
-    mock_fc.search.return_value = _MOCK_FC_RESPONSE
-    mock_fc_cls.return_value = mock_fc
-
+def test_discover_dedupes_and_respects_limit(mock_http, mock_search):
     cands = discover(limit=10)
-    # 2 unique from firecrawl (1 deduped) + 2 from usajobs = 4, all ≤ limit
+    # 2 unique from search (1 deduped) + usajobs, all ≤ limit
     assert len(cands) <= 10
     assert len(cands) > 0
+    assert mock_search.called
     urls = [c.source_url for c in cands]
     # no duplicates
     assert len(urls) == len(set(urls))
 
 
 @patch("gisjobs.adzuna.enabled", return_value=False)
-@patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "")
+@patch("gisjobs.discover.config.GOOGLE_CSE_KEY", "")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "")
 @patch("gisjobs.remoteboards.discover_remote_boards", return_value=[])
 @patch("gisjobs.discover.config.USAJOBS_EMAIL", "")
@@ -254,7 +241,7 @@ def test_discover_without_keys_still_finds_ats_jobs(mock_board, _mock_rb, *_patc
 
 @patch("gisjobs.adzuna.enabled", return_value=False)
 @patch("gisjobs.remoteboards.discover_remote_boards", return_value=[])
-@patch("gisjobs.discover.config.FIRECRAWL_API_KEY", "")
+@patch("gisjobs.discover.config.GOOGLE_CSE_KEY", "")
 @patch("gisjobs.discover.config.USAJOBS_API_KEY", "")
 @patch("gisjobs.atsboards.fetch_board", return_value=())
 def test_discover_graceful_when_every_source_is_empty(mock_board, *_patches):

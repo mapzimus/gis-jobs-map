@@ -4,8 +4,8 @@ Connect Max’s Apify Indeed / LinkedIn Actors (or saved Tasks) to the atlas.
 
 ## Why
 
-Indeed and LinkedIn have no free public search API. Firecrawl `site:` works
-only while credits last. Apify Actors you already run are a better source:
+Indeed and LinkedIn have no free public search API and both block plain
+fetches. Apify Actors you already run are a better source:
 structured JSON, apply URLs, and you control the schedule/budget in the Apify
 console.
 
@@ -55,8 +55,8 @@ Local: same names in `pipeline/.env`.
 - Normalizes common field names (`title` / `jobTitle`, `url` / `jobUrl`, …)
 - Relevance-gates GIS / planning / related lanes
 - Keeps New England on-site + remote; drops clear out-of-scope on-site
-- Inline extract (`apify_indeed` / `apify_linkedin`) — no Firecrawl needed
-- When Apify is enabled, Firecrawl skips `site:indeed.com` /
+- Inline extract (`apify_indeed` / `apify_linkedin`) — no second fetch needed
+- The search sweep never runs `site:indeed.com` /
   `site:linkedin.com` queries (NeoGov `site:` still runs)
 
 ## Finding your Task / Actor id

@@ -20,15 +20,17 @@ from gisjobs.models import SourceType
 
 @pytest.fixture(autouse=True)
 def _no_real_board_calls():
-    """Hard stop on real network I/O from ATS discovery.
+    """Hard stop on real network I/O from ATS / niche discovery.
 
-    ``discover`` now always enumerates the ATS registry, so without this every
-    test in this module would hit ~18 live employer boards. Tests that want
-    board data patch ``fetch_board`` themselves; that inner patch takes
-    precedence over this one.
+    ``discover`` now always enumerates the ATS registry and niche boards, so
+    without this every test in this module would hit live HTTP. Tests that
+    want board data patch ``fetch_board`` / niche themselves; inner patches
+    take precedence.
     """
     with patch("gisjobs.atsboards.fetch_board", return_value=()):
-        yield
+        with patch("gisjobs.nicheboards.discover_niche_boards", return_value=[]):
+            with patch("gisjobs.discover.config.FIRECRAWL_SEARCH_PAUSE_S", 0):
+                yield
 
 
 # Realistic Greenhouse board records (shape matches the public API).
@@ -85,6 +87,40 @@ def test_usajobs_returns_gov_candidates():
         assert "usajobs.gov" in c.source_url
 
 
+def test_usajobs_drops_irrelevant_series_noise():
+    """Series sweeps pull federal admin — titles must still clear is_relevant."""
+    noisy = {
+        "SearchResult": {
+            "SearchResultItems": [
+                {
+                    "MatchedObjectDescriptor": {
+                        "PositionTitle": "Work and Family Life Coordinator",
+                        "OrganizationName": "Navy",
+                        "PositionURI": "https://www.usajobs.gov/job/1",
+                    }
+                },
+                {
+                    "MatchedObjectDescriptor": {
+                        "PositionTitle": "Green & Gold Congressional Aide",
+                        "OrganizationName": "House",
+                        "PositionURI": "https://www.usajobs.gov/job/2",
+                    }
+                },
+                {
+                    "MatchedObjectDescriptor": {
+                        "PositionTitle": "GIS Analyst",
+                        "OrganizationName": "USGS",
+                        "PositionURI": "https://www.usajobs.gov/job/3",
+                    }
+                },
+            ]
+        }
+    }
+    cands = _candidates_from_usajobs(noisy)
+    assert len(cands) == 1
+    assert cands[0].raw_title == "GIS Analyst"
+
+
 def test_usajobs_strips_empty_results():
     cands = _candidates_from_usajobs({"SearchResult": {"SearchResultItems": []}})
     assert cands == []
@@ -119,7 +155,24 @@ def test_firecrawl_candidates_basic():
     urls = [c.source_url for c in cands]
     assert "https://boards.greenhouse.io/esri/jobs/1001" in urls
     assert "https://www.linkedin.com/jobs/view/2002" in urls
+    by_url = {c.source_url: c for c in cands}
+    assert by_url["https://www.linkedin.com/jobs/view/2002"].source_type.value == "aggregator"
 
+
+def test_firecrawl_marks_gis_board_hosts():
+    cands = _candidates_from_firecrawl_results([
+        {
+            "url": "https://www.gisjobs.com/search?listing=job&id=1",
+            "title": "GIS Tech",
+            "description": "Boston",
+        },
+        {
+            "url": "https://www.governmentjobs.com/careers/boston/jobs/1",
+            "title": "GIS Analyst",
+            "description": "City of Boston",
+        },
+    ])
+    assert all(c.source_type.value == "board" for c in cands)
 
 def test_firecrawl_raw_title_and_snippet():
     [c1, c2] = _candidates_from_firecrawl_results(FIRECRAWL_RESULTS)

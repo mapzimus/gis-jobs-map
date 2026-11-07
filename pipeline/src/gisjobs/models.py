@@ -39,6 +39,14 @@ class Category(str, Enum):
     # data-analyst lane and the planning/environmental/transportation lane.
     DATA_ANALYTICS = "data_analytics"
     PLANNING_ENV = "planning_environment"
+    # Emergency management is a documented lane in its own right, not a
+    # footnote of planning: B.S. Homeland Security (Intelligence Analysis),
+    # 10 FEMA ICS certifications, Red Cross disaster planning.
+    EMERGENCY_MGMT = "emergency_management"
+    # Utilities run on GIS — network/asset data, outage management, damage
+    # assessment, vegetation management, fiber routing. The domain hires
+    # geospatial skills constantly without putting "GIS" in every title.
+    UTILITIES = "utilities"
     OTHER = "other"
 
 

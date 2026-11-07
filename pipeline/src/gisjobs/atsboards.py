@@ -91,9 +91,13 @@ def _fetch_bamboo(slug: str) -> tuple[dict, ...]:
 
 
 # Workday result pages are 20 postings; cap how deep one tenant can go so a
-# giant employer cannot eat a whole refresh.
-_WORKDAY_MAX = 100
-_WORKDAY_SEARCH = "GIS"
+# giant employer cannot eat a whole refresh. Multiple search terms cover
+# Max's adjacent lanes — a single "GIS" query misses planner / data-analyst
+# roles at MITRE-style employers (docs/search-profile.md).
+_WORKDAY_MAX_PER_TERM = 40
+_WORKDAY_SEARCH_TERMS = (
+    "GIS", "geospatial", "planner", "data analyst", "data scientist",
+)
 
 
 def parse_workday_slug(slug: str) -> tuple[str, str, str] | None:
@@ -114,33 +118,41 @@ def _fetch_workday(slug: str) -> tuple[dict, ...]:
     tenant, wdhost, site = parsed
     base = f"https://{tenant}.{wdhost}.myworkdayjobs.com"
     out: list[dict] = []
+    seen_paths: set[str] = set()
     try:
         with httpx.Client(
             timeout=_TIMEOUT, follow_redirects=True,
             headers={"User-Agent": USER_AGENT},
         ) as client:
             client.get(f"{base}/{site}")
-            offset = 0
-            while offset < _WORKDAY_MAX:
-                resp = client.post(
-                    f"{base}/wday/cxs/{tenant}/{site}/jobs",
-                    json={
-                        "appliedFacets": {},
-                        "limit": 20,
-                        "offset": offset,
-                        "searchText": _WORKDAY_SEARCH,
-                    },
-                    headers={"Accept": "application/json"},
-                )
-                resp.raise_for_status()
-                data = resp.json()
-                postings = [
-                    p for p in (data.get("jobPostings") or []) if isinstance(p, dict)
-                ]
-                out.extend(postings)
-                offset += 20
-                if not postings or offset >= int(data.get("total") or 0):
-                    break
+            for term in _WORKDAY_SEARCH_TERMS:
+                offset = 0
+                while offset < _WORKDAY_MAX_PER_TERM:
+                    resp = client.post(
+                        f"{base}/wday/cxs/{tenant}/{site}/jobs",
+                        json={
+                            "appliedFacets": {},
+                            "limit": 20,
+                            "offset": offset,
+                            "searchText": term,
+                        },
+                        headers={"Accept": "application/json"},
+                    )
+                    resp.raise_for_status()
+                    data = resp.json()
+                    postings = [
+                        p for p in (data.get("jobPostings") or [])
+                        if isinstance(p, dict)
+                    ]
+                    for p in postings:
+                        path = p.get("externalPath") or p.get("title") or ""
+                        if path in seen_paths:
+                            continue
+                        seen_paths.add(path)
+                        out.append(p)
+                    offset += 20
+                    if not postings or offset >= int(data.get("total") or 0):
+                        break
     except (httpx.HTTPError, ValueError) as exc:
         log.warning("Workday board %s unavailable: %s", slug, exc)
         return tuple(out)

@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 
 from dotenv import load_dotenv
 
+from . import adzuna
 from . import apply as apply_mod
 from . import config
 from .classify import classify
@@ -50,6 +51,14 @@ def refresh(
     scope: bool = True,
 ) -> list[Job]:
     """Run the full pipeline and write the data files. Returns the jobs."""
+    if not adzuna.enabled():
+        print(
+            "[WARN]     Adzuna is NOT configured (ADZUNA_APP_ID / ADZUNA_APP_KEY).\n"
+            "[WARN]     Without it, on-site New England towns/consultancies barely\n"
+            "[WARN]     appear — ATS boards are mostly remote EO. Free key:\n"
+            "[WARN]     https://developer.adzuna.com/  then `gisjobs doctor`."
+        )
+
     print(f"[discover] up to {limit} candidates ...")
     candidates = discover(limit=limit, scope=scope)
     print(f"[resolve]  {len(candidates)} candidates -> canonical sources ...")
@@ -66,6 +75,9 @@ def refresh(
         c for c in candidates
         if not (c.ats_vendor in _API_VENDORS or c.source_type == SourceType.GOV)
     ]
+    # Spend the Firecrawl extract budget on New England hints FIRST — Indeed /
+    # NeoGov / Boston aggregator hits — before Redlands remote noise.
+    metered.sort(key=lambda c: (0 if _looks_new_england(c) else 1))
     if len(metered) > config.FIRECRAWL_MAX_EXTRACTS:
         print(
             f"[extract]  capping metered extractions "
@@ -101,6 +113,14 @@ def refresh(
         jobs = filter_scope(jobs)
         print(f"[scope]    New England + remote: {before} -> {len(jobs)} jobs")
 
+    before = len(jobs)
+    jobs = _prefer_local(jobs)
+    if before != len(jobs):
+        print(
+            f"[balance]  capped remote-elsewhere "
+            f"{before} -> {len(jobs)} (keep all NE, ≤{config.REMOTE_ELSEWHERE_CAP} remote)"
+        )
+
     apps = apply_mod.load_applications(apps_path)
     jobs = apply_mod.merge_applications(jobs, apps)
 
@@ -108,8 +128,55 @@ def refresh(
     apply_mod.export_queue(jobs, queue_path)
     verified = sum(1 for j in jobs if j.canonical_url)
     print(f"[export]   {len(jobs)} jobs ({verified} verified) -> {jobs_path}")
+
+    # main's guarded form: j.state may be None, and casing varies by source.
+    ne = sum(
+        1 for j in jobs
+        if j.state and j.state.upper() in config.NEW_ENGLAND_STATES
+    )
+    print(f"[export]   {ne} in New England, {len(jobs) - ne} remote/elsewhere")
+    if adzuna.credentials_rejected():
+        print(
+            "[WARN]     Adzuna REJECTED the credentials — check ADZUNA_APP_ID / "
+            "ADZUNA_APP_KEY for a typo.\n"
+            "[WARN]     That is the best New England municipal source, which "
+            "is why the count above is low. Run `gisjobs doctor`."
+        )
+    elif ne == 0 and not adzuna.enabled():
+        print(
+            "[WARN]     No New England jobs, and Adzuna is not configured — "
+            "set ADZUNA_APP_ID / ADZUNA_APP_KEY. Run `gisjobs doctor`."
+        )
     return jobs
 
+
+_NE_HINT_TOKENS = (
+    "boston", "massachusetts", "cambridge", "worcester", "springfield",
+    "salem", "providence", "hartford", "manchester", "burlington",
+    "new england", "new hampshire", "rhode island", "connecticut", "vermont",
+    "maine", "governmentjobs.com", "city of boston", "mapc", "ctps",
+)
+
+
+def _looks_new_england(candidate) -> bool:
+    """Heuristic: title/snippet/URL suggests a New England posting."""
+    blob = " ".join(
+        filter(None, [candidate.raw_title, candidate.raw_snippet, candidate.source_url])
+    ).lower()
+    return any(tok in blob for tok in _NE_HINT_TOKENS)
+
+
+def _prefer_local(jobs: list[Job]) -> list[Job]:
+    """Keep every New England job; cap how many remote-elsewhere can dominate."""
+    local: list[Job] = []
+    remote: list[Job] = []
+    for job in jobs:
+        if job.state and job.state.upper() in config.NEW_ENGLAND_STATES:
+            local.append(job)
+        else:
+            remote.append(job)
+    remote.sort(key=lambda j: j.worth_score, reverse=True)
+    return local + remote[: config.REMOTE_ELSEWHERE_CAP]
 
 def build_queue_cmd(
     *,
@@ -160,6 +227,38 @@ def tailor_cmd(
     path = write_brief(job, out_dir=out_dir)
     print(f"[tailor] {job.title} @ {job.employer}")
     print(f"[tailor] brief -> {path}")
+
+
+def run_doctor() -> bool:
+    """Report which discovery sources are configured, and verify Adzuna.
+
+    Exists because a mistyped credential is otherwise indistinguishable from
+    "there are no New England jobs" — every query fails the same silent way.
+    Returns True when nothing is broken.
+    """
+    print("Discovery sources\n")
+    print("  ATS boards        always on (no key)")
+    print("  Remote boards     always on (no key)")
+
+    def _state(name: str, value: str, why: str) -> None:
+        print(f"  {name:18}{'configured' if value else 'NOT SET':<11} {why}")
+
+    _state("USAJOBS", config.USAJOBS_API_KEY, "federal postings")
+    _state("Firecrawl", config.FIRECRAWL_API_KEY, "open-web search (metered)")
+    _state("Anthropic", config.ANTHROPIC_API_KEY, "LLM scam classifier")
+
+    print()
+    ok, message = adzuna.preflight()
+    print(f"  {'OK ' if ok else '>> '}{message}")
+    if not ok:
+        print(
+            "\n  Adzuna is the strongest source for New England towns, state\n"
+            "  agencies and consultancies (NeoGov/iCIMS). Firecrawl site:\n"
+            "  Indeed/governmentjobs helps a little, but until Adzuna works,\n"
+            "  on-site New England results stay thin. Free key:\n"
+            "  https://developer.adzuna.com/"
+        )
+    return ok
 
 
 def show_status(
@@ -293,6 +392,7 @@ def main() -> None:
     p_tailor.add_argument("--out", default="data/tailor")
 
     sub.add_parser("status", help="Show apply-queue progress")
+    sub.add_parser("doctor", help="Check which discovery sources are configured")
 
     args = parser.parse_args()
 
@@ -304,6 +404,8 @@ def main() -> None:
         mark_job(args.job_id, args.status, notes=args.notes)
     elif args.command == "tailor":
         tailor_cmd(args.job_id, out_dir=args.out)
+    elif args.command == "doctor":
+        run_doctor()
     elif args.command == "status":
         show_status()
 

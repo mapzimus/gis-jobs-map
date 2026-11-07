@@ -170,7 +170,10 @@ from gisjobs.classify import is_relevant
     ("Transportation Planner", Category.PLANNING_ENV),
     ("Senior Environmental Analyst", Category.PLANNING_ENV),
     ("Urban Planner II", Category.PLANNING_ENV),
-    ("Emergency Management Specialist", Category.PLANNING_ENV),
+    # Emergency management was promoted out of planning into its own lane —
+    # it's a documented background (HLS degree, 10 FEMA ICS certs), not a
+    # planning footnote.
+    ("Emergency Management Specialist", Category.EMERGENCY_MGMT),
 ])
 def test_broadened_lane_titles_qualify_and_classify(title, category):
     """Max's real lanes (R3 data, planning/environment) surface and classify."""
@@ -216,8 +219,92 @@ def test_description_data_mentions_do_not_qualify():
     assert is_relevant("Office Coordinator", "Strong data analysis skills a plus") is False
 
 
+<<<<<<< HEAD
 def test_aviation_noise_consulting_is_planning_lane():
     """HMMH-style titles (sprint-list employer) must survive the gate."""
     title = "Staff Consultant - Aviation Noise & Environmental"
     assert is_relevant(title) is True
     assert classify(title) is Category.PLANNING_ENV
+=======
+# --- Transferable lanes: emergency management + utilities --------------------
+# GIS is everywhere; a "GIS"-only search misses the domains that hire the skill
+# under other titles. These lanes are grounded in docs/search-profile.md —
+# B.S. Homeland Security, 10 FEMA ICS certs, Red Cross disaster planning, and
+# 8 years of operations management.
+
+@pytest.mark.parametrize("title", [
+    "Emergency Management Specialist",
+    "Emergency Preparedness Coordinator",
+    "Disaster Recovery Specialist",
+    "Damage Assessment Analyst",
+    "Hazard Mitigation Planner",
+    "Continuity of Operations Analyst",
+    "Homeland Security Analyst",
+    "Resilience Coordinator",
+])
+def test_emergency_management_titles_are_relevant(title):
+    assert is_relevant(title) is True
+    assert classify(title) == Category.EMERGENCY_MGMT
+
+
+@pytest.mark.parametrize("title", [
+    "Utility GIS Analyst",
+    "Outage Management Analyst",
+    "Distribution Planning Engineer",
+    "Vegetation Management Specialist",
+    "Asset Management Analyst",
+    "Fiber Network Planner",
+    "Water GIS Mapping Technician",
+])
+def test_utility_titles_are_relevant(title):
+    assert is_relevant(title) is True
+
+
+@pytest.mark.parametrize("title", [
+    "Business Analyst",
+    "Operations Analyst",
+    "Reporting Analyst",
+    "Site Selection Analyst",
+    "Market Analyst",
+    "Power BI Developer",
+])
+def test_business_and_operations_titles_are_relevant(title):
+    """8 years of operations management (P&L) makes these a real transfer."""
+    assert is_relevant(title) is True
+
+
+def test_geo_discipline_still_wins_over_domain():
+    """A GIS role at a utility is GIS work, not a utilities-domain role."""
+    assert classify("GIS Technician - Electric Distribution") == Category.GIS
+    assert classify("GIS Analyst, Emergency Management") == Category.GIS
+    assert classify("Outage Management Analyst") == Category.UTILITIES
+
+
+def test_closed_insurance_lane_stays_closed():
+    """search-profile.md records this lane CLOSED after 4 interview rejections.
+
+    Broadening into utilities/business must not quietly reopen it.
+    """
+    for title in ("Risk Analyst", "Catastrophe Modeler",
+                  "Underwriting Analyst", "Actuarial Analyst"):
+        assert is_relevant(title) is False, title
+
+
+def test_environmental_risk_is_still_rescued():
+    """The carve-out must survive: flood/climate risk is planning, not insurance."""
+    assert is_relevant("Flood Risk Analyst") is True
+    assert is_relevant("Climate Risk Analyst") is True
+
+
+def test_broadening_did_not_open_the_substring_traps():
+    """The lanes grew; "lo-gis-tics" and "strate-gis-t" must still not match."""
+    for title in ("Manager, Logistics", "Deployment Strategist",
+                  "Senior Content Strategist"):
+        assert is_relevant(title) is False, title
+
+
+def test_unrelated_roles_still_rejected_after_broadening():
+    for title in ("Registered Nurse", "Line Cook", "Warehouse Associate",
+                  "Dental Hygienist"):
+        assert is_relevant(title) is False, title
+>>>>>>> main

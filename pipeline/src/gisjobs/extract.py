@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import atsboards, config
+from . import adzuna, atsboards, config
 from .models import Candidate, Job, SourceType
 from .remoteboards import normalize_employment_type
 
@@ -38,11 +38,24 @@ _FIRST_SEEN = datetime.now(timezone.utc).isoformat()
 
 def extract(candidate: Candidate) -> Job | None:
     """Turn one resolved Candidate into a (partial) Job, or ``None`` on failure."""
+    vendor = candidate.ats_vendor
+
+    # Adzuna carries the whole posting inline, so it is extractable even when
+    # the trace home failed. Dropping those would discard real New England
+    # jobs over a redirect that didn't resolve; keeping them with a null
+    # canonicalUrl lets the trust scorer mark them "untraceable", which is the
+    # honest outcome — the Adzuna link still applies.
+    if vendor == "adzuna":
+        try:
+            return _extract_adzuna(candidate)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Adzuna extract failed for %s: %s", candidate.source_url, exc)
+            return None
+
     if candidate.canonical_url is None:
         # Aggregator-only with no traceable source — nothing to extract.
         return None
 
-    vendor = candidate.ats_vendor
     try:
         if vendor == "remoteboard":
             return _extract_remoteboard(candidate)
@@ -439,14 +452,33 @@ _ELIGIBILITY_US_RE = re.compile(r"\b(usa?|u\.s\.a?\.?|united states)\b", re.IGNO
 
 
 # ---------------------------------------------------------------------------
+<<<<<<< HEAD
 # NeoGov (governmentjobs.com — discovery captured the JobPosting ld+json)
 # ---------------------------------------------------------------------------
 
 def _extract_neogov(candidate: Candidate) -> Job | None:
+=======
+# Adzuna (aggregator API — the New England surface)
+# ---------------------------------------------------------------------------
+
+def _extract_adzuna(candidate: Candidate) -> Job | None:
+    """Build a Job from the Adzuna search record captured at discovery.
+
+    The search response already carries title, employer, location, salary and
+    description, so there is no second fetch and no metered call.
+
+    ``source_type`` reflects how far the trace got: when discovery followed the
+    redirect to a recognizable ATS or employer site, :mod:`resolve` will have
+    upgraded it and this posting is as canonical as a board-native one. When
+    the trace failed, it stays AGGREGATOR with a null canonicalUrl so the trust
+    scorer marks it untraceable rather than quietly implying a verified source.
+    """
+>>>>>>> main
     rec = candidate.payload or {}
     title = rec.get("title") or candidate.raw_title or ""
     if not title:
         return None
+<<<<<<< HEAD
     # "10 Park Plaza Suite 2150 Boston, MA" — normalize_location reads the
     # trailing "City, ST"; the region field breaks ties when it doesn't.
     location_text = ", ".join(
@@ -495,16 +527,43 @@ def _extract_seed(candidate: Candidate) -> Job | None:
         canonicalUrl=candidate.canonical_url,
         sourceType=SourceType.BOARD,
         atsVendor=None,
+=======
+
+    location_text = adzuna.location_text(rec)
+    city, state, country, remote = _parse_location(location_text)
+    if country is None and state:
+        country = "US"  # Adzuna is queried per-country; these are US searches.
+
+    sal_min, sal_max = adzuna.salary(rec)
+
+    return Job(
+        id="pending",
+        title=_strip_html(title),
+        employer=adzuna.employer(rec) or "Unknown",
+        sourceUrl=candidate.source_url,
+        canonicalUrl=candidate.canonical_url,
+        sourceType=candidate.source_type,
+        atsVendor=candidate.ats_vendor if candidate.ats_vendor != "adzuna" else None,
+>>>>>>> main
         city=city,
         state=state,
         country=country,
         locationLabel=location_text or None,
+<<<<<<< HEAD
         remote=bool(rec.get("remote")) or loc_remote,
         employmentType=rec.get("employment_type"),
         salaryMin=_safe_int(rec.get("salary_min")),
         salaryMax=_safe_int(rec.get("salary_max")),
         description=rec.get("description") or "",
         postedDate=_iso_date(rec.get("posted_date")),
+=======
+        remote=remote,
+        employmentType=adzuna.contract_type(rec),
+        salaryMin=sal_min,
+        salaryMax=sal_max,
+        description=_strip_html(adzuna.description(rec)),
+        postedDate=adzuna.posted_date(rec),
+>>>>>>> main
         firstSeen=_FIRST_SEEN,
         trustScore=0,
     )

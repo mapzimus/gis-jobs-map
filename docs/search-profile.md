@@ -25,9 +25,28 @@ back to this file.**
 | Planning / environmental / transportation | Active-adjacent | New lane: `planning_environment`. Urban/transportation/environmental planner + analyst roles (WSP-planner-type roles, CTPS, MPO work). |
 | AI / full-stack / FDE | Sparse but real | Covered by `geo_dev` + `data_analytics` keywords (ML, engineer). |
 | Cleared GEOINT | **Constrained: MA-local only** | Do NOT chase national cleared roles. MITRE / MIT Lincoln Lab / Draper-type Lexington-area employers only. Intelligence-analyst titles classify under `data_analytics`. |
-| Insurance / risk analyst | **CLOSED** (4 full-interview rejections) | Excluded at the relevance gate: `risk analyst`, `catastrophe`, `underwriting`, `actuarial`. |
+| Emergency management | **Active — own lane** | `emergency_management` category. B.S. Homeland Security (Intelligence Analysis), 10 FEMA ICS certs, Red Cross disaster planning. Covers preparedness, damage assessment, hazard mitigation, continuity, resilience, NG911. Federal home is USAJOBS series **0089** (FEMA Region 1 is in Boston). Recommends variant R1. |
+| Utilities | **Active — own lane** | `utilities` category. Electric/gas/water/sewer/telecom run on spatial network data — outage management, asset management, distribution planning, vegetation management, fiber routing — and rarely say "GIS" in the title. Sector is open; **Eversource the employer is likely closed** (see below). |
+| Business / operations analytics | Active-adjacent | Folded into `data_analytics`: business analyst, operations analyst, reporting/BI, site selection, market/location analytics. Justified by 8 years hotel operations management (P&L, teams, stakeholders) plus current applied-stats work. |
+| Insurance / risk analyst | **CLOSED** (4 full-interview rejections) | Excluded at the relevance gate: `risk analyst`, `catastrophe`, `underwriting`, `actuarial`. Carve-out keeps environmental risk (`flood risk`, `climate risk`) in the planning lane. |
 | WSP (employer) | Effectively closed (4+ rejections) | Not registry-listed. |
 | Eversource (employer) | Likely closed | Not registry-listed. |
+
+### Discovery note (why Boston adjacent roles go missing)
+
+The **classifier** knows these lanes; **discovery** is what fails for Boston
+without keyed sources:
+
+1. The ATS registry is geo-tech companies (Esri, Planet, ICEYE…) — almost none
+   post Boston on-site planner / municipal / data-analyst roles.
+2. NE consultancies + towns sit on Workday / NeoGov / custom boards with no
+   public Greenhouse-style API, so they never enter the key-free funnel.
+3. Broad remote "data" feeds (Jobicy `tag=data`) flood Meta/Reddit data jobs
+   and crowd out planning — those feeds stay geo-gated.
+
+Primary remedies (all complementary): **Adzuna** (indexes NeoGov/iCIMS/
+consultancy boards), Firecrawl `site:` searches (Indeed/LinkedIn/NeoGov/
+GISjobs), Conservation Job Board HTML parse, and USAJOBS keyword × MA/Boston.
 
 ## Titles that should always surface (Indeed preferred titles + sprint history)
 
@@ -66,6 +85,23 @@ CTPS, MAPC, HMMH, BSC Group, Regrid, MAK Technologies, OpenGov, CivilGrid,
 MITRE, MIT Lincoln Laboratory, Finley Engineering, micro1, Tetra Tech,
 Westinghouse (alert), SAI Group. Newsletter regulars: Woolpert, Esri, Planet,
 Muon Space, MapLibre (remote contract!), Oak Ridge National Laboratory.
+
+## Aggregators + local GIS boards (Indeed / LinkedIn / NeoGov)
+
+These are where Boston municipal and consultancy ads actually appear — but
+they are **discovery hints**, not sources of truth (PLAN.md):
+
+| Surface | How we use it | Why not scrape the listing page |
+|---|---|---|
+| **Adzuna** | Official free search API → resolve to employer/ATS | Best NE municipal / consultancy coverage; needs `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` |
+| Indeed | Firecrawl `site:indeed.com … Boston` | Direct fetch returns **403**; no public search API |
+| LinkedIn | Firecrawl `site:linkedin.com/jobs …` | JS / login wall; no public search API |
+| governmentjobs.com (NeoGov) | Firecrawl `site:governmentjobs.com GIS MA` | No public JSON API; hosts most MA town/city GIS roles |
+| GISjobs.com / GJC / Earthworks | Firecrawl `site:` queries | Fragile HTML, no stable API |
+| Conservation Job Board | Key-free HTML parse of NE state + GIS pages | Works without Firecrawl |
+
+Every hit is still resolved toward a Greenhouse/Lever/Ashby/employer URL when
+one exists; aggregator-only rows keep a lower trust score.
 
 ## What "international remote" means here
 

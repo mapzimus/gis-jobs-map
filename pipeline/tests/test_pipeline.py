@@ -167,3 +167,21 @@ def test_detect_redflags_clean_posting():
 
 def test_detect_redflags_empty():
     assert detect_redflags("") == []
+
+
+# --- Hybrid is not remote ----------------------------------------------------
+
+def test_hybrid_title_with_a_state_is_not_remote():
+    from gisjobs.pipeline import hybrid_at_a_place
+    assert hybrid_at_a_place(
+        "GIS Analyst (Research Analyst 3) – Hybrid Remote Work Opportunity", "Salem, OR", "OR", "US"
+    )
+    assert hybrid_at_a_place("GIS Analyst", "Hybrid - Boston, MA", "MA", "US")
+
+
+def test_hybrid_rule_leaves_real_remote_alone():
+    from gisjobs.pipeline import hybrid_at_a_place
+    assert not hybrid_at_a_place("GIS Analyst", "Remote", None, None)
+    assert not hybrid_at_a_place("GIS Analyst (Remote or Hybrid)", "Denver, CO", "CO", "US")
+    assert not hybrid_at_a_place("GIS Analyst – Fully Remote, hybrid optional", "Austin, TX", "TX", "US")
+    assert not hybrid_at_a_place("Hybrid Cloud GIS Engineer", "Remote", None, None)

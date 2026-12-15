@@ -7,10 +7,12 @@ appends a :class:`~gisjobs.models.WorthReason` so the queue UI can explain itsel
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import datetime, timedelta, timezone
 
 from .config import MIN_TRUST_FOR_QUEUE, NEW_ENGLAND_STATES
+from .geocode import is_state_or_country_centroid
 from .models import Category, Job, SourceType, WorthReason
 
 NEUTRAL_BASE = 35
@@ -49,6 +51,16 @@ MUNICIPAL = 12
 # Salem-commutable tri-state beats the rest of New England.
 TRI_STATE = 6
 TRI_STATES = {"MA", "NH", "RI"}
+
+# On-site and hybrid only within greater Boston (Max, 2026-11-26; recorded in
+# the brain vault's bridge/profile/preferences.md). Measured from Salem, the
+# home base, because that is where the drive starts: Westford (27 mi) was
+# applied to, Northborough (42 mi) was "too far". A state alone is not enough
+# to judge the drive, so a posting pinned only to a state centroid keeps the
+# old New England bonus and says the commute is unchecked.
+HOME_LAT, HOME_LNG = 42.5195, -70.8967   # Salem, MA
+ONSITE_RADIUS_MILES = 30
+BEYOND_COMMUTE = -30
 
 # $65K salary floor (flexible): only a listed ceiling clearly below it hurts.
 BELOW_FLOOR = -10
@@ -102,9 +114,24 @@ def score_worth(job: Job) -> tuple[int, list[WorthReason]]:
     elif job.remote:
         reasons.append(_r("remote", "Remote (anywhere, including international)", REMOTE_ANYWHERE))
     elif ne:
-        reasons.append(_r("new_england", "On-site / hybrid in New England", NE_ONSITE))
+        miles = commute_miles(job)
+        if miles is None:
+            reasons.append(_r(
+                "new_england", "On-site / hybrid in New England — commute not checked", NE_ONSITE
+            ))
+        elif miles <= ONSITE_RADIUS_MILES:
+            reasons.append(_r(
+                "new_england", f"On-site / hybrid, {miles:.0f} mi from Salem", NE_ONSITE
+            ))
+        else:
+            reasons.append(_r(
+                "beyond_commute",
+                f"On-site / hybrid {miles:.0f} mi from Salem — outside greater Boston",
+                BEYOND_COMMUTE,
+            ))
 
-    if job.state and job.state.upper() in TRI_STATES:
+    too_far = any(r.code == "beyond_commute" for r in reasons)
+    if job.state and job.state.upper() in TRI_STATES and not too_far:
         reasons.append(_r("tri_state", "Salem-commutable tri-state (MA/NH/RI)", TRI_STATE))
 
     if job.remote and job.country and job.country != "US":
@@ -240,6 +267,24 @@ _MUNICIPAL_EMPLOYER_RE = re.compile(
     r"transit authority|water authority|public schools)\b",
     re.IGNORECASE,
 )
+
+
+def commute_miles(job: Job) -> float | None:
+    """Straight-line miles from Salem to the job's pin, or None when unknown.
+
+    None covers both a missing pin and a pin that is only a state or country
+    centroid: Massachusetts' centroid sits near Worcester, so trusting it would
+    mark every "Massachusetts" posting as too far.
+    """
+    if job.lat is None or job.lng is None:
+        return None
+    if is_state_or_country_centroid(job.lat, job.lng):
+        return None
+    lat1, lat2 = math.radians(HOME_LAT), math.radians(job.lat)
+    dlat = lat2 - lat1
+    dlng = math.radians(job.lng - HOME_LNG)
+    a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlng / 2) ** 2
+    return 3958.8 * 2 * math.asin(math.sqrt(a))
 
 
 def _municipal_employer(employer: str) -> bool:

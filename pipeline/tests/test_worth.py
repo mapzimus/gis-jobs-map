@@ -133,3 +133,44 @@ def test_low_trust_untraceable_scores_low():
     codes = {r.code for r in reasons}
     assert "trust_low" in codes
     assert "untraceable" in codes
+
+
+# --- Greater-Boston commute rule (on-site only near Salem; 2026-11-26) --------
+
+def test_onsite_within_commute_keeps_new_england_bonus():
+    """Boston is about 14 miles from Salem."""
+    score, reasons = score_worth(_job(lat=42.3601, lng=-71.0589))
+    codes = {r.code for r in reasons}
+    assert "new_england" in codes and "tri_state" in codes
+    assert "beyond_commute" not in codes
+    assert score >= 70
+
+
+def test_onsite_beyond_commute_is_demoted():
+    """Northborough MA (about 42 miles) was ruled too far on 2026-11-26."""
+    near, _ = score_worth(_job(lat=42.3601, lng=-71.0589))
+    far, reasons = score_worth(_job(lat=42.3195, lng=-71.6412))
+    codes = {r.code for r in reasons}
+    assert "beyond_commute" in codes
+    assert "new_england" not in codes and "tri_state" not in codes
+    assert far <= near - 50
+
+
+def test_westford_hybrid_is_inside_the_radius():
+    """Westford MA (about 27 miles) was applied to, so it must stay in."""
+    _, reasons = score_worth(_job(lat=42.5793, lng=-71.4378))
+    assert "beyond_commute" not in {r.code for r in reasons}
+
+
+def test_state_centroid_pin_is_not_judged():
+    """A posting that only says "Massachusetts" is pinned near Worcester."""
+    from gisjobs.geocode import STATE_CENTROIDS
+    lat, lng = STATE_CENTROIDS["MA"][0], STATE_CENTROIDS["MA"][1]
+    _, reasons = score_worth(_job(lat=lat, lng=lng))
+    codes = {r.code for r in reasons}
+    assert "new_england" in codes and "beyond_commute" not in codes
+
+
+def test_remote_role_far_away_is_not_demoted():
+    _, reasons = score_worth(_job(state="CO", remote=True, lat=39.7392, lng=-104.9903))
+    assert "beyond_commute" not in {r.code for r in reasons}

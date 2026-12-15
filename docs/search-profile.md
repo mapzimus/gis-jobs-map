@@ -8,11 +8,14 @@ back to this file.**
 
 ## Hard constraints
 
-- **Cannot relocate.** Salem, MA base. On-site/hybrid must be commutable:
-  MA / NH / RI first, broader New England acceptable. "International" never
+- **Cannot relocate.** Salem, MA base. **On-site and hybrid only within
+  greater Boston** (decided 2026-11-26; Northborough, Johnston RI and Chicopee
+  were too far). `worth.py` measures 30 miles from Salem and demotes on-site
+  roles beyond it; the map still shows the rest of New England. "International" never
   means moving — it means *remote roles workable from Massachusetts*, wherever
   the employer sits.
-- **Remote/hybrid ideal.** Max commute ~90 minutes.
+- **Remote/hybrid ideal.** Remote anywhere. A posting that says "hybrid" and
+  names a place is treated as on-site at that place, not as remote.
 - **Salary floor: $65K** (flexible for strong fit; Indeed profile says $60K min).
 
 ## Lanes (from the documented job search, 150+ applications since Aug 2024)
@@ -27,7 +30,7 @@ back to this file.**
 | Cleared GEOINT | **Constrained: MA-local only** | Do NOT chase national cleared roles. MITRE / MIT Lincoln Lab / Draper-type Lexington-area employers only. Intelligence-analyst titles classify under `data_analytics`. |
 | Emergency management | **Active — own lane** | `emergency_management` category. B.S. Homeland Security (Intelligence Analysis), 10 FEMA ICS certs, Red Cross disaster planning. Covers preparedness, damage assessment, hazard mitigation, continuity, resilience, NG911. Federal home is USAJOBS series **0089** (FEMA Region 1 is in Boston). Recommends variant R1. |
 | Utilities | **Active — own lane** | `utilities` category. Electric/gas/water/sewer/telecom run on spatial network data — outage management, asset management, distribution planning, vegetation management, fiber routing — and rarely say "GIS" in the title. Sector is open; **Eversource the employer is likely closed** (see below). |
-| Business / operations analytics | Active-adjacent | Folded into `data_analytics`: business analyst, operations analyst, reporting/BI, site selection, market/location analytics. Justified by 8 years hotel operations management (P&L, teams, stakeholders) plus current applied-stats work. |
+| Business / operations analytics | Active-adjacent | Folded into `data_analytics`: business analyst, operations analyst, reporting/BI, site selection, market/location analytics. Justified by nearly 8 years hotel operations management, Jan 2015 – Aug 2022 (P&L, teams, stakeholders) plus current applied-stats work. |
 | Insurance / risk analyst | **CLOSED** (4 full-interview rejections) | Excluded at the relevance gate: `risk analyst`, `catastrophe`, `underwriting`, `actuarial`. Carve-out keeps environmental risk (`flood risk`, `climate risk`) in the planning lane. |
 | WSP (employer) | Effectively closed (4+ rejections) | Not registry-listed. |
 | Eversource (employer) | Likely closed | Not registry-listed. |
@@ -77,7 +80,7 @@ Deployed Engineer, Generative AI / MLOps roles (Boston or remote).
   data-driven eBay ops. Full-stack + spatial tooling proof.
 - Active LLM / generative-AI practice (tooling, agents, applied workflows) —
   justifies the `ai_software` discovery lane alongside GIS.
-- 8 years hotel operations management (P&L, teams, stakeholders).
+- Nearly 8 years hotel operations management, Jan 2015 – Aug 2022 (P&L, teams, stakeholders).
 - FEMA ICS certifications ×10; emergency-management background (Red Cross
   disaster planning).
 

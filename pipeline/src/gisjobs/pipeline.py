@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -363,6 +364,29 @@ def mark_job(
         print(f"[mark] status saved, but could not refresh exports: {exc}")
 
 
+_HYBRID_RE = re.compile(r"\bhybrid\b", re.IGNORECASE)
+_FULLY_REMOTE_RE = re.compile(
+    r"\b(fully|100%|completely|entirely)[ -]remote\b|\bremote[ -](first|only)\b|\bremote or hybrid\b",
+    re.IGNORECASE,
+)
+
+
+def hybrid_at_a_place(
+    title: str | None, location_label: str | None, state: str | None, country: str | None
+) -> bool:
+    """True when a posting says "hybrid" in its title or location and names a place.
+
+    Only the title and the location label are read. Descriptions mention
+    "hybrid" too loosely (benefits boilerplate, other offices) to decide on.
+    Without a state or a non-US country there is no place to commute to, so
+    the remote flag stands.
+    """
+    text = f"{title or ''} {location_label or ''}"
+    if not _HYBRID_RE.search(text) or _FULLY_REMOTE_RE.search(text):
+        return False
+    return bool(state) or bool(country and country != "US")
+
+
 def _enrich(job: Job, first_seen: str) -> Job:
     """Geocode + trust-score + worth-score one extracted job and stamp its id."""
     # Prefer the raw location label (it can carry a country the city/state
@@ -386,6 +410,12 @@ def _enrich(job: Job, first_seen: str) -> Job:
     # employer HQ (Esri→Redlands). Never override a real city pin or a
     # non-US country pin (Portugal ICEYE must stay in PT, not Espoo HQ).
     remote = job.remote or loc["remote"]
+    if remote and hybrid_at_a_place(job.title, job.location_label, state, country):
+        # "GIS Analyst – Hybrid Remote Work Opportunity" in Salem, Oregon was
+        # exported as remote-anywhere because the word "remote" is in the
+        # title. Hybrid means going in some days, so the place decides: the
+        # scope filter and the commute rule in worth.py treat it as on-site.
+        remote = False
     if lat is None:
         hq = lookup_employer_hq(job.employer)
         if hq:

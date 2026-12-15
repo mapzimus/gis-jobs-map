@@ -20,6 +20,8 @@ from functools import lru_cache
 
 import httpx
 
+from .ma_towns import MA_TOWN_ALIASES, MA_TOWNS
+
 # --- Reference data -----------------------------------------------------------
 
 STATE_NAMES: dict[str, str] = {
@@ -585,6 +587,11 @@ def _fill(result: dict, city: str | None, state: str) -> None:
             alias = PLACE_ALIASES.get((key, state))
             lookup = alias or key
             coords = MAJOR_CITIES.get((lookup, state))
+            if coords is None and state == "MA":
+                # Every Massachusetts town has a pin (ma_towns.py), so the
+                # commute rule in worth.py can judge the drive from Salem.
+                # MAJOR_CITIES is tried first: its pins are city centers.
+                coords = MA_TOWNS.get(MA_TOWN_ALIASES.get(lookup, lookup))
             if coords:
                 break
     if coords is None:

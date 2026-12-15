@@ -198,3 +198,39 @@ def test_spread_colocated_pins_fans_out():
     spread = spread_colocated_pins([_job(0), _job(1), _job(2)])
     coords = {(round(j.lat, 5), round(j.lng, 5)) for j in spread}
     assert len(coords) == 3
+
+
+# --- Massachusetts town list (ma_towns.py) ------------------------------------
+
+def test_every_massachusetts_town_gets_its_own_pin():
+    from gisjobs.geocode import is_state_or_country_centroid
+    from gisjobs.ma_towns import MA_TOWNS
+    assert len(MA_TOWNS) == 351
+    for name in MA_TOWNS:
+        loc = normalize_location(f"{name.title()}, MA")
+        assert loc["state"] == "MA", name
+        assert not is_state_or_country_centroid(loc["lat"], loc["lng"]), name
+        # Inside the state's bounding box.
+        assert 41.2 < loc["lat"] < 42.9 and -73.6 < loc["lng"] < -69.9, name
+
+
+def test_small_towns_no_longer_fall_back_to_the_state_centroid():
+    westford = normalize_location("Westford, MA - Hybrid")
+    assert abs(westford["lat"] - 42.58) < 0.05 and abs(westford["lng"] + 71.44) < 0.05
+    ipswich = normalize_location("Ipswich, Massachusetts")
+    assert abs(ipswich["lat"] - 42.68) < 0.06 and abs(ipswich["lng"] + 70.84) < 0.06
+    assert normalize_location("Manchester, MA")["lat"] == normalize_location(
+        "Manchester-by-the-Sea, MA")["lat"]
+
+
+def test_city_center_pins_still_win_over_the_town_list():
+    boston = normalize_location("Boston, MA")
+    assert (boston["lat"], boston["lng"]) == (42.3601, -71.0589)
+
+
+def test_town_list_is_massachusetts_only():
+    """Salem NH, Lee NH and Florida (the state) must not borrow a MA pin."""
+    from gisjobs.ma_towns import MA_TOWNS
+    assert normalize_location("Lee, NH")["lat"] != MA_TOWNS["lee"][0]
+    assert normalize_location("Florida")["state"] == "FL"
+    assert normalize_location("Washington")["state"] != "MA"
